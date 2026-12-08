@@ -33,6 +33,7 @@ describe('callGeminiModel', () => {
     expect(call.model).toBe('model-a')
     expect(call.config.responseMimeType).toBe('application/json')
     expect(call.config.responseJsonSchema).toBeDefined()
+    expect(call.config.thinkingConfig).toEqual({ thinkingLevel: 'LOW' })
     expect(call.config.systemInstruction).toContain('untrusted data')
     expect(call.contents[0].parts[1].text).toContain('<<<USER_INPUT>>>')
     expect(call.contents[0].parts[2]).toEqual({
@@ -54,27 +55,33 @@ describe('callGeminiModel', () => {
     ['an empty response', { text: undefined }],
   ])('treats %s as a fatal invalid output', async (_label, response) => {
     generateContent.mockResolvedValue(response)
-    expect(await callGeminiModel('m', request)).toEqual({ kind: 'fatal', reason: 'invalidOutput' })
+    expect(await callGeminiModel('m', request)).toMatchObject({
+      kind: 'fatal',
+      reason: 'invalidOutput',
+    })
   })
 
   it.each([
     [503, { kind: 'overloaded' }],
     [429, { kind: 'overloaded' }],
+    [504, { kind: 'overloaded' }],
+    [500, { kind: 'overloaded' }],
     [401, { kind: 'fatal', reason: 'auth' }],
     [403, { kind: 'fatal', reason: 'auth' }],
     [400, { kind: 'fatal', reason: 'request' }],
+    [404, { kind: 'modelUnavailable' }],
   ])('classifies HTTP %s', async (status, expected) => {
     generateContent.mockRejectedValue(new ApiError({ message: 'x', status }))
-    expect(await callGeminiModel('m', request)).toEqual(expected)
+    expect(await callGeminiModel('m', request)).toMatchObject(expected)
   })
 
   it('classifies timeouts and network errors', async () => {
     const timeout = Object.assign(new Error('timed out'), { name: 'TimeoutError' })
     generateContent.mockRejectedValue(timeout)
-    expect(await callGeminiModel('m', request)).toEqual({ kind: 'fatal', reason: 'timeout' })
+    expect(await callGeminiModel('m', request)).toMatchObject({ kind: 'fatal', reason: 'timeout' })
     generateContent.mockRejectedValue(Object.assign(new Error('aborted'), { name: 'AbortError' }))
-    expect(await callGeminiModel('m', request)).toEqual({ kind: 'fatal', reason: 'timeout' })
+    expect(await callGeminiModel('m', request)).toMatchObject({ kind: 'fatal', reason: 'timeout' })
     generateContent.mockRejectedValue('socket hang up')
-    expect(await callGeminiModel('m', request)).toEqual({ kind: 'fatal', reason: 'network' })
+    expect(await callGeminiModel('m', request)).toMatchObject({ kind: 'fatal', reason: 'network' })
   })
 })

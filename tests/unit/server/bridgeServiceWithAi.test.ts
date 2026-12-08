@@ -101,8 +101,12 @@ describe('runBridge with Gemini', () => {
   })
 
   it.each([
-    ['allOverloaded', { kind: 'overloaded' as const }, 'busy on every model'],
-    ['fatal', { kind: 'fatal' as const, reason: 'auth' as const }, 'AI unavailable'],
+    ['allOverloaded', { kind: 'overloaded' as const, detail: 'HTTP 503' }, 'busy on every model'],
+    [
+      'fatal',
+      { kind: 'fatal' as const, reason: 'auth' as const, detail: 'HTTP 401' },
+      'AI unavailable',
+    ],
   ])('degrades to rules when Gemini is %s', async (_label, failure, ledgerText) => {
     callGemini.mockResolvedValue(failure)
     const plan = await planFor(bridgeRequest())

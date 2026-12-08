@@ -1,12 +1,18 @@
-// Model fallback: on 503/429 retry the same model once after a backoff, then try the next model in the list.
+// Model fallback: retry a busy model once after a backoff, then try the next model, all within one time budget.
 import 'server-only'
-import { GEMINI_RETRY_BACKOFF_MS } from '@/lib/constants/limits'
+import { GEMINI_RETRY_BACKOFF_MS, GEMINI_TOTAL_BUDGET_MS } from '@/lib/constants/limits'
 import type { AiExtraction } from '@/lib/schemas/aiExtractionSchema'
 import type { GeminiCallOutcome } from '@/lib/server/gemini/geminiClient'
 import { logger } from '@/lib/server/logger'
 import { waitFor } from '@/lib/server/waitFor'
 
-const DEFAULT_GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-flash-latest']
+/** Checked live on 8 Dec 2026: gemini-3.6-flash answers; gemini-3.8-flash is often at "high demand". */
+const DEFAULT_GEMINI_MODELS = [
+  'gemini-3.6-flash',
+  'gemini-3.8-flash',
+  'gemini-3.5-flash',
+  'gemini-3.5-flash-lite',
+]
 const ATTEMPTS_PER_MODEL = 2
 
 export type FallbackOutcome =
@@ -17,7 +23,12 @@ interface FallbackOptions {
   models: string[]
   callModel: (model: string) => Promise<GeminiCallOutcome>
   wait?: (milliseconds: number) => Promise<void>
+  /** Clock used for the overall budget; injectable for tests. */
+  now?: () => number
 }
+
+type ModelVerdict =
+  { kind: 'done'; outcome: FallbackOutcome } | { kind: 'nextModel' } | { kind: 'retry' }
 
 /** Reads the comma-separated GEMINI_MODEL list, falling back to the defaults. */
 export function readConfiguredModels(): string[] {
@@ -28,21 +39,41 @@ export function readConfiguredModels(): string[] {
   return configured.length > 0 ? configured : DEFAULT_GEMINI_MODELS
 }
 
-/** Validation, auth and timeout failures stop immediately; only overload moves to a retry or the next model. */
+function judgeOutcome(model: string, outcome: GeminiCallOutcome, attempts: number): ModelVerdict {
+  if (outcome.kind === 'ok') {
+    return {
+      kind: 'done',
+      outcome: { kind: 'ok', extraction: outcome.extraction, model, attempts },
+    }
+  }
+  if (outcome.kind === 'fatal') {
+    logger.warn('gemini_fatal', { model, reason: outcome.reason, detail: outcome.detail })
+    return { kind: 'done', outcome: { kind: 'failed', reason: 'fatal', attempts } }
+  }
+  if (outcome.kind === 'modelUnavailable') {
+    logger.warn('gemini_model_unavailable', { model, detail: outcome.detail })
+    return { kind: 'nextModel' }
+  }
+  logger.warn('gemini_overloaded', { model, attempts, detail: outcome.detail })
+  return { kind: 'retry' }
+}
+
+/**
+ * Validation, auth and bad-output failures stop at once; 404 skips to the next model; a busy model (429, 5xx)
+ * is retried once with backoff. Nothing new starts after the overall budget is spent.
+ */
 export async function runWithModelFallback(options: FallbackOptions): Promise<FallbackOutcome> {
-  const wait = options.wait ?? waitFor
+  const { wait = waitFor, now = Date.now } = options
+  const startedAt = now()
   let attempts = 0
   for (const model of options.models) {
     for (let attempt = 1; attempt <= ATTEMPTS_PER_MODEL; attempt += 1) {
+      if (now() - startedAt >= GEMINI_TOTAL_BUDGET_MS)
+        return { kind: 'failed', reason: 'allOverloaded', attempts }
       attempts += 1
-      const outcome = await options.callModel(model)
-      if (outcome.kind === 'ok')
-        return { kind: 'ok', extraction: outcome.extraction, model, attempts }
-      if (outcome.kind === 'fatal') {
-        logger.warn('gemini_fatal', { model, reason: outcome.reason })
-        return { kind: 'failed', reason: 'fatal', attempts }
-      }
-      logger.warn('gemini_overloaded', { model, attempt })
+      const verdict = judgeOutcome(model, await options.callModel(model), attempts)
+      if (verdict.kind === 'done') return verdict.outcome
+      if (verdict.kind === 'nextModel') break
       if (attempt < ATTEMPTS_PER_MODEL) await wait(GEMINI_RETRY_BACKOFF_MS * attempt)
     }
   }

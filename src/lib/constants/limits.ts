@@ -23,7 +23,10 @@ export const BRIDGE_REQUESTS_PER_WINDOW = 10
 export const MAX_IMAGE_BYTES = 1_572_864
 /** 1 MB voice note. */
 export const MAX_AUDIO_BYTES = 1_048_576
-export const GEMINI_TIMEOUT_MS = 20_000
+/** Per call; a busy model often answers 504 after ~20 s, so give up sooner and try the next one. */
+export const GEMINI_TIMEOUT_MS = 12_000
+/** Whole extraction stage, all models and retries included; the rules-only plan follows if it runs out. */
+export const GEMINI_TOTAL_BUDGET_MS = 25_000
 export const GEMINI_RETRY_BACKOFF_MS = 600
 export const AI_CACHE_MAX_ENTRIES = 200
 /** 30 minutes. */

@@ -12,6 +12,9 @@ import { runBridge } from '@/lib/server/bridge/bridgeService'
 import { createRateLimiter } from '@/lib/server/rateLimiter'
 import { secureRoute } from '@/lib/server/secureRoute'
 
+/** Gemini (≤25 s budget) plus live checks can take a while on a busy day. */
+export const maxDuration = 60
+
 const bridgeRateLimiter = createRateLimiter({
   maxRequests: BRIDGE_REQUESTS_PER_WINDOW,
   windowMs: RATE_LIMIT_WINDOW_MS,

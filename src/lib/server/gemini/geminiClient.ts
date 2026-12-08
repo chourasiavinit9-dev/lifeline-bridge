@@ -1,7 +1,8 @@
 // One structured Gemini call per request; every failure is classified so the fallback logic can decide what to retry.
 import 'server-only'
-import { ApiError, GoogleGenAI } from '@google/genai'
+import { ApiError, GoogleGenAI, ThinkingLevel } from '@google/genai'
 import { HTTP_STATUS } from '@/lib/constants/apiErrors'
+import { describeError } from '@/lib/server/logger'
 import { GEMINI_TIMEOUT_MS } from '@/lib/constants/limits'
 import {
   aiExtractionJsonSchema,
@@ -15,36 +16,51 @@ import {
   type ExtractionRequest,
 } from '@/lib/server/gemini/extractionPrompt'
 
-/** overloaded = 503/429 (worth a retry or another model); fatal = auth, bad request or bad output (never retried). */
+/**
+ * overloaded = 429/500/502/503/504 (retry, then the next model); modelUnavailable = 404 (skip to the next model);
+ * fatal = auth, bad request, bad output, timeout or network (never retried). `detail` is for server logs only.
+ */
 export type GeminiCallOutcome =
   | { kind: 'ok'; extraction: AiExtraction }
-  | { kind: 'overloaded' }
-  | { kind: 'fatal'; reason: 'auth' | 'request' | 'invalidOutput' | 'timeout' | 'network' }
+  | { kind: 'overloaded'; detail: string }
+  | { kind: 'modelUnavailable'; detail: string }
+  | {
+      kind: 'fatal'
+      reason: 'auth' | 'request' | 'invalidOutput' | 'timeout' | 'network'
+      detail: string
+    }
 
+/** Busy or temporarily failing on Google's side: worth a retry or another model. */
 const OVERLOADED_STATUSES = new Set<number>([
   HTTP_STATUS.tooManyRequests,
+  HTTP_STATUS.internalError,
+  HTTP_STATUS.badGateway,
   HTTP_STATUS.serviceUnavailable,
+  HTTP_STATUS.gatewayTimeout,
 ])
 const AUTH_STATUSES = new Set<number>([HTTP_STATUS.unauthorized, HTTP_STATUS.forbidden])
 
+function classifyApiError(error: ApiError): GeminiCallOutcome {
+  const detail = `HTTP ${error.status}: ${describeError(error)}`
+  if (OVERLOADED_STATUSES.has(error.status)) return { kind: 'overloaded', detail }
+  if (error.status === HTTP_STATUS.notFound) return { kind: 'modelUnavailable', detail }
+  return { kind: 'fatal', reason: AUTH_STATUSES.has(error.status) ? 'auth' : 'request', detail }
+}
+
 function classifyError(error: unknown): GeminiCallOutcome {
-  if (error instanceof ApiError) {
-    if (OVERLOADED_STATUSES.has(error.status)) return { kind: 'overloaded' }
-    return { kind: 'fatal', reason: AUTH_STATUSES.has(error.status) ? 'auth' : 'request' }
-  }
+  if (error instanceof ApiError) return classifyApiError(error)
   const isTimeout =
     error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')
-  return { kind: 'fatal', reason: isTimeout ? 'timeout' : 'network' }
+  return { kind: 'fatal', reason: isTimeout ? 'timeout' : 'network', detail: describeError(error) }
 }
 
 function parseExtraction(responseText: string | undefined): GeminiCallOutcome {
   try {
     const parsed = aiExtractionSchema.safeParse(JSON.parse(responseText ?? ''))
-    return parsed.success
-      ? { kind: 'ok', extraction: parsed.data }
-      : { kind: 'fatal', reason: 'invalidOutput' }
+    if (parsed.success) return { kind: 'ok', extraction: parsed.data }
+    return { kind: 'fatal', reason: 'invalidOutput', detail: 'response did not match the schema' }
   } catch {
-    return { kind: 'fatal', reason: 'invalidOutput' }
+    return { kind: 'fatal', reason: 'invalidOutput', detail: 'response was not JSON' }
   }
 }
 
@@ -63,6 +79,8 @@ const GENERATION_CONFIG = {
   responseMimeType: 'application/json',
   responseJsonSchema: aiExtractionJsonSchema,
   temperature: 0,
+  /** Extraction needs reading, not reasoning: low thinking keeps answers well inside the deadline. */
+  thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
 }
 
 /** Calls one model once (SDK retries disabled) and validates the JSON against the Zod schema. */

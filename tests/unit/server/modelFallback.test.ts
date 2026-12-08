@@ -4,8 +4,9 @@ import { buildAiExtraction } from '../../support/aiFixtures'
 import { silenceLogs } from '../../support/fixtures'
 
 const ok: GeminiCallOutcome = { kind: 'ok', extraction: buildAiExtraction() }
-const overloaded: GeminiCallOutcome = { kind: 'overloaded' }
-const authError: GeminiCallOutcome = { kind: 'fatal', reason: 'auth' }
+const overloaded: GeminiCallOutcome = { kind: 'overloaded', detail: 'HTTP 503' }
+const authError: GeminiCallOutcome = { kind: 'fatal', reason: 'auth', detail: 'HTTP 401' }
+const missingModel: GeminiCallOutcome = { kind: 'modelUnavailable', detail: 'HTTP 404' }
 
 function scriptedCalls(script: Record<string, GeminiCallOutcome[]>) {
   return vi.fn((model: string) => Promise.resolve(script[model]?.shift() ?? overloaded))
@@ -53,6 +54,29 @@ describe('runWithModelFallback', () => {
     expect(outcome).toEqual({ kind: 'failed', reason: 'allOverloaded', attempts: 4 })
   })
 
+  it('skips straight to the next model when a model does not exist (404)', async () => {
+    const callModel = scriptedCalls({ retired: [missingModel], backup: [ok] })
+    const outcome = await runWithModelFallback({
+      models: ['retired', 'backup'],
+      callModel,
+      wait: noWait,
+    })
+    expect(outcome).toMatchObject({ kind: 'ok', model: 'backup', attempts: 2 })
+    expect(noWait).not.toHaveBeenCalled()
+  })
+
+  it('starts nothing new once the overall time budget is spent', async () => {
+    const clock = [0, 0, 26_000]
+    const callModel = scriptedCalls({ primary: [overloaded], backup: [ok] })
+    const outcome = await runWithModelFallback({
+      models: ['primary', 'backup'],
+      callModel,
+      wait: noWait,
+      now: () => clock.shift() ?? 26_000,
+    })
+    expect(outcome).toEqual({ kind: 'failed', reason: 'allOverloaded', attempts: 1 })
+  })
+
   it('never retries an auth or validation failure', async () => {
     const callModel = scriptedCalls({ primary: [authError], backup: [ok] })
     const outcome = await runWithModelFallback({
@@ -84,8 +108,18 @@ describe('readConfiguredModels', () => {
 
   it('falls back to the default list', () => {
     vi.stubEnv('GEMINI_MODEL', '')
-    expect(readConfiguredModels()).toEqual(['gemini-3.8-flash', 'gemini-flash-latest'])
+    expect(readConfiguredModels()).toEqual([
+      'gemini-3.6-flash',
+      'gemini-3.8-flash',
+      'gemini-3.5-flash',
+      'gemini-3.5-flash-lite',
+    ])
     vi.stubEnv('GEMINI_MODEL', undefined)
-    expect(readConfiguredModels()).toEqual(['gemini-3.8-flash', 'gemini-flash-latest'])
+    expect(readConfiguredModels()).toEqual([
+      'gemini-3.6-flash',
+      'gemini-3.8-flash',
+      'gemini-3.5-flash',
+      'gemini-3.5-flash-lite',
+    ])
   })
 })
