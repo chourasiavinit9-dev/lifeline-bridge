@@ -21,7 +21,7 @@ type SettledNearby = Extract<NearbyState, { phase: 'ready' | 'unavailable' }>
 
 /** Results are stored per location key, so "loading" is derived and never set inside the effect. */
 export function useNearbyHelp(coordinates: Coordinates | undefined): NearbyState {
-  const [settled, setSettled] = useState<{ key: string; result: SettledNearby } | null>(null)
+  const [settled, setSettled] = useState<{ key: string; nearby: SettledNearby } | null>(null)
   const locationKey = coordinates ? `${coordinates.latitude},${coordinates.longitude}` : null
 
   useEffect(() => {
@@ -30,10 +30,10 @@ export function useNearbyHelp(coordinates: Coordinates | undefined): NearbyState
     const { latitude, longitude } = coordinates
     void fetchNearby(latitude, longitude).then((outcome) => {
       const isUsable = outcome.kind === 'ok' && !outcome.data.isUnavailable
-      const settledResult: SettledNearby = isUsable
+      const settledNearby: SettledNearby = isUsable
         ? { phase: 'ready', places: outcome.data.places, isStale: outcome.data.isStale }
         : { phase: 'unavailable' }
-      if (isCurrent) setSettled({ key: locationKey, result: settledResult })
+      if (isCurrent) setSettled({ key: locationKey, nearby: settledNearby })
     })
     return () => {
       isCurrent = false
@@ -41,5 +41,5 @@ export function useNearbyHelp(coordinates: Coordinates | undefined): NearbyState
   }, [coordinates, locationKey])
 
   if (!locationKey) return { phase: 'needsLocation' }
-  return settled?.key === locationKey ? settled.result : { phase: 'loading' }
+  return settled?.key === locationKey ? settled.nearby : { phase: 'loading' }
 }
