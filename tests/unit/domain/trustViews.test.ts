@@ -44,6 +44,14 @@ describe('buildHighlightSegments', () => {
     ])
   })
 
+  it('adds no empty segment when the text starts and ends with a fact', () => {
+    const segments = buildHighlightSegments(
+      'fever and cough',
+      buildFacts({ symptoms: ['fever', 'cough'] }),
+    )
+    expect(segments.map((segment) => segment.text)).toEqual(['fever', ' and ', 'cough'])
+  })
+
   it('returns one plain segment when nothing matches', () => {
     expect(buildHighlightSegments('hello', buildFacts())).toEqual([
       { kind: 'plain', text: 'hello' },

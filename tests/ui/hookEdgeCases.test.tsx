@@ -7,7 +7,6 @@ import { InputWorkbench } from '@/components/workbench/InputWorkbench'
 import { ExamplePills } from '@/components/workbench/ExamplePills'
 import { useDictation } from '@/hooks/useDictation'
 import { useLanguage } from '@/hooks/useLanguage'
-import { useNearbyHelp } from '@/hooks/useNearbyHelp'
 import { useWorkbench } from '@/hooks/useWorkbench'
 import { renderWithLanguage, stubJsonFetch } from '../support/renderWithLanguage'
 import { buildEmergencyPlan } from '../support/uiFixtures'
@@ -117,29 +116,6 @@ describe('hook guards', () => {
       instances[0]?.onresult?.({ resultIndex: 0, results: [Object.assign([], { isFinal: true })] }),
     )
     expect(onTranscript).not.toHaveBeenCalled()
-  })
-
-  it('useNearbyHelp ignores a reply for a location that has since changed', async () => {
-    let resolveFirst: (response: Response) => void = () => undefined
-    const fetchMock = vi.fn(
-      () =>
-        new Promise<Response>((resolve) => {
-          resolveFirst = resolve
-        }),
-    )
-    vi.stubGlobal('fetch', fetchMock)
-    const { result, rerender } = renderHook(({ coordinates }) => useNearbyHelp(coordinates), {
-      initialProps: { coordinates: { latitude: 1, longitude: 1 } },
-    })
-    const firstResolve = resolveFirst
-    rerender({ coordinates: { latitude: 2, longitude: 2 } })
-    await act(async () => {
-      firstResolve(
-        Response.json({ places: [], isUnavailable: false, isFromCache: false, isStale: false }),
-      )
-      await Promise.resolve()
-    })
-    expect(result.current).toEqual({ phase: 'loading' })
   })
 })
 

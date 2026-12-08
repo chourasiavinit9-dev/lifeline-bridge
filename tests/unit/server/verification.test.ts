@@ -90,6 +90,22 @@ describe('verifyCivicHazards', () => {
   })
 })
 
+describe('verifyCivicHazards for heat alone', () => {
+  it('reports heat and no rainfall verdict', async () => {
+    stubFetchByUrl({
+      '/v1/forecast': { body: { daily: { precipitation_sum: [80], temperature_2m_max: [46] } } },
+      '/v1/air-quality': { body: { current: { pm2_5: 150, pm10: 260 } } },
+    })
+    const outcome = await verifyCivicHazards(buildFacts({ civicEvents: ['heat'] }), {
+      language: 'en',
+      location: { latitude: 28.6, longitude: 77.2 },
+    })
+    const ids = outcome.evidence.map((evidenceItem) => evidenceItem.id)
+    expect(ids).toContain('weather-heat')
+    expect(ids).not.toContain('weather-rain')
+  })
+})
+
 describe('runVerification', () => {
   it('runs only the relevant domains', async () => {
     const health = await runVerification(buildFacts({ medicines: ['Warfarin', 'Aspirin'] }), {

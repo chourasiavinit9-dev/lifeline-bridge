@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto'
 import { POST as postPacketVerify } from '@/app/api/packet/verify/route'
 import {
   buildPacketPayload,
@@ -76,6 +77,15 @@ describe('clinician packet', () => {
     expect(signClinicianPacket(payload)).toBeUndefined()
     vi.stubEnv('PACKET_SIGNING_SECRET', undefined)
     expect(verifyClinicianPacket('a.b')).toEqual({ isValid: false })
+  })
+})
+
+describe('clinician packet shape', () => {
+  it('rejects a correctly signed packet that is not a current payload', () => {
+    vi.stubEnv('PACKET_SIGNING_SECRET', SECRET)
+    const encoded = Buffer.from(JSON.stringify({ v: 1, note: 'old format' })).toString('base64url')
+    const signature = createHmac('sha256', SECRET).update(encoded).digest('base64url')
+    expect(verifyClinicianPacket(`${encoded}.${signature}`)).toEqual({ isValid: false })
   })
 })
 
