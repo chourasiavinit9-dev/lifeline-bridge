@@ -1,0 +1,40 @@
+/* Workbench form: labels, text field, notes, errors and the submit button. */
+.workbench-form {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field-label {
+  font-weight: 800;
+}
+
+.text-field {
+  width: 100%;
+  min-height: 8rem;
+  padding: var(--space-2);
+  border: 3px solid var(--violet-deep);
+  border-radius: 1.5rem;
+  background: var(--white);
+  color: var(--ink);
+  resize: vertical;
+  --focus-ring: var(--lime);
+}
+
+.field-note {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.field-error {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 1rem;
+  background: var(--ink);
+  color: var(--lime);
+  font-weight: 700;
+}
+
+.workbench-submit {
+  justify-self: start;
+  margin-top: var(--space-1);
+}

@@ -1,0 +1,76 @@
+/* Nearby help: place list, map, fallback map-search rows and Leaflet control sizing. */
+.nearby-layout {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.place-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place-card {
+  padding: var(--space-2);
+  border-radius: 1.5rem;
+  background: var(--ash);
+}
+
+.place-card__name {
+  margin: 0;
+  font-weight: 800;
+}
+
+.place-card__meta {
+  margin: 0 0 var(--space-1);
+}
+
+.place-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.nearby-map {
+  min-height: 18rem;
+  border-radius: 2rem 1.5rem 2.5rem 1.5rem;
+  overflow: hidden;
+  background: var(--ash);
+}
+
+.nearby-fallback {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fallback-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fallback-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 1.5rem;
+  background: var(--ash);
+}
+
+.fallback-list__label {
+  flex: 1 1 8rem;
+  font-weight: 800;
+}
+
+/* Leaflet's zoom buttons are 30 px by default; keep them at the app's 44 px target size. */
+.nearby-map.leaflet-container .leaflet-bar a {
+  width: var(--target-min);
+  height: var(--target-min);
+  line-height: var(--target-min);
+}
