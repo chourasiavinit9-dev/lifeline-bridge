@@ -149,11 +149,12 @@ Response `200` ([`nearbyResponseSchema`](src/lib/schemas/nearbySchemas.ts)), at 
     }
   ],
   "isUnavailable": false,
-  "isFromCache": false
+  "isFromCache": false,
+  "isStale": false
 }
 ```
 
-When Overpass fails the route still returns `200` with `{ "places": [], "isUnavailable": true }`, so the UI can tell the person to call 112. `callNumber` is the place's own phone when OpenStreetMap has one, otherwise 108 (hospital or clinic), 100 (police), 101 (fire) or 112 (pharmacy).
+Lookup layers: a fresh cache per ~110 m cell (10 min) → public Overpass mirrors in two parallel waves (5 s each) → the last good answer for the cell (up to 24 h, `isStale: true`) → `{ "places": [], "isUnavailable": true }` with `200`. The UI then offers OpenStreetMap and Google Maps searches for hospitals, pharmacies and police stations at the user's coordinates, plus 112 and 108. No place is ever invented. `callNumber` is the place's own phone when OpenStreetMap has one, otherwise 108 (hospital or clinic), 100 (police), 101 (fire) or 112 (pharmacy).
 
 Tests: [handoffAndNearbyServer.test.ts](tests/unit/server/handoffAndNearbyServer.test.ts), [lifeSavingApi.spec.ts](tests/e2e/lifeSavingApi.spec.ts).
 

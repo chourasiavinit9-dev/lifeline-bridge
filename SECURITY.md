@@ -43,18 +43,19 @@ Set per request by [src/proxy.ts](src/proxy.ts) (CSP) and globally by [next.conf
 | `POST /api/packet/verify` | 30    | 16 KB    |
 | `GET /api/health`         | 60    | none     |
 
-The client key is the first `x-forwarded-for` hop (on Vercel the platform sets this header). The limiter and caches are in memory **per server instance**: a cold start resets them, and several instances each keep their own counts. That's an accepted limit for this demo. A shared store such as Redis would make limits global.
+The client key is the first `x-forwarded-for` hop (on Vercel the platform sets this header). When `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set, counts are shared across all serverless instances through Upstash Redis (`INCR` + `PEXPIRE NX` + `PTTL` in one pipeline, 1 s timeout, [redisRateLimiter.ts](src/lib/server/redisRateLimiter.ts)); any Redis error falls back to the per-instance memory limiter ([memoryRateLimiter.ts](src/lib/server/memoryRateLimiter.ts)). **The live demo does not have Upstash configured yet**, so its limits are per instance today. The Gemini and nearby caches are always per instance (they hold no secrets and only save cost).
 
 ## Outbound hosts (server only; the browser connects only to this origin and the tile server)
 
-| Host                                                                       | Purpose                                                                               |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `generativelanguage.googleapis.com`                                        | Gemini                                                                                |
-| `api.open-meteo.com`, `air-quality-api.open-meteo.com`                     | rain, temperature, PM2.5/PM10                                                         |
-| `earthquake.usgs.gov`                                                      | M2.5+ earthquakes, last 24 h                                                          |
-| `factchecktools.googleapis.com`                                            | published fact-checks (optional key)                                                  |
-| `overpass-api.de`, then `overpass.kumi.systems`, `overpass.private.coffee` | OpenStreetMap places for nearby help (mirrors tried in order when one is at capacity) |
-| `tile.openstreetmap.org` (browser)                                         | map tiles only (`img-src`)                                                            |
+| Host                                                                                                                                 | Purpose                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `generativelanguage.googleapis.com`                                                                                                  | Gemini                                                                              |
+| `api.open-meteo.com`, `air-quality-api.open-meteo.com`                                                                               | rain, temperature, PM2.5/PM10                                                       |
+| `earthquake.usgs.gov`                                                                                                                | M2.5+ earthquakes, last 24 h                                                        |
+| `factchecktools.googleapis.com`                                                                                                      | published fact-checks (optional key)                                                |
+| `overpass-api.de`, `overpass.kumi.systems` (wave 1), `overpass.private.coffee`, `maps.mail.ru`, `overpass.openstreetmap.ru` (wave 2) | OpenStreetMap places for nearby help, asked in two parallel waves with 5 s timeouts |
+| your Upstash Redis REST host (only if configured)                                                                                    | shared rate-limit counters                                                          |
+| `tile.openstreetmap.org` (browser)                                                                                                   | map tiles only (`img-src`)                                                          |
 
 CI and E2E never call these: every host is redirected to a local fake server, and the browser blocks the tile host.
 

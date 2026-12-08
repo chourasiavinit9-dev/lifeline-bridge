@@ -11,30 +11,33 @@ The UI is replaceable: hooks own all state and API calls, components only render
 | [`useDictation(language, onTranscript)`](src/hooks/useDictation.ts) | `{ isSupported, isListening, start(), stop() }`                                                                                         | Web Speech, `en-IN` / `hi-IN`; `isListening` mirrors the real recogniser                                                                                                                |
 | [`useMediaAttachments()`](src/hooks/useMediaAttachments.ts)         | `{ photo, voiceNote, attachmentError, attachPhoto(file), attachVoiceNote(file), attachExamplePhoto(), clearPhoto(), clearVoiceNote() }` | Photos downscaled to JPEG ≤ 1600 px; voice notes ≤ 1 MB                                                                                                                                 |
 | [`useGeolocation()`](src/hooks/useGeolocation.ts)                   | `{ location, coordinates, requestLocation(), setManualLocation(coordinates) }`                                                          | Asks only on button press                                                                                                                                                               |
-| [`useNearbyHelp(coordinates)`](src/hooks/useNearbyHelp.ts)          | `NearbyState` = `needsLocation` \| `loading` \| `ready { places }` \| `unavailable`                                                     | Ignores stale replies                                                                                                                                                                   |
+| [`useNearbyHelp(coordinates)`](src/hooks/useNearbyHelp.ts)          | `NearbyState` = `needsLocation` \| `loading` \| `ready { places, isStale }` \| `unavailable`                                            | Ignores replies for an old location                                                                                                                                                     |
 | [`useSpeechReader(language)`](src/hooks/useSpeechReader.ts)         | `{ isSupported, isSpeaking, speak(lines), stop() }`                                                                                     | Never autoplays                                                                                                                                                                         |
 | [`useShareActions(message)`](src/hooks/useShareActions.ts)          | `{ isCopied, canShareNatively, copyMessage(), shareNatively() }`                                                                        | Nothing is sent automatically                                                                                                                                                           |
 | [`useOfflineSupport()`](src/hooks/useOfflineSupport.ts)             | `{ isOffline, lastPlan }`                                                                                                               | Registers `/sw.js` in production                                                                                                                                                        |
-| [`useLanguage()`](src/hooks/useLanguage.tsx)                        | `{ language, setLanguage(language), t(key, values?) }`                                                                                  | Inside `LanguageProvider`; updates `<html lang>`                                                                                                                                        |
+| [`useLanguage()`](src/hooks/useLanguage.tsx)                        | `{ language, setLanguage(language), t(key, values?) }`                                                                                  | Inside `LanguageProvider`; English is bundled, Hindi loads on first use; `<html lang>` follows the text on screen                                                                       |
 
 ## Component props
 
-| Component                                                               | Props                                                      |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `InputWorkbench`                                                        | `{ workbench: Workbench }`                                 |
-| `ExamplePills`                                                          | `{ onPick(example: ExampleInput) }`                        |
-| `ResultSection`                                                         | `{ state: BridgeState; location?: Coordinates }`           |
-| `StatusCard`, `ActionList`, `MessyToStructured`, `VerificationTimeline` | `{ plan: BridgePlan }`                                     |
-| `FirstAidCard`                                                          | `{ guides: FirstAidGuide[] }` (renders nothing when empty) |
-| `NearbyHelpPanel`                                                       | `{ state: NearbyState; origin?: Coordinates }`             |
-| `NearbyMap` (lazy)                                                      | `{ origin; places; label }`                                |
-| `SosShareCard`                                                          | `{ plan; location? }`                                      |
-| `HandoffPanel`                                                          | `{ handoffs: Handoffs }` (renders nothing when empty)      |
-| `OfflineEmergencyCard`                                                  | `{ lastPlan: BridgePlan \| null }`                         |
-| `StickyActionBar`                                                       | `{ isBusy; onBridge() }`                                   |
-| `WaveformStrip`                                                         | `{ isActive }`                                             |
+| Component                                                                               | Props                                                                           |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `InputWorkbench`                                                                        | `{ workbench: Workbench }`                                                      |
+| `ExamplePills`                                                                          | `{ onPick(example: ExampleInput) }`                                             |
+| `ResultSection`                                                                         | `{ state: BridgeState; location?: Coordinates }`                                |
+| `StatusCard`, `ActionList`, `MessyToStructured`, `VerificationTimeline`                 | `{ plan: BridgePlan }`                                                          |
+| `FirstAidCard`                                                                          | `{ guides: FirstAidGuide[] }` (renders nothing when empty)                      |
+| `NearbyHelpPanel`                                                                       | `{ state: NearbyState; origin?: Coordinates }`                                  |
+| `NearbyFallback`                                                                        | `{ origin: Coordinates }` (OpenStreetMap and Google Maps searches, 112 and 108) |
+| `PlanBento` (lazy)                                                                      | `{ plan: BridgePlan; location?: Coordinates }`                                  |
+| `HeroCard`, `AboutCard`, `HowItWorksCard`, `SafetyCard`, `AppFooter`, `BackgroundBlobs` | none                                                                            |
+| `NearbyMap` (lazy)                                                                      | `{ origin; places; label }`                                                     |
+| `SosShareCard`                                                                          | `{ plan; location? }`                                                           |
+| `HandoffPanel`                                                                          | `{ handoffs: Handoffs }` (renders nothing when empty)                           |
+| `OfflineEmergencyCard`                                                                  | `{ lastPlan: BridgePlan \| null }`                                              |
+| `StickyActionBar`                                                                       | `{ isBusy; onBridge() }`                                                        |
+| `WaveformStrip`                                                                         | `{ isActive }`                                                                  |
 
-All props are `Readonly`. API responses are documented in [API_DOCS.md](API_DOCS.md) and typed from [planSchemas.ts](src/lib/schemas/planSchemas.ts) and [nearbySchemas.ts](src/lib/schemas/nearbySchemas.ts).
+All props are `Readonly`, and every component lives in its own file named after it. API responses are documented in [API_DOCS.md](API_DOCS.md) and typed from [planSchemas.ts](src/lib/schemas/planSchemas.ts) and [nearbySchemas.ts](src/lib/schemas/nearbySchemas.ts).
 
 ## Design system: Volt Bento
 
