@@ -77,38 +77,39 @@ health: status=ok isAiConfigured=true isFactCheckConfigured=true
 
 ## Live deployment check (real Chrome against production)
 
-Script output, unedited, 8 December 2026, after the Gemini and Fact Check keys were set in Vercel. The voice note is a real spoken WAV generated with macOS `say`:
+Every example pill, a real voice recording and the page features, run once on https://lifeline-bridge.vercel.app on 9 December 2026 (IST) after deploying. Output, unedited:
 
 ```
-health: {"status":"ok","isAiConfigured":true,"isFactCheckConfigured":true,"time":"2026-12-08T14:12:19.986Z"}
+health: {"status":"ok","isAiConfigured":true,"isFactCheckConfigured":true,"time":"2026-12-08T19:51:22.196Z"}
 Medicine list: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.95 | evidence=drugInteraction:warning,drugInteraction:warning,drugInteraction:warning,duplicateIngredient:warning | firstAid=0
 Voice (Hindi): status=emergency aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=emergencyRule:confirmed | firstAid=1
 Prescription photo: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=drugInteraction:warning,drugInteraction:warning,drugInteraction:warning | firstAid=0
   photo read by Gemini: ["Photo of my mother’s prescription","","Rx Dr. Example Clinic Tab. Warfarin 5 mg - once daily Tab. Ecosprin 75 mg - after lunch Tab. Brufen 400 mg - if pain"]
-Road accident: status=emergency aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=emergencyRule:confirmed,curatedGuidance:confirmed | firstAid=1
+Road accident: status=emergency aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.95 | evidence=emergencyRule:confirmed,curatedGuidance:confirmed | firstAid=1
   nearby: unavailable=true stale=false places=0 fallbackLinks=0
 Flooding: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=curatedGuidance:confirmed,weather:clear | firstAid=0
-  nearby: unavailable=true stale=false places=0 fallbackLinks=1
+  nearby: unavailable=true stale=false places=0 fallbackLinks=6
 Extreme heat: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=curatedGuidance:confirmed,weather:clear,airQuality:clear | firstAid=0
   nearby: unavailable=true stale=false places=0 fallbackLinks=0
-Viral forward: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=curatedGuidance:confirmed,factCheck:unverified,factCheck:unverified | firstAid=0
+Viral forward: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 1.00 | evidence=curatedGuidance:confirmed,factCheck:unverified,factCheck:unverified | firstAid=0
   fact check: No published fact-check found for “Drinking hot water with lemon cures dengue in 2 days, no need for hospital.”. Treat it as unverified. / No published fact-check found for “WhatsApp forward: "Drinking hot water with lemon cures dengue in 2 days, no need…”. Treat it as unverified.
 Voice note (real WAV): status=emergency aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=emergencyRule:confirmed,emergencyRule:confirmed | firstAid=2
-  heard: "My grandfather fainted and he is not breathing. Please help."
+  heard: "my grandfather fainted and he is not breathing. please help"
 SOS links: whatsapp=true sms=true
 Listen button visible: true
 timeline steps: 6
 highlight focus detail: fainted → symptom Unconscious person (“fainted”) (LifeLine emergency rules)
 Hindi toggle: lang=hi
 offline card: true lastPlan=true
+looping animations after pause: 0
 console errors: 0
 ```
 
 Notes:
 
-- **Nearby help:** every public Overpass mirror failed from Vercel at the time of the run (502 "at capacity", timeouts, and mirrors answering with error pages; see production logs). The app showed the real map-search links and 112/108 buttons instead of empty "unavailable". The `fallbackLinks` counts are not reliable: the check script looked for a link named "OpenStreetMap Hospitals", but each link is named "OpenStreetMap" inside a labelled row. After the final redeploy the Road accident run was checked by hand in Chrome and showed OpenStreetMap search links for hospital, pharmacy and police station at the user's coordinates. The fallback is also covered by E2E.
+- **Gemini:** all eight submissions were read by `gemini-3.5-flash-lite`. In an earlier run on 8 December the free-tier quota ran out partway and four examples fell back to keyword rules, saying so on screen; heavy back-to-back use can still do that.
+- **Nearby help:** every public Overpass mirror failed from Vercel (`unavailable=true`). The Flooding run shows the six map-search links. The two `fallbackLinks=0` lines are not trustworthy either way: the script took the lookup reply the previous plan made when the next example changed the location, and counted while the new plan was most likely still searching. The fallback is covered by E2E.
 - **Fact Check:** the key works; the viral-forward claim has no published review, so it is shown as unverified with that reason.
-- **Gemini quota:** with the free tier, heavy back-to-back testing can exhaust per-model quotas; the plan then degrades to rules and says so. This happened in the re-run after the final redeploy (2026-12-08): Medicine list, Flooding and Viral forward were read by `gemini-3.5-flash-lite`; Voice (Hindi), Prescription photo, Road accident and Extreme heat showed "AI busy on every model: facts found with curated keyword rules only". The emergency examples still returned **emergency** from the rules.
 
 ## Efficiency measurement
 
