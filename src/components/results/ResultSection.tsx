@@ -4,14 +4,11 @@ import dynamic from 'next/dynamic'
 import { ResultErrorBoundary } from '@/components/results/ResultErrorBoundary'
 import type { BridgeState } from '@/hooks/useBridge'
 import { useLanguage } from '@/hooks/useLanguage'
-import type { Coordinates } from '@/lib/types/bridgeTypes'
 
 /** The plan cards load only when a plan arrives, keeping them out of first-load JavaScript. */
 const PlanBento = dynamic(() =>
   import('@/components/results/PlanBento').then((module) => module.PlanBento),
 )
-
-type ResultProps = Readonly<{ state: BridgeState; location: Coordinates | undefined }>
 
 function LoadingIndicator() {
   const { t } = useLanguage()
@@ -42,7 +39,7 @@ function LiveStatus({ state }: Readonly<{ state: BridgeState }>) {
   )
 }
 
-export function ResultSection({ state, location }: ResultProps) {
+export function ResultSection({ state }: Readonly<{ state: BridgeState }>) {
   const { t } = useLanguage()
   return (
     <section className="results" aria-labelledby="results-title">
@@ -57,7 +54,7 @@ export function ResultSection({ state, location }: ResultProps) {
       )}
       {state.phase === 'success' && (
         <ResultErrorBoundary>
-          <PlanBento plan={state.plan} location={location} />
+          <PlanBento plan={state.plan} location={state.location} />
         </ResultErrorBoundary>
       )}
     </section>

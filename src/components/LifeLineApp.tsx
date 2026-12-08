@@ -43,7 +43,7 @@ function AppShell() {
       <main id="main-content" tabIndex={-1} className="page">
         {offline.isOffline && <OfflineEmergencyCard lastPlan={offline.lastPlan} />}
         <BentoGrid workbench={workbench} />
-        <ResultSection state={workbench.bridgeState} location={workbench.geolocation.coordinates} />
+        <ResultSection state={workbench.bridgeState} />
       </main>
       <AppFooter />
       <StickyActionBar isBusy={isBusy} onBridge={workbench.submit} />

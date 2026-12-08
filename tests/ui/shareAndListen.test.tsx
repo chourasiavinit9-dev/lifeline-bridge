@@ -19,7 +19,8 @@ const success = (status: PlanStatus): BridgeState => ({
 
 /** Renders the results region and, for a plan, waits for the lazily loaded plan cards. */
 async function renderResult(state: BridgeState, location?: Coordinates) {
-  const view = renderWithLanguage(<ResultSection state={state} location={location} />)
+  const located = state.phase === 'success' && location ? { ...state, location } : state
+  const view = renderWithLanguage(<ResultSection state={located} />)
   if (state.phase === 'success') await screen.findByRole('heading', { name: state.plan.headline })
   return view
 }

@@ -21,7 +21,8 @@ const success = (status: PlanStatus): BridgeState => ({
 
 /** Renders the results region and, for a plan, waits for the lazily loaded plan cards. */
 async function renderResult(state: BridgeState, location?: Coordinates) {
-  const view = renderWithLanguage(<ResultSection state={state} location={location} />)
+  const located = state.phase === 'success' && location ? { ...state, location } : state
+  const view = renderWithLanguage(<ResultSection state={located} />)
   if (state.phase === 'success') await screen.findByRole('heading', { name: state.plan.headline })
   return view
 }
@@ -56,12 +57,7 @@ describe('ResultSection', () => {
   it('shows the loading pill in the live region and errors as an alert', async () => {
     const { rerender } = await renderResult({ phase: 'loading' })
     expect(screen.getAllByRole('status')[0]).toHaveTextContent('Reading and verifying…')
-    rerender(
-      <ResultSection
-        state={{ phase: 'error', errorKey: 'errorRateLimited' }}
-        location={undefined}
-      />,
-    )
+    rerender(<ResultSection state={{ phase: 'error', errorKey: 'errorRateLimited' }} />)
     expect(screen.getByRole('alert')).toHaveTextContent('call 112')
   })
 

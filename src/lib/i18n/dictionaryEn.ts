@@ -65,7 +65,7 @@ export const DICTIONARY_EN = {
   sourceLabel: 'Source',
   nearbyTitle: 'Nearby help',
   nearbyNeedsLocation:
-    'Share your location to see hospitals, pharmacies, police and fire stations near you.',
+    'Share your location to see hospitals, pharmacies, police and fire stations near you, then press Bridge it again.',
   nearbyLoading: 'Searching OpenStreetMap…',
   nearbyEmpty: 'No places found within 5 km. Call 112 for any emergency.',
   directions: 'Directions',

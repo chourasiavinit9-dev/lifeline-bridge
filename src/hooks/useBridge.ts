@@ -18,7 +18,8 @@ export interface BridgeSubmission {
 export type BridgeState =
   | { phase: 'idle' }
   | { phase: 'loading' }
-  | { phase: 'success'; plan: BridgePlan }
+  /** `location` is where the plan was made; later location changes must never touch a plan on screen. */
+  | { phase: 'success'; plan: BridgePlan; location?: Coordinates }
   | { phase: 'error'; errorKey: DictionaryKey }
 
 /** Maps any failed outcome to a dictionary key; every message ends with the 112 safety line. */
@@ -57,7 +58,7 @@ export function useBridge() {
       return
     }
     saveLastPlan(outcome.data)
-    setState({ phase: 'success', plan: outcome.data })
+    setState({ phase: 'success', plan: outcome.data, location: submission.location })
   }, [])
   return { state, submit }
 }

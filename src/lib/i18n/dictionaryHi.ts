@@ -66,7 +66,8 @@ export const DICTIONARY_HI: Record<DictionaryKey, string> = {
   firstAidDisclaimer: 'सामान्य मार्गदर्शन, चिकित्सा सलाह नहीं। हमेशा पहले मदद बुलाएं।',
   sourceLabel: 'स्रोत',
   nearbyTitle: 'पास की मदद',
-  nearbyNeedsLocation: 'पास के अस्पताल, फ़ार्मेसी, पुलिस और फ़ायर स्टेशन देखने के लिए लोकेशन साझा करें।',
+  nearbyNeedsLocation:
+    'पास के अस्पताल, फ़ार्मेसी, पुलिस और फ़ायर स्टेशन देखने के लिए लोकेशन साझा करें, फिर दोबारा ब्रिज करें।',
   nearbyLoading: 'OpenStreetMap में खोज रहे हैं…',
   nearbyEmpty: '5 किमी में कोई जगह नहीं मिली। किसी भी आपात स्थिति में 112 पर कॉल करें।',
   directions: 'रास्ता',
