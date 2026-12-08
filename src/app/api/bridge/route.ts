@@ -6,7 +6,8 @@ import {
   RATE_LIMIT_WINDOW_MS,
 } from '@/lib/constants/limits'
 import { bridgeRequestSchema } from '@/lib/schemas/requestSchemas'
-import { jsonSuccess } from '@/lib/server/apiResponses'
+import { API_ERROR_CODES, HTTP_STATUS } from '@/lib/constants/apiErrors'
+import { jsonError, jsonSuccess } from '@/lib/server/apiResponses'
 import { runBridge } from '@/lib/server/bridge/bridgeService'
 import { createRateLimiter } from '@/lib/server/rateLimiter'
 import { secureRoute } from '@/lib/server/secureRoute'
@@ -23,5 +24,10 @@ export const POST = secureRoute(
     rateLimiter: bridgeRateLimiter,
     maxBodyBytes: MAX_BRIDGE_BODY_BYTES,
   },
-  async (input, { requestId }) => jsonSuccess(await runBridge(input), requestId),
+  async (input, { requestId }) => {
+    const outcome = await runBridge(input)
+    if (outcome.kind === 'plan') return jsonSuccess(outcome.plan, requestId)
+    const status = HTTP_STATUS.badRequest
+    return jsonError({ code: API_ERROR_CODES.mediaRejected, status, requestId })
+  },
 )

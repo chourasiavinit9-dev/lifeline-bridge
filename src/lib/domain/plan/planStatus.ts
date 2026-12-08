@@ -3,7 +3,7 @@ import { pickText } from '@/lib/i18n/localizedText'
 import type { Language, PlanStatus } from '@/lib/types/bridgeTypes'
 
 /** Below this AI self-reported confidence the plan asks for human review. */
-const REVIEW_CONFIDENCE_THRESHOLD = 0.6
+export const REVIEW_CONFIDENCE_THRESHOLD = 0.6
 
 export interface StatusSignals {
   emergencyCount: number

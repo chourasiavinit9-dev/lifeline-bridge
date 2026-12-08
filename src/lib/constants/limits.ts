@@ -18,3 +18,13 @@ export const MAX_TEXT_CHARACTERS = 4000
 /** 3.6 MB: base64 media plus text, kept under Vercel's 4.5 MB request limit. */
 export const MAX_BRIDGE_BODY_BYTES = 3_774_874
 export const BRIDGE_REQUESTS_PER_WINDOW = 10
+
+/** 1.5 MB: photos are downscaled in the browser before upload. */
+export const MAX_IMAGE_BYTES = 1_572_864
+/** 1 MB voice note. */
+export const MAX_AUDIO_BYTES = 1_048_576
+export const GEMINI_TIMEOUT_MS = 20_000
+export const GEMINI_RETRY_BACKOFF_MS = 600
+export const AI_CACHE_MAX_ENTRIES = 200
+/** 30 minutes. */
+export const AI_CACHE_TTL_MS = 1_800_000

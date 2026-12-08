@@ -1,39 +1,90 @@
-// Runs one bridge request top to bottom: emergency rules, extraction, domain verification, plan.
+// Runs one bridge request top to bottom: sanitise, emergency rules, extraction, rules again, verification, plan.
 import 'server-only'
-import { detectEmergencies } from '@/lib/domain/emergency/emergencyRules'
-import { extractFactsWithRules } from '@/lib/domain/extraction/ruleBasedExtractor'
+import { detectEmergencies, mergeEmergencies } from '@/lib/domain/emergency/emergencyRules'
 import { buildPlan } from '@/lib/domain/plan/planBuilder'
-import { pickText } from '@/lib/i18n/localizedText'
 import type { BridgeRequest } from '@/lib/schemas/requestSchemas'
+import { runExtractionStage, type ExtractionStageResult } from '@/lib/server/bridge/extractionStage'
+import type { ExtractionRequest } from '@/lib/server/gemini/extractionPrompt'
+import { detectPromptInjection, sanitizeUserText } from '@/lib/server/gemini/promptSafety'
+import {
+  validateMedia,
+  type MediaKind,
+  type ValidatedMedia,
+} from '@/lib/server/media/mediaValidation'
 import { runVerification } from '@/lib/server/verification/domainAdapters'
-import type { BridgePlan, Language, LedgerEntry } from '@/lib/types/bridgeTypes'
+import type { BridgePlan, EmergencyMatch } from '@/lib/types/bridgeTypes'
 
-const RULES_EXTRACTION_TEXT = {
-  en: 'AI unavailable: facts found with curated keyword rules only',
-  hi: 'एआई उपलब्ध नहीं: तथ्य केवल क्यूरेटेड कीवर्ड नियमों से मिले',
+export type BridgeOutcome = { kind: 'plan'; plan: BridgePlan } | { kind: 'mediaRejected' }
+
+type MediaOutcome = { kind: 'ok'; media?: ValidatedMedia } | { kind: 'rejected' }
+
+function validateOptionalMedia(
+  upload: { data: string } | undefined,
+  kind: MediaKind,
+): MediaOutcome {
+  if (!upload) return { kind: 'ok' }
+  const outcome = validateMedia(upload.data, kind)
+  return outcome.kind === 'ok' ? { kind: 'ok', media: outcome.media } : { kind: 'rejected' }
 }
 
-function buildRulesExtractionLedger(language: Language): LedgerEntry[] {
-  const label = pickText(RULES_EXTRACTION_TEXT, language)
-  return [{ stage: 'extraction', label, outcome: 'warning', source: 'LifeLine keyword rules' }]
+function prepareExtractionRequest(request: BridgeRequest): ExtractionRequest | null {
+  const image = validateOptionalMedia(request.image, 'image')
+  const audio = validateOptionalMedia(request.audio, 'audio')
+  if (image.kind === 'rejected' || audio.kind === 'rejected') return null
+  const text = sanitizeUserText(request.text)
+  return {
+    text,
+    language: request.language,
+    ...(image.media && { image: image.media }),
+    ...(audio.media && { audio: audio.media }),
+  }
 }
 
-/** Produces a plan for the request; the emergency rules run on the raw text before anything else. */
-export async function runBridge(request: BridgeRequest): Promise<BridgePlan> {
-  const { language, location } = request
-  const sourceText = request.text.trim()
-  const emergencies = detectEmergencies(sourceText, language)
-  const facts = extractFactsWithRules(sourceText)
-  const verification = await runVerification(facts, { language, ...(location ? { location } : {}) })
+interface PlanAssembly {
+  request: BridgeRequest
+  extractionRequest: ExtractionRequest
+  extraction: ExtractionStageResult
+  emergencies: EmergencyMatch[]
+}
+
+async function verifyAndBuildPlan({
+  request,
+  extractionRequest,
+  extraction,
+  emergencies,
+}: PlanAssembly) {
+  const { text, language } = extractionRequest
+  const location = request.location
+  const verification = await runVerification(extraction.facts, {
+    language,
+    ...(location && { location }),
+  })
+  const { mode, confidence, ledger } = extraction
   return buildPlan({
     language,
-    sourceText,
-    facts,
+    sourceText: [text, extraction.mediaText].filter(Boolean).join('\n\n'),
+    facts: extraction.facts,
     emergencies,
     domains: verification.domains,
     verification: verification.outcome,
-    extraction: { mode: 'rules', confidence: 0, ledger: buildRulesExtractionLedger(language) },
-    isInjectionSuspected: false,
-    isFromCache: false,
+    extraction: { mode, confidence, ledger },
+    isInjectionSuspected: detectPromptInjection(text) || extraction.isInjectionFlaggedByModel,
+    isFromCache: extraction.isFromCache,
   })
+}
+
+/**
+ * Emergency rules run on the typed text before any AI call, and again on text Gemini read from
+ * the photo or heard in the voice note; the second pass can only add emergencies, never remove them.
+ */
+export async function runBridge(request: BridgeRequest): Promise<BridgeOutcome> {
+  const extractionRequest = prepareExtractionRequest(request)
+  if (!extractionRequest) return { kind: 'mediaRejected' }
+  const { text, language } = extractionRequest
+  const textEmergencies = detectEmergencies(text, language)
+  const extraction = await runExtractionStage(extractionRequest)
+  const mediaEmergencies = detectEmergencies(extraction.mediaText, language)
+  const emergencies = mergeEmergencies(textEmergencies, mediaEmergencies)
+  const plan = await verifyAndBuildPlan({ request, extractionRequest, extraction, emergencies })
+  return { kind: 'plan', plan }
 }

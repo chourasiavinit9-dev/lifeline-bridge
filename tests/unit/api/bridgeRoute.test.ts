@@ -1,6 +1,7 @@
 import { POST } from '@/app/api/bridge/route'
 import { bridgePlanSchema } from '@/lib/schemas/planSchemas'
 import { silenceLogs, stubFetchByUrl } from '../../support/fixtures'
+import { MEDIA_SAMPLES } from '../../support/mediaSamples'
 
 let clientCounter = 0
 
@@ -53,6 +54,18 @@ describe('POST /api/bridge', () => {
     const plan = bridgePlanSchema.parse(await response.json())
     expect(plan.domains).toEqual(['civic'])
     expect(plan.evidence.find((item) => item.id === 'weather-rain')?.status).toBe('warning')
+  })
+
+  it('returns MEDIA_REJECTED for a photo that is not really an image', async () => {
+    const response = await postBridge({ text: 'see photo', image: { data: MEDIA_SAMPLES.pdf } })
+    const body = await response.json()
+    expect(response.status).toBe(400)
+    expect(body.error).toBe('MEDIA_REJECTED')
+  })
+
+  it('accepts a photo-only request', async () => {
+    const response = await postBridge({ image: { data: MEDIA_SAMPLES.jpeg } })
+    expect(response.status).toBe(200)
   })
 
   it('rejects empty text with field-level issues', async () => {

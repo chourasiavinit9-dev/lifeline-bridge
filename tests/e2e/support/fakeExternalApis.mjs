@@ -1,5 +1,6 @@
 // Local stand-in for every external API (Gemini, Open-Meteo, USGS, Overpass, Fact Check) used by E2E runs.
 import http from 'node:http'
+import { handleGenerateContent } from './fakeGemini.mjs'
 
 const port = Number(process.argv[2] ?? 4010)
 
@@ -35,13 +36,19 @@ const routes = {
     }),
 }
 
+function findHandler(method, pathname) {
+  if (method === 'POST' && pathname.endsWith(':generateContent')) return handleGenerateContent
+  return routes[`${method} ${pathname}`]
+}
+
 const server = http.createServer((request, response) => {
   const chunks = []
   request.on('data', (chunk) => chunks.push(chunk))
   request.on('end', () => {
     const url = new URL(request.url ?? '/', `http://127.0.0.1:${port}`)
-    const handler = routes[`${request.method} ${url.pathname}`]
-    const reply = handler ? handler(Buffer.concat(chunks).toString('utf8'), url) : null
+    const rawBody = Buffer.concat(chunks).toString('utf8')
+    const handler = findHandler(request.method, url.pathname)
+    const reply = handler?.({ pathname: url.pathname, rawBody, url }) ?? null
     response.writeHead(reply?.status ?? 404, { 'content-type': 'application/json' })
     response.end(JSON.stringify(reply?.body ?? { error: 'not found' }))
   })
