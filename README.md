@@ -47,7 +47,7 @@ Context also changes what runs: a shared location adds weather, air-quality and 
      │ 1. emergency rules  │◄────────────────────────────┐
      └─────────┬──────────┘                              │
                ▼                                         │
-     ┌────────────────────┐  503/429 → retry → next model → rules-only
+     ┌────────────────────┐  busy → retry; 429 → next model; else rules
      │ 2. Gemini (1 call)  │── text read from photo / heard in audio ─┘
      │    cached by hash   │
      └─────────┬──────────┘
@@ -82,6 +82,18 @@ Context also changes what runs: a shared location adds weather, air-quality and 
 
 The full matrix (requirement → feature → UI control → file → test) is in [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md).
 
+## How each criterion is met
+
+| Criterion         | Evidence                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- |
+| Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md): each requirement mapped to a feature, file and test             |
+| Code quality      | [CODE_QUALITY.md](CODE_QUALITY.md): size limits, ESLint rules, knip and strict TypeScript                     |
+| Security          | [SECURITY.md](SECURITY.md): threat model, nonce CSP, validation, rate limits, nothing stored on the server    |
+| Efficiency        | [EFFICIENCY.md](EFFICIENCY.md): one AI call, caches, 181.9 KB gzipped first-load JavaScript, lazy map         |
+| Testing           | [TESTING.md](TESTING.md) and [test-results.txt](test-results.txt): 312 unit and component tests, 70 E2E tests |
+| Accessibility     | [ACCESSIBILITY.md](ACCESSIBILITY.md): WCAG 2.2 AA mapping, axe checks, and the gaps not yet covered           |
+| Gemini use        | [AI.md](AI.md): prompt, schema, injection controls, fallback                                                  |
+
 ## Assumptions
 
 - Users are in India: emergency numbers are 112, 108 (ambulance), 100 (police), 101 (fire) and Tele-MANAS 14416. Thresholds follow IMD and CPCB.
@@ -100,21 +112,21 @@ The full matrix (requirement → feature → UI control → file → test) is in
 
 ## Code map
 
-| Folder                                    | Responsibility                                                                                  | Entry file                                                             |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `src/app/api`                             | Four routes, all wrapped by `secureRoute`                                                       | [bridge/route.ts](src/app/api/bridge/route.ts)                         |
-| `src/lib/server`                          | Route wrapper, rate limiters (memory + optional Upstash Redis), logger, LRU cache               | [secureRoute.ts](src/lib/server/secureRoute.ts)                        |
-| `src/lib/server/bridge`                   | Orchestrates one request top to bottom                                                          | [bridgeService.ts](src/lib/server/bridge/bridgeService.ts)             |
-| `src/lib/server/gemini`                   | Prompt safety, single Gemini call, model fallback, cache                                        | [aiExtractionService.ts](src/lib/server/gemini/aiExtractionService.ts) |
-| `src/lib/server/external`                 | One fetch helper plus a client per outbound service                                             | [fetchValidatedJson.ts](src/lib/server/external/fetchValidatedJson.ts) |
-| `src/lib/server/verification`             | Health and civic domain adapters                                                                | [domainAdapters.ts](src/lib/server/verification/domainAdapters.ts)     |
-| `src/lib/domain`                          | Pure logic: rules, thresholds, plan, SOS, handoffs, highlights, timeline                        | [plan/planBuilder.ts](src/lib/domain/plan/planBuilder.ts)              |
-| `src/lib/schemas` · `types` · `constants` | One place each for Zod schemas, shared types and constants (limits, emergency numbers, urgency) | [planSchemas.ts](src/lib/schemas/planSchemas.ts)                       |
-| `src/lib/security`                        | Nonce-based Content-Security-Policy builder used by the proxy                                   | [contentSecurityPolicy.ts](src/lib/security/contentSecurityPolicy.ts)  |
-| `src/hooks`                               | All UI state and API calls                                                                      | [useWorkbench.ts](src/hooks/useWorkbench.ts)                           |
-| `src/components`                          | Presentational components, one per file; plan cards load lazily                                 | [LifeLineApp.tsx](src/components/LifeLineApp.tsx)                      |
-| `src/styles`                              | Token-based CSS (tokens, base, layout, components, results, motion, responsive)                 | [tokens.css](src/styles/tokens.css)                                    |
-| `tests`                                   | Unit (node), UI (jsdom + axe), E2E (Playwright + axe, fake external APIs)                       | [tests/e2e/uiFlows.spec.ts](tests/e2e/uiFlows.spec.ts)                 |
+| Folder                                    | Responsibility                                                                                        | Entry file                                                             |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `src/app/api`                             | Four routes, all wrapped by `secureRoute`                                                             | [bridge/route.ts](src/app/api/bridge/route.ts)                         |
+| `src/lib/server`                          | Route wrapper, rate limiters (memory + optional Upstash Redis), logger, LRU cache                     | [secureRoute.ts](src/lib/server/secureRoute.ts)                        |
+| `src/lib/server/bridge`                   | Orchestrates one request top to bottom                                                                | [bridgeService.ts](src/lib/server/bridge/bridgeService.ts)             |
+| `src/lib/server/gemini`                   | Prompt safety, single Gemini call, model fallback, cache                                              | [aiExtractionService.ts](src/lib/server/gemini/aiExtractionService.ts) |
+| `src/lib/server/external`                 | One fetch helper plus a client per outbound service                                                   | [fetchValidatedJson.ts](src/lib/server/external/fetchValidatedJson.ts) |
+| `src/lib/server/verification`             | Health and civic domain adapters                                                                      | [domainAdapters.ts](src/lib/server/verification/domainAdapters.ts)     |
+| `src/lib/domain`                          | Pure logic: rules, thresholds, plan, SOS, handoffs, highlights, timeline                              | [plan/planBuilder.ts](src/lib/domain/plan/planBuilder.ts)              |
+| `src/lib/schemas` · `types` · `constants` | One place each for Zod schemas, shared types and constants (limits, emergency numbers, urgency)       | [planSchemas.ts](src/lib/schemas/planSchemas.ts)                       |
+| `src/lib/security`                        | Nonce-based Content-Security-Policy builder used by the proxy                                         | [contentSecurityPolicy.ts](src/lib/security/contentSecurityPolicy.ts)  |
+| `src/hooks`                               | All UI state and API calls                                                                            | [useWorkbench.ts](src/hooks/useWorkbench.ts)                           |
+| `src/components`                          | Presentational components, one per file; plan cards load lazily                                       | [LifeLineApp.tsx](src/components/LifeLineApp.tsx)                      |
+| `src/styles`                              | Token-based CSS (tokens, base, layout, components, pills, forms, results, nearby, motion, responsive) | [tokens.css](src/styles/tokens.css)                                    |
+| `tests`                                   | Unit (node), UI (jsdom + axe), E2E (Playwright + axe, fake external APIs)                             | [tests/e2e/uiFlows.spec.ts](tests/e2e/uiFlows.spec.ts)                 |
 
 ## Setup
 
@@ -142,6 +154,6 @@ CI runs format, lint, typecheck, knip, coverage, `npm audit --audit-level=high`,
 
 ## Documentation
 
-[ARCHITECTURE.md](ARCHITECTURE.md) · [SECURITY.md](SECURITY.md) · [TESTING.md](TESTING.md) · [ACCESSIBILITY.md](ACCESSIBILITY.md) · [API_DOCS.md](API_DOCS.md) · [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) · [UI_CONTRACT.md](UI_CONTRACT.md) · [test-results.txt](test-results.txt)
+[ARCHITECTURE.md](ARCHITECTURE.md) · [CODE_QUALITY.md](CODE_QUALITY.md) · [EFFICIENCY.md](EFFICIENCY.md) · [AI.md](AI.md) · [SECURITY.md](SECURITY.md) · [TESTING.md](TESTING.md) · [ACCESSIBILITY.md](ACCESSIBILITY.md) · [API_DOCS.md](API_DOCS.md) · [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) · [UI_CONTRACT.md](UI_CONTRACT.md) · [test-results.txt](test-results.txt)
 
 General guidance only, not medical advice. If anyone is in danger, call 112.
