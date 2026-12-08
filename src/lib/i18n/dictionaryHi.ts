@@ -78,6 +78,7 @@ export const DICTIONARY_HI: Record<DictionaryKey, string> = {
   openStreetMapLink: 'OpenStreetMap',
   googleMapsLink: 'Google Maps',
   callAmbulance: '108 पर कॉल करें',
+  resultCrashed: 'योजना दिखाई नहीं जा सकी। यदि कोई खतरे में है तो अभी 112 या 108 पर कॉल करें।',
   call: 'कॉल',
   kmAway: 'किमी दूर',
   mapLabel: 'पास की मदद का नक्शा',

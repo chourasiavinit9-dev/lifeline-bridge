@@ -1,6 +1,7 @@
 'use client'
 // Results region: live status pill (role=status) and error alert (role=alert), always present; the plan bento loads lazily.
 import dynamic from 'next/dynamic'
+import { ResultErrorBoundary } from '@/components/results/ResultErrorBoundary'
 import type { BridgeState } from '@/hooks/useBridge'
 import { useLanguage } from '@/hooks/useLanguage'
 import type { Coordinates } from '@/lib/types/bridgeTypes'
@@ -54,7 +55,11 @@ export function ResultSection({ state, location }: ResultProps) {
           {t(state.errorKey)}
         </p>
       )}
-      {state.phase === 'success' && <PlanBento plan={state.plan} location={location} />}
+      {state.phase === 'success' && (
+        <ResultErrorBoundary>
+          <PlanBento plan={state.plan} location={location} />
+        </ResultErrorBoundary>
+      )}
     </section>
   )
 }

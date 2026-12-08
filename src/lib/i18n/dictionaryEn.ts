@@ -79,6 +79,7 @@ export const DICTIONARY_EN = {
   openStreetMapLink: 'OpenStreetMap',
   googleMapsLink: 'Google Maps',
   callAmbulance: 'Call 108',
+  resultCrashed: 'The plan could not be shown. If anyone is in danger, call 112 or 108 now.',
   call: 'Call',
   kmAway: 'km away',
   mapLabel: 'Map of nearby help',
