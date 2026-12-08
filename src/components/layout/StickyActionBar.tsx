@@ -19,8 +19,8 @@ export function StickyActionBar({ isBusy, onBridge }: Readonly<StickyActionBarPr
       <button
         type="button"
         className="pill pill--primary pill--glow"
-        onClick={onBridge}
-        disabled={isBusy}
+        onClick={isBusy ? undefined : onBridge}
+        aria-disabled={isBusy}
         aria-describedby="bridge-hint"
       >
         {isBusy ? t('bridging') : t('bridgeIt')}

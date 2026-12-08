@@ -63,7 +63,9 @@ function WorkbenchStatus({ workbench }: WorkbenchProps) {
           {t(attachmentError)}
         </p>
       )}
-      {isLocationUnavailable && <p className="field-note">{t('locationDenied')}</p>}
+      <p className="field-note" role="status">
+        {isLocationUnavailable ? t('locationDenied') : ''}
+      </p>
       <p className="field-note" aria-live="polite">
         {workbench.dictation.isListening ? t('dictating') : ''}
       </p>
@@ -100,7 +102,7 @@ function SubmitButton({ isBusy }: Readonly<{ isBusy: boolean }>) {
     <button
       type="submit"
       className="pill pill--primary pill--glow workbench-submit"
-      disabled={isBusy}
+      aria-disabled={isBusy}
     >
       {isBusy ? t('bridging') : t('bridgeIt')}
     </button>
@@ -111,7 +113,8 @@ export function InputWorkbench({ workbench }: WorkbenchProps) {
   const { t } = useLanguage()
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
-    workbench.submit()
+    // The busy button stays focusable, so a second press is ignored here rather than by `disabled`.
+    if (workbench.bridgeState.phase !== 'loading') workbench.submit()
   }
   return (
     <section

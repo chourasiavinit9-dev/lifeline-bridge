@@ -18,7 +18,7 @@
   color: var(--ink);
 }
 
-.pill:disabled {
+.pill[aria-disabled='true'] {
   cursor: progress;
 }
 

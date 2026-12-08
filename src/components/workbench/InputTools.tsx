@@ -71,13 +71,14 @@ function LocationButton({ geolocation }: Readonly<{ geolocation: Workbench['geol
   const { t } = useLanguage()
   const { location } = geolocation
   const isExample = location.phase === 'located' && location.isExample
+  const isLocating = location.phase === 'locating'
   return (
     <button
       type="button"
       className="pill pill--lime"
-      onClick={geolocation.requestLocation}
+      onClick={isLocating ? undefined : geolocation.requestLocation}
       aria-pressed={location.phase === 'located' && !isExample}
-      disabled={location.phase === 'locating'}
+      aria-disabled={isLocating}
     >
       {t(isExample ? 'exampleLocation' : LOCATION_LABELS[location.phase])}
     </button>
