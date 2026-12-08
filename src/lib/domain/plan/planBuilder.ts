@@ -1,4 +1,5 @@
 // Assembles the final bridge plan: emergency actions first, ranked actions linked to evidence, and the ledger.
+import { buildFirstAidGuides } from '@/lib/domain/emergency/firstAidGuides'
 import { buildHeadline, decidePlanStatus, SAFETY_NET_TEXT } from '@/lib/domain/plan/planStatus'
 import { pickText } from '@/lib/i18n/localizedText'
 import type {
@@ -109,8 +110,11 @@ function decideStatusFor(input: PlanInput): PlanStatus {
   })
 }
 
-function buildPlanMetadata(input: PlanInput) {
+/** First aid, empty handoffs (the server attaches drafts later) and request metadata. */
+function buildPlanExtras(input: PlanInput) {
   return {
+    firstAid: buildFirstAidGuides(input.emergencies, input.language),
+    handoffs: {},
     sourceText: input.sourceText,
     aiMode: input.extraction.mode,
     isFromCache: input.isFromCache,
@@ -142,6 +146,6 @@ export function buildPlan(input: PlanInput): BridgePlan {
       ...verification.ledger,
       buildPlanLedger(status, actions.length, language),
     ],
-    ...buildPlanMetadata(input),
+    ...buildPlanExtras(input),
   }
 }

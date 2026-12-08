@@ -6,6 +6,38 @@ const port = Number(process.argv[2] ?? 4010)
 
 const json = (body, status = 200) => ({ status, body })
 
+const OVERPASS_RESPONSE = {
+  elements: [
+    {
+      type: 'node',
+      id: 101,
+      lat: 28.6145,
+      lon: 77.2095,
+      tags: { amenity: 'hospital', name: 'Test City Hospital', phone: '+91 11 4000 1000' },
+    },
+    {
+      type: 'node',
+      id: 102,
+      lat: 28.6135,
+      lon: 77.2085,
+      tags: { amenity: 'pharmacy', name: 'Corner Pharmacy' },
+    },
+    {
+      type: 'way',
+      id: 103,
+      center: { lat: 28.62, lon: 77.215 },
+      tags: { amenity: 'police', name: 'Sector 4 Police Station' },
+    },
+    {
+      type: 'node',
+      id: 104,
+      lat: 28.63,
+      lon: 77.22,
+      tags: { amenity: 'fire_station', name: 'Central Fire Station' },
+    },
+  ],
+}
+
 const routes = {
   'GET /health': () => json({ status: 'ok' }),
   'GET /openMeteoForecast/v1/forecast': () =>
@@ -20,6 +52,7 @@ const routes = {
         },
       ],
     }),
+  'POST /overpass/api/interpreter': () => json(OVERPASS_RESPONSE),
   'GET /factCheck/v1alpha1/claims:search': () =>
     json({
       claims: [

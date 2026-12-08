@@ -46,3 +46,20 @@ export const factCheckResponseSchema = z.object({
     )
     .optional(),
 })
+
+const overpassPointSchema = z.object({ lat: z.number(), lon: z.number() })
+
+export const overpassResponseSchema = z.object({
+  elements: z.array(
+    z.object({
+      type: z.enum(['node', 'way', 'relation']),
+      id: z.number(),
+      lat: z.number().optional(),
+      lon: z.number().optional(),
+      center: overpassPointSchema.optional(),
+      tags: z.record(z.string(), z.string()).optional(),
+    }),
+  ),
+})
+
+export type OverpassElement = z.infer<typeof overpassResponseSchema>['elements'][number]

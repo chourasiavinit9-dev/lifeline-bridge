@@ -27,6 +27,11 @@ describe('detectEmergencies', () => {
     expect(ruleIdsFor('Accident on NH48, two people hurt')).toContain('roadAccidentInjury')
   })
 
+  it('does not mistake heat stroke for a stroke', () => {
+    expect(ruleIdsFor('Worker has heat stroke')).toEqual(['heatstroke'])
+    expect(ruleIdsFor('Grandmother had a stroke')).toEqual(['strokeSigns'])
+  })
+
   it('ignores a negated phrase', () => {
     expect(ruleIdsFor('No chest pain, just a mild cough')).toEqual([])
   })

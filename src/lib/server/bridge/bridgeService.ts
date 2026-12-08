@@ -5,6 +5,7 @@ import { buildPlan } from '@/lib/domain/plan/planBuilder'
 import type { BridgeRequest } from '@/lib/schemas/requestSchemas'
 import { runExtractionStage, type ExtractionStageResult } from '@/lib/server/bridge/extractionStage'
 import type { ExtractionRequest } from '@/lib/server/gemini/extractionPrompt'
+import { attachHandoffs } from '@/lib/server/handoff/handoffBuilder'
 import { detectPromptInjection, sanitizeUserText } from '@/lib/server/gemini/promptSafety'
 import {
   validateMedia,
@@ -86,5 +87,5 @@ export async function runBridge(request: BridgeRequest): Promise<BridgeOutcome> 
   const mediaEmergencies = detectEmergencies(extraction.mediaText, language)
   const emergencies = mergeEmergencies(textEmergencies, mediaEmergencies)
   const plan = await verifyAndBuildPlan({ request, extractionRequest, extraction, emergencies })
-  return { kind: 'plan', plan }
+  return { kind: 'plan', plan: attachHandoffs(plan, request.location) }
 }

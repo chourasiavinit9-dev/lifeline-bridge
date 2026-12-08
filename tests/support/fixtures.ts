@@ -29,6 +29,8 @@ export function buildPlan(overrides: Partial<BridgePlan> = {}): BridgePlan {
     ledger: [
       { stage: 'plan', label: 'Plan built', outcome: 'pass', source: 'LifeLine plan builder' },
     ],
+    firstAid: [],
+    handoffs: {},
     sourceText: 'Taking Warfarin daily',
     aiMode: 'gemini',
     isFromCache: false,
@@ -42,7 +44,7 @@ type RouteReply = { status?: number; body: unknown } | 'network-error'
 
 /** Stubs global fetch, answering by the first matching URL fragment; unmatched URLs fail loudly. */
 export function stubFetchByUrl(replies: Record<string, RouteReply>) {
-  const fetchMock = vi.fn((input: string | URL | Request) => {
+  const fetchMock = vi.fn((input: string | URL | Request, _init?: RequestInit) => {
     const url = input instanceof Request ? input.url : String(input)
     const key = Object.keys(replies).find((fragment) => url.includes(fragment))
     const reply = key === undefined ? undefined : replies[key]

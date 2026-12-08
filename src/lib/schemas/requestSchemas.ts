@@ -33,3 +33,10 @@ export const bridgeRequestSchema = z
   })
 
 export type BridgeRequest = z.infer<typeof bridgeRequestSchema>
+
+const MAX_PACKET_CHARACTERS = 4000
+
+/** /api/packet/verify: the text scanned from a clinician QR code. */
+export const packetVerifyRequestSchema = z.object({
+  packet: z.string().min(1).max(MAX_PACKET_CHARACTERS),
+})

@@ -55,7 +55,14 @@ export const EMERGENCY_RULES: readonly EmergencyRule[] = [
   {
     id: 'strokeSigns',
     phraseGroups: [
-      [/face (?:is )?droop/, /slurred speech/, /stroke/, /one side (?:is )?weak/, /लकवा/, /मुंह टेढ़ा/],
+      [
+        /face (?:is )?droop/,
+        /slurred speech/,
+        /(?<!heat |sun )\bstroke\b/,
+        /one side (?:is )?weak/,
+        /लकवा/,
+        /मुंह टेढ़ा/,
+      ],
     ],
     title: { en: 'Possible stroke', hi: 'संभावित लकवा (स्ट्रोक)' },
     firstAction: {

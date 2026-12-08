@@ -28,3 +28,13 @@ export const GEMINI_RETRY_BACKOFF_MS = 600
 export const AI_CACHE_MAX_ENTRIES = 200
 /** 30 minutes. */
 export const AI_CACHE_TTL_MS = 1_800_000
+
+export const NEARBY_REQUESTS_PER_WINDOW = 20
+export const PACKET_REQUESTS_PER_WINDOW = 30
+export const NEARBY_CACHE_MAX_ENTRIES = 200
+/** 10 minutes. */
+export const NEARBY_CACHE_TTL_MS = 600_000
+export const NEARBY_SEARCH_RADIUS_METRES = 5000
+export const MAX_NEARBY_PLACES = 12
+/** Overpass is slower than the other sources; allow it a little longer. */
+export const OVERPASS_TIMEOUT_SECONDS = 10

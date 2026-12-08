@@ -11,6 +11,8 @@ import type {
   evidenceSchema,
   evidenceStatusSchema,
   extractedFactsSchema,
+  firstAidGuideSchema,
+  handoffsSchema,
   languageSchema,
   ledgerEntrySchema,
   planActionSchema,
@@ -30,6 +32,8 @@ export type EmergencyMatch = z.infer<typeof emergencyMatchSchema>
 export type Evidence = z.infer<typeof evidenceSchema>
 export type PlanAction = z.infer<typeof planActionSchema>
 export type LedgerEntry = z.infer<typeof ledgerEntrySchema>
+export type FirstAidGuide = z.infer<typeof firstAidGuideSchema>
+export type Handoffs = z.infer<typeof handoffsSchema>
 export type BridgePlan = z.infer<typeof bridgePlanSchema>
 
 /** Text stored in both interface languages; pick one with pickText(). */

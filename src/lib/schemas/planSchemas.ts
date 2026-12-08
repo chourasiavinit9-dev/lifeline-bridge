@@ -102,6 +102,22 @@ export const ledgerEntrySchema = z.object({
   source: shortText,
 })
 
+export const firstAidGuideSchema = z.object({
+  ruleId: emergencyRuleIdSchema,
+  title: shortText,
+  steps: z.array(longText).min(1),
+  source: shortText,
+  sourceUrl: z.url(),
+})
+
+/** Drafts for professionals; nothing here is ever sent automatically. */
+export const handoffsSchema = z.object({
+  fhirBundleJson: z.string().optional(),
+  capAlertXml: z.string().optional(),
+  open311Json: z.string().optional(),
+  clinicianPacket: z.string().optional(),
+})
+
 export const bridgePlanSchema = z.object({
   status: planStatusSchema,
   headline: longText,
@@ -112,6 +128,8 @@ export const bridgePlanSchema = z.object({
   actions: z.array(planActionSchema),
   evidence: z.array(evidenceSchema),
   ledger: z.array(ledgerEntrySchema),
+  firstAid: z.array(firstAidGuideSchema),
+  handoffs: handoffsSchema,
   sourceText: z.string(),
   aiMode: z.enum(['gemini', 'rules']),
   isFromCache: z.boolean(),
