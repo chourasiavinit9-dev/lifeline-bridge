@@ -56,6 +56,10 @@ function FilePicker({
   )
 }
 
+/** Ids of the file inputs; attachment chips move focus back to them after removal. */
+export const PHOTO_INPUT_ID = 'photo-input'
+export const VOICE_INPUT_ID = 'voice-input'
+
 const LOCATION_LABELS: Record<LocationState['phase'], DictionaryKey> = {
   idle: 'useLocation',
   locating: 'locating',
@@ -86,13 +90,13 @@ export function InputTools({ workbench }: Readonly<{ workbench: Workbench }>) {
     <div className="tool-row">
       <DictationButton dictation={workbench.dictation} />
       <FilePicker
-        id="photo-input"
+        id={PHOTO_INPUT_ID}
         label={t('photoLabel')}
         accept="image/jpeg,image/png,image/webp,image/*"
         onFile={media.attachPhoto}
       />
       <FilePicker
-        id="voice-input"
+        id={VOICE_INPUT_ID}
         label={t('voiceLabel')}
         accept="audio/*"
         onFile={media.attachVoiceNote}

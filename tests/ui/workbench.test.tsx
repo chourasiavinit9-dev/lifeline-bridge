@@ -55,7 +55,7 @@ describe('InputWorkbench', () => {
     await userEvent.type(screen.getByLabelText(/Situation, symptoms/), 'Help')
     await userEvent.click(screen.getByRole('button', { name: 'Dictate' }))
     expect(FakeRecognition.instances.at(-1)?.lang).toBe('en-IN')
-    expect(screen.getByText('Listening…')).toBeInTheDocument()
+    expect(screen.getByText('Listening…')).toHaveAttribute('aria-live', 'polite')
     act(() =>
       FakeRecognition.instances.at(-1)?.onresult?.(
         speechEvent([
@@ -126,6 +126,16 @@ describe('InputWorkbench', () => {
     const bigAudio = new File([new Uint8Array(1_100_000)], 'long.webm', { type: 'audio/webm' })
     await userEvent.upload(screen.getByLabelText('Add voice note'), bigAudio)
     expect(screen.getByRole('alert')).toHaveTextContent('That file is too large.')
+  })
+
+  it('returns focus to the matching picker after removing an attachment', async () => {
+    renderWithLanguage(<WorkbenchHarness />)
+    await userEvent.upload(
+      screen.getByLabelText('Add voice note'),
+      new File(['a'], 'n.ogg', { type: 'audio/ogg' }),
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Voice note attached' }))
+    expect(screen.getByLabelText('Add voice note')).toHaveFocus()
   })
 
   it('shows an alert when a photo cannot be processed', async () => {

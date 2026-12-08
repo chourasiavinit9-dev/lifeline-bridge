@@ -1,30 +1,52 @@
 'use client'
 // The input workbench card: labelled text box, tool row, attachment chips, field errors and the submit button.
 import type { SubmitEvent } from 'react'
-import { InputTools } from '@/components/workbench/InputTools'
+import { InputTools, PHOTO_INPUT_ID, VOICE_INPUT_ID } from '@/components/workbench/InputTools'
 import { useLanguage } from '@/hooks/useLanguage'
 import type { Workbench } from '@/hooks/useWorkbench'
 import { MAX_TEXT_CHARACTERS } from '@/lib/constants/limits'
 
 type WorkbenchProps = Readonly<{ workbench: Workbench }>
 
+interface ChipDetails {
+  inputId: string
+  label: string
+  onRemove: () => void
+}
+
+/** The removed button disappears, so focus returns to the picker that can add a new file. */
+function AttachmentChip({ chip }: Readonly<{ chip: ChipDetails }>) {
+  const { t } = useLanguage()
+  const removeAndRestoreFocus = () => {
+    chip.onRemove()
+    document.getElementById(chip.inputId)?.focus()
+  }
+  return (
+    <li className="chip chip--lime">
+      <span>{chip.label}</span>
+      <button type="button" className="chip__remove" onClick={removeAndRestoreFocus}>
+        {t('removeAttachment')} <span className="visually-hidden">{chip.label}</span>
+      </button>
+    </li>
+  )
+}
+
 function AttachmentChips({ workbench }: WorkbenchProps) {
   const { t } = useLanguage()
   const { photo, voiceNote, clearPhoto, clearVoiceNote } = workbench.media
-  const chips = [
-    ...(photo ? [{ id: 'photo', label: t('photoAttached'), onRemove: clearPhoto }] : []),
-    ...(voiceNote ? [{ id: 'voice', label: t('voiceAttached'), onRemove: clearVoiceNote }] : []),
+  const chips: ChipDetails[] = [
+    ...(photo
+      ? [{ inputId: PHOTO_INPUT_ID, label: t('photoAttached'), onRemove: clearPhoto }]
+      : []),
+    ...(voiceNote
+      ? [{ inputId: VOICE_INPUT_ID, label: t('voiceAttached'), onRemove: clearVoiceNote }]
+      : []),
   ]
   if (chips.length === 0) return null
   return (
     <ul className="chip-list">
       {chips.map((chip) => (
-        <li key={chip.id} className="chip chip--lime">
-          <span>{chip.label}</span>
-          <button type="button" className="chip__remove" onClick={chip.onRemove}>
-            {t('removeAttachment')} <span className="visually-hidden">{chip.label}</span>
-          </button>
-        </li>
+        <AttachmentChip key={chip.inputId} chip={chip} />
       ))}
     </ul>
   )

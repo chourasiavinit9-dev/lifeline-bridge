@@ -40,6 +40,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Build
         run: npm run build
+      - name: Production smoke test (built app, fake external APIs)
+        run: npm run smoke:prod
       - name: End-to-end tests (Chrome, mocked external APIs)
         run: npm run test:e2e
       - uses: actions/upload-artifact@v4

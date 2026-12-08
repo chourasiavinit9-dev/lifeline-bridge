@@ -300,3 +300,10 @@
   flex: 1 1 8rem;
   font-weight: 800;
 }
+
+/* Leaflet's zoom buttons are 30 px by default; keep them at the app's 44 px target size. */
+.nearby-map.leaflet-container .leaflet-bar a {
+  width: var(--target-min);
+  height: var(--target-min);
+  line-height: var(--target-min);
+}
