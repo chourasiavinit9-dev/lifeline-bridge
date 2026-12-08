@@ -37,7 +37,9 @@ function useExampleApplier(
   const { setManualLocation } = geolocation
   return useCallback(
     (example: ExampleInput) => {
-      setText(example.text)
+      void import('@/lib/constants/exampleTexts').then(({ EXAMPLE_TEXTS }) =>
+        setText(EXAMPLE_TEXTS[example.id]),
+      )
       clearVoiceNote()
       if (example.inputType === 'photo') void attachExamplePhoto()
       else clearPhoto()

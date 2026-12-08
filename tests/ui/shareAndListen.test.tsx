@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { ResultSection } from '@/components/results/ResultSection'
 import { SosShareCard } from '@/components/results/SosShareCard'
 import type { BridgeState } from '@/hooks/useBridge'
-import type { PlanStatus } from '@/lib/types/bridgeTypes'
+import type { Coordinates, PlanStatus } from '@/lib/types/bridgeTypes'
 import { renderWithLanguage } from '../support/renderWithLanguage'
 import { buildEmergencyPlan } from '../support/uiFixtures'
 
@@ -16,9 +16,16 @@ const success = (status: PlanStatus): BridgeState => ({
   plan: buildEmergencyPlan({ status }),
 })
 
+/** Renders the results region and, for a plan, waits for the lazily loaded plan cards. */
+async function renderResult(state: BridgeState, location?: Coordinates) {
+  const view = renderWithLanguage(<ResultSection state={state} location={location} />)
+  if (state.phase === 'success') await screen.findByRole('heading', { name: state.plan.headline })
+  return view
+}
+
 describe('Listen button', () => {
-  it('is hidden when speech synthesis is unsupported', () => {
-    renderWithLanguage(<ResultSection state={success('act')} location={undefined} />)
+  it('is hidden when speech synthesis is unsupported', async () => {
+    await renderResult(success('act'))
     expect(screen.queryByRole('button', { name: 'Listen' })).not.toBeInTheDocument()
   })
 
@@ -32,7 +39,7 @@ describe('Listen button', () => {
         this.text = text
       },
     )
-    renderWithLanguage(<ResultSection state={success('emergency')} location={undefined} />)
+    await renderResult(success('emergency'))
     await userEvent.click(screen.getByRole('button', { name: 'Listen' }))
     expect(speak).toHaveBeenCalledWith(
       expect.objectContaining({ text: expect.stringContaining('Sit them down') }),

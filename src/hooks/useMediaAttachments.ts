@@ -6,7 +6,6 @@ import {
   downscalePhotoToJpeg,
   renderExamplePrescription,
 } from '@/lib/client/mediaEncoding'
-import { EXAMPLE_PRESCRIPTION_LINES } from '@/lib/constants/examples'
 import { MAX_AUDIO_BYTES, MAX_IMAGE_BYTES } from '@/lib/constants/limits'
 import type { DictionaryKey } from '@/lib/i18n/dictionary'
 
@@ -33,6 +32,7 @@ function usePhotoAttachment(reportError: ReportError) {
     [reportError],
   )
   const attachExamplePhoto = useCallback(async () => {
+    const { EXAMPLE_PRESCRIPTION_LINES } = await import('@/lib/constants/exampleTexts')
     const image = await renderExamplePrescription(EXAMPLE_PRESCRIPTION_LINES)
     setPhoto({ base64: await blobToBase64(image), fileName: 'example-prescription.png' })
   }, [])

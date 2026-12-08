@@ -5,7 +5,7 @@ import { MessyToStructured } from '@/components/results/MessyToStructured'
 import { ResultSection } from '@/components/results/ResultSection'
 import { VerificationTimeline } from '@/components/results/VerificationTimeline'
 import type { BridgeState } from '@/hooks/useBridge'
-import type { PlanStatus } from '@/lib/types/bridgeTypes'
+import type { Coordinates, PlanStatus } from '@/lib/types/bridgeTypes'
 import { findAxeViolations, renderWithLanguage, stubJsonFetch } from '../support/renderWithLanguage'
 import { buildEmergencyPlan } from '../support/uiFixtures'
 
@@ -18,6 +18,13 @@ const success = (status: PlanStatus): BridgeState => ({
   plan: buildEmergencyPlan({ status }),
 })
 
+/** Renders the results region and, for a plan, waits for the lazily loaded plan cards. */
+async function renderResult(state: BridgeState, location?: Coordinates) {
+  const view = renderWithLanguage(<ResultSection state={state} location={location} />)
+  if (state.phase === 'success') await screen.findByRole('heading', { name: state.plan.headline })
+  return view
+}
+
 describe('ResultSection', () => {
   it.each<[PlanStatus, string, boolean]>([
     ['emergency', 'Emergency', false],
@@ -27,30 +34,26 @@ describe('ResultSection', () => {
   ])(
     'shows the %s status as icon plus text with no axe violations',
     async (status, label, hasChip) => {
-      const { container } = renderWithLanguage(
-        <ResultSection state={success(status)} location={undefined} />,
-      )
+      const { container } = await renderResult(success(status))
       expect(screen.getByText(label)).toBeInTheDocument()
       expect(screen.queryByText('needs review') !== null).toBe(hasChip)
       expect(await findAxeViolations(container)).toEqual([])
     },
   )
 
-  it('moves focus to the plan heading and announces it in the status region', () => {
-    renderWithLanguage(<ResultSection state={success('emergency')} location={undefined} />)
+  it('moves focus to the plan heading and announces it in the status region', async () => {
+    await renderResult(success('emergency'))
     expect(screen.getByRole('heading', { name: 'Emergency: call 108 now' })).toHaveFocus()
     expect(screen.getAllByRole('status')[0]).toHaveTextContent('Emergency: call 108 now')
   })
 
-  it('offers a call pill that dials the rule’s number only for emergencies', () => {
-    renderWithLanguage(<ResultSection state={success('emergency')} location={undefined} />)
+  it('offers a call pill that dials the rule’s number only for emergencies', async () => {
+    await renderResult(success('emergency'))
     expect(screen.getByRole('link', { name: 'Call 108' })).toHaveAttribute('href', 'tel:108')
   })
 
-  it('shows the loading pill in the live region and errors as an alert', () => {
-    const { rerender } = renderWithLanguage(
-      <ResultSection state={{ phase: 'loading' }} location={undefined} />,
-    )
+  it('shows the loading pill in the live region and errors as an alert', async () => {
+    const { rerender } = await renderResult({ phase: 'loading' })
     expect(screen.getAllByRole('status')[0]).toHaveTextContent('Reading and verifying…')
     rerender(
       <ResultSection
@@ -61,13 +64,8 @@ describe('ResultSection', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('call 112')
   })
 
-  it('renders cited first aid and the cache note', () => {
-    renderWithLanguage(
-      <ResultSection
-        state={{ phase: 'success', plan: buildEmergencyPlan({ isFromCache: true }) }}
-        location={undefined}
-      />,
-    )
+  it('renders cited first aid and the cache note', async () => {
+    await renderResult({ phase: 'success', plan: buildEmergencyPlan({ isFromCache: true }) })
     const firstAid = screen.getByRole('region', { name: 'First aid while help comes' })
     expect(
       within(firstAid).getByRole('link', { name: 'Indian Red Cross Society first-aid guidance' }),
@@ -98,10 +96,7 @@ describe('ResultSection', () => {
         },
       },
     })
-    renderWithLanguage(
-      <ResultSection state={success('act')} location={{ latitude: 28.6, longitude: 77.2 }} />,
-    )
-    expect(screen.getByText('Searching OpenStreetMap…')).toBeInTheDocument()
+    await renderResult(success('act'), { latitude: 28.6, longitude: 77.2 })
     expect(await screen.findByText('City Hospital', { selector: 'p' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Directions City Hospital/ })).toHaveAttribute(
       'href',
@@ -120,9 +115,10 @@ describe('ResultSection', () => {
         body: { isUnavailable: true, isFromCache: false, isStale: false, places: [] },
       },
     })
-    const { container } = renderWithLanguage(
-      <ResultSection state={success('act')} location={{ latitude: 28.6139, longitude: 77.209 }} />,
-    )
+    const { container } = await renderResult(success('act'), {
+      latitude: 28.6139,
+      longitude: 77.209,
+    })
     expect(await screen.findByText(/Live nearby search is busy/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'OpenStreetMap Hospitals' })).toHaveAttribute(
       'href',
@@ -142,9 +138,7 @@ describe('ResultSection', () => {
         body: { isUnavailable: false, isFromCache: false, isStale: false, places: [] },
       },
     })
-    renderWithLanguage(
-      <ResultSection state={success('act')} location={{ latitude: 2, longitude: 2 }} />,
-    )
+    await renderResult(success('act'), { latitude: 2, longitude: 2 })
     expect(await screen.findByText(/No places found within 5 km/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Google Maps Pharmacies' })).toBeInTheDocument()
   })
@@ -172,15 +166,13 @@ describe('ResultSection', () => {
         },
       },
     })
-    renderWithLanguage(
-      <ResultSection state={success('act')} location={{ latitude: 3, longitude: 3 }} />,
-    )
+    await renderResult(success('act'), { latitude: 3, longitude: 3 })
     expect(await screen.findByText(/last results found for this area/)).toBeInTheDocument()
     expect(screen.getByText('Old Clinic', { selector: 'p' })).toBeInTheDocument()
   })
 
-  it('asks for a location before searching nearby help', () => {
-    renderWithLanguage(<ResultSection state={success('act')} location={undefined} />)
+  it('asks for a location before searching nearby help', async () => {
+    await renderResult(success('act'))
     expect(screen.getByText(/Share your location to see hospitals/)).toBeInTheDocument()
   })
 })

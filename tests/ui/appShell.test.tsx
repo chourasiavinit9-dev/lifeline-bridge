@@ -43,18 +43,20 @@ describe('LifeLineApp', () => {
   it('switches the whole interface to Hindi and updates the html lang', async () => {
     renderWithLanguage(<LifeLineApp />)
     await userEvent.click(screen.getByRole('button', { name: 'हिन्दी' }))
-    expect(screen.getByRole('heading', { name: 'बताइए क्या हो रहा है' })).toBeInTheDocument()
-    expect(document.documentElement.lang).toBe('hi')
+    expect(await screen.findByRole('heading', { name: 'बताइए क्या हो रहा है' })).toBeInTheDocument()
+    await waitFor(() => expect(document.documentElement.lang).toBe('hi'))
     expect(screen.getByRole('button', { name: 'हिन्दी' })).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(screen.getByRole('button', { name: 'EN' }))
-    expect(document.documentElement.lang).toBe('en')
+    await waitFor(() => expect(document.documentElement.lang).toBe('en'))
   })
 
   it('fills an example, bridges it and lands focus on the plan heading', async () => {
     const fetchMock = stubJsonFetch({ '/api/bridge': { body: buildEmergencyPlan() } })
     renderWithLanguage(<LifeLineApp />)
     await userEvent.click(screen.getByRole('button', { name: 'Medicine list' }))
-    expect(screen.getByLabelText(/Situation, symptoms/)).toHaveDisplayValue(/Warf 5 mg/)
+    await waitFor(() =>
+      expect(screen.getByLabelText(/Situation, symptoms/)).toHaveDisplayValue(/Warf 5 mg/),
+    )
     await userEvent.click(screen.getAllByRole('button', { name: 'Bridge it' })[0] ?? document.body)
     expect(await screen.findByRole('heading', { name: 'Emergency: call 108 now' })).toHaveFocus()
     const body = readFirstRequestBody(fetchMock)
@@ -125,11 +127,11 @@ describe('LifeLineApp', () => {
     expect(callLinks.every((link) => link.getAttribute('href') === 'tel:112')).toBe(true)
   })
 
-  it('remembers the chosen language for the next render', () => {
+  it('remembers the chosen language for the next render', async () => {
     act(() => {
       setStoredLanguage('hi')
     })
     renderWithLanguage(<LifeLineApp />)
-    expect(screen.getByRole('heading', { name: 'बताइए क्या हो रहा है' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'बताइए क्या हो रहा है' })).toBeInTheDocument()
   })
 })

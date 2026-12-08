@@ -1,6 +1,9 @@
 import { EXAMPLE_INPUTS } from '@/lib/constants/examples'
 import { COVERAGE_COUNTS } from '@/lib/constants/appCoverage'
-import { DICTIONARIES } from '@/lib/i18n/dictionary'
+import { DICTIONARY_EN } from '@/lib/i18n/dictionaryEn'
+import { DICTIONARY_HI } from '@/lib/i18n/dictionaryHi'
+
+const DICTIONARIES = { en: DICTIONARY_EN, hi: DICTIONARY_HI }
 
 describe('interface dictionary', () => {
   it('has exactly the same keys in English and Hindi, all non-empty', () => {
