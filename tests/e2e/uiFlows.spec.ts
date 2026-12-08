@@ -129,7 +129,10 @@ test.describe('demo features', () => {
     await bridgeExample(page, 'Extreme heat')
     const plan = await (await responsePromise).json()
     const timeline = page.locator('.timeline')
-    for (const item of plan.evidence) await expect(timeline).toContainText(item.source)
+    expect(plan.evidence.length).toBeGreaterThan(0)
+    for (const evidenceItem of plan.evidence) {
+      await expect(timeline).toContainText(evidenceItem.source)
+    }
     await expect(timeline).toContainText('warning')
   })
 

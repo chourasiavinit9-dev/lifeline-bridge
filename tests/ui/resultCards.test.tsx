@@ -214,8 +214,10 @@ describe('VerificationTimeline', () => {
     const { container } = renderWithLanguage(<VerificationTimeline plan={plan} />)
     const steps = screen.getAllByRole('listitem')
     expect(steps).toHaveLength(plan.ledger.length + plan.evidence.length)
-    for (const item of plan.evidence)
-      expect(screen.getAllByText(item.source).length).toBeGreaterThan(0)
+    expect(plan.evidence.length).toBeGreaterThan(0)
+    for (const evidenceItem of plan.evidence) {
+      expect(screen.getAllByText(evidenceItem.source).length).toBeGreaterThan(0)
+    }
     expect(screen.getAllByText('warning').length).toBeGreaterThan(0)
     expect(screen.getAllByText('pass').length).toBeGreaterThan(0)
     expect(

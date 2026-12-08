@@ -34,10 +34,10 @@ class FakeRecognition {
 }
 
 function speechEvent(transcripts: [string, boolean][]) {
-  const results = transcripts.map(([transcript, isFinal]) =>
+  const speechResults = transcripts.map(([transcript, isFinal]) =>
     Object.assign([{ transcript }], { isFinal }),
   )
-  return { resultIndex: 0, results }
+  return { resultIndex: 0, results: speechResults }
 }
 
 describe('InputWorkbench', () => {

@@ -10,11 +10,11 @@ export function renderWithLanguage(ui: ReactElement): RenderResult {
 
 /** Returns axe violations for the container (colour contrast is checked in the real browser by Playwright). */
 export async function findAxeViolations(container: Element) {
-  const results = await axe(container, {
+  const axeReport = await axe(container, {
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
     rules: { 'color-contrast': { enabled: false } },
   })
-  return results.violations
+  return axeReport.violations
 }
 
 /** A fetch stub answering JSON per URL path, for components that call the API. */
