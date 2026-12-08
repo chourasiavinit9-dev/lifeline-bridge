@@ -63,7 +63,7 @@ describe('callGeminiModel', () => {
 
   it.each([
     [503, { kind: 'overloaded' }],
-    [429, { kind: 'overloaded' }],
+    [429, { kind: 'modelUnavailable' }],
     [504, { kind: 'overloaded' }],
     [500, { kind: 'overloaded' }],
     [401, { kind: 'fatal', reason: 'auth' }],

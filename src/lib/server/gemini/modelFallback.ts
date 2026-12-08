@@ -6,12 +6,15 @@ import type { GeminiCallOutcome } from '@/lib/server/gemini/geminiClient'
 import { logger } from '@/lib/server/logger'
 import { waitFor } from '@/lib/server/waitFor'
 
-/** Checked live on 8 Dec 2026: gemini-3.6-flash answers; gemini-3.8-flash is often at "high demand". */
+/**
+ * Checked live on 8 Dec 2026: all four answer; each has its own free-tier quota, and flash-lite answered most
+ * often, so it goes first. A model out of quota (429) is skipped at once.
+ */
 const DEFAULT_GEMINI_MODELS = [
-  'gemini-3.6-flash',
-  'gemini-3.8-flash',
-  'gemini-3.5-flash',
   'gemini-3.5-flash-lite',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash',
+  'gemini-3.8-flash',
 ]
 const ATTEMPTS_PER_MODEL = 2
 
@@ -59,8 +62,8 @@ function judgeOutcome(model: string, outcome: GeminiCallOutcome, attempts: numbe
 }
 
 /**
- * Validation, auth and bad-output failures stop at once; 404 skips to the next model; a busy model (429, 5xx)
- * is retried once with backoff. Nothing new starts after the overall budget is spent.
+ * Validation, auth and bad-output failures stop at once; 404 or 429 (quota) skips to the next model; a busy
+ * model (5xx) is retried once with backoff. Nothing new starts after the overall budget is spent.
  */
 export async function runWithModelFallback(options: FallbackOptions): Promise<FallbackOutcome> {
   const { wait = waitFor, now = Date.now } = options

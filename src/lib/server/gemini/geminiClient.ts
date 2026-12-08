@@ -17,7 +17,7 @@ import {
 } from '@/lib/server/gemini/extractionPrompt'
 
 /**
- * overloaded = 429/500/502/503/504 (retry, then the next model); modelUnavailable = 404 (skip to the next model);
+ * overloaded = 500/502/503/504 (retry once, then the next model); modelUnavailable = 404 or 429 quota (next model);
  * fatal = auth, bad request, bad output, timeout or network (never retried). `detail` is for server logs only.
  */
 export type GeminiCallOutcome =
@@ -30,20 +30,24 @@ export type GeminiCallOutcome =
       detail: string
     }
 
-/** Busy or temporarily failing on Google's side: worth a retry or another model. */
+/** Busy or temporarily failing on Google's side: worth one retry, then another model. */
 const OVERLOADED_STATUSES = new Set<number>([
-  HTTP_STATUS.tooManyRequests,
   HTTP_STATUS.internalError,
   HTTP_STATUS.badGateway,
   HTTP_STATUS.serviceUnavailable,
   HTTP_STATUS.gatewayTimeout,
+])
+/** Missing model (404) or used-up quota (429): retrying the same model cannot help, so skip to the next. */
+const MODEL_UNAVAILABLE_STATUSES = new Set<number>([
+  HTTP_STATUS.notFound,
+  HTTP_STATUS.tooManyRequests,
 ])
 const AUTH_STATUSES = new Set<number>([HTTP_STATUS.unauthorized, HTTP_STATUS.forbidden])
 
 function classifyApiError(error: ApiError): GeminiCallOutcome {
   const detail = `HTTP ${error.status}: ${describeError(error)}`
   if (OVERLOADED_STATUSES.has(error.status)) return { kind: 'overloaded', detail }
-  if (error.status === HTTP_STATUS.notFound) return { kind: 'modelUnavailable', detail }
+  if (MODEL_UNAVAILABLE_STATUSES.has(error.status)) return { kind: 'modelUnavailable', detail }
   return { kind: 'fatal', reason: AUTH_STATUSES.has(error.status) ? 'auth' : 'request', detail }
 }
 
