@@ -1,3 +1,4 @@
+// The bridge service with Gemini: merging, caching and fallbacks.
 import { mergeFacts } from '@/lib/domain/extraction/factMerging'
 import { runBridge } from '@/lib/server/bridge/bridgeService'
 import { buildExtractionCacheKey } from '@/lib/server/gemini/aiExtractionService'

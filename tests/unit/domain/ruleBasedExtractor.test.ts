@@ -1,3 +1,4 @@
+// Keyword extraction used when AI is unavailable.
 import { extractFactsWithRules } from '@/lib/domain/extraction/ruleBasedExtractor'
 
 describe('extractFactsWithRules', () => {

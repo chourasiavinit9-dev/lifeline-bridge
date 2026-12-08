@@ -1,3 +1,4 @@
+// The nearby map and the example pills.
 import { render, screen } from '@testing-library/react'
 import NearbyMap from '@/components/results/NearbyMap'
 import { ExamplePills } from '@/components/workbench/ExamplePills'

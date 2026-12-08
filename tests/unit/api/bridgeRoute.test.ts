@@ -1,3 +1,4 @@
+// POST /api/bridge: success, validation, rate limit and safe errors.
 import { POST } from '@/app/api/bridge/route'
 import { bridgePlanSchema } from '@/lib/schemas/planSchemas'
 import { silenceLogs, stubFetchByUrl } from '../../support/fixtures'

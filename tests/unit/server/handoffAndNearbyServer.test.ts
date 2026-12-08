@@ -1,3 +1,4 @@
+// The signed clinician packet, handoff attachment and packet verification route.
 import { createHmac } from 'node:crypto'
 import { POST as postPacketVerify } from '@/app/api/packet/verify/route'
 import {

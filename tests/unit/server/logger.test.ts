@@ -1,3 +1,4 @@
+// Structured log lines and safe error descriptions.
 import { describeError, logger } from '@/lib/server/logger'
 
 describe('logger', () => {

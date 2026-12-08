@@ -1,3 +1,4 @@
+// Distance, placeholder filling, symptom guidance and combining verification outcomes.
 import { getDistanceKm } from '@/lib/domain/geo/distance'
 import { buildSymptomGuidance } from '@/lib/domain/health/symptomGuidance'
 import { combineOutcomes } from '@/lib/domain/plan/verificationOutcome'

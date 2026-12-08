@@ -1,3 +1,4 @@
+// The route wrapper every API goes through.
 import { z } from 'zod'
 import { createRateLimiter } from '@/lib/server/rateLimiter'
 import { secureRoute } from '@/lib/server/secureRoute'

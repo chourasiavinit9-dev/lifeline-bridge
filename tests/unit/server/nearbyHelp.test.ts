@@ -1,3 +1,4 @@
+// Overpass mirrors, the fallback layers of the nearby route and map-search links.
 import { POST as postNearby } from '@/app/api/nearby/route'
 import { buildMapSearchLinks } from '@/lib/domain/nearby/mapSearchLinks'
 import { buildOverpassQuery, fetchOverpassElements } from '@/lib/server/external/overpassClient'

@@ -1,3 +1,4 @@
+// The shared Redis limiter and its fallback to memory.
 import { createRateLimiter } from '@/lib/server/rateLimiter'
 import { checkRedisRate, readRedisConfig } from '@/lib/server/redisRateLimiter'
 import { silenceLogs, stubFetchByUrl } from '../../support/fixtures'

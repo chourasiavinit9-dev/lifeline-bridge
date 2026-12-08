@@ -1,3 +1,4 @@
+// First-aid guides and the FHIR, CAP and Open311 drafts.
 import { detectEmergencies } from '@/lib/domain/emergency/emergencyRules'
 import { buildFirstAidGuides } from '@/lib/domain/emergency/firstAidGuides'
 import { FIRST_AID_TABLE } from '@/lib/domain/emergency/firstAidTable'

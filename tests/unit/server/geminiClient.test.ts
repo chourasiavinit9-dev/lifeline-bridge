@@ -1,3 +1,4 @@
+// One Gemini call and how each failure is classified.
 import { ApiError } from '@google/genai'
 import type * as GenAiModule from '@google/genai'
 import { callGeminiModel } from '@/lib/server/gemini/geminiClient'

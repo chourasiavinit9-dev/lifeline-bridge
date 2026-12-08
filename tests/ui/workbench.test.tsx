@@ -1,3 +1,4 @@
+// The input workbench: typing, dictation, attachments and location.
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { InputWorkbench } from '@/components/workbench/InputWorkbench'

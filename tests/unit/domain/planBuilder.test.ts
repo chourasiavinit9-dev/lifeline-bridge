@@ -1,3 +1,4 @@
+// Plan status, action ranking and plan assembly.
 import { detectEmergencies } from '@/lib/domain/emergency/emergencyRules'
 import { buildPlan, rankActions, type PlanInput } from '@/lib/domain/plan/planBuilder'
 import { decidePlanStatus } from '@/lib/domain/plan/planStatus'

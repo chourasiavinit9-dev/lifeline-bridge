@@ -1,3 +1,4 @@
+// Gemini paths against the fake server: success, model fallback, AI down, photo and voice.
 import { expect, test } from './support/appTest'
 
 const JPEG_SAMPLE = Buffer.concat([

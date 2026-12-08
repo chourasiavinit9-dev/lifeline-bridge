@@ -1,3 +1,4 @@
+// Fact highlighting and the verification timeline.
 import {
   buildHighlightSegments,
   findFactEvidence,

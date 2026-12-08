@@ -1,3 +1,4 @@
+// Browser-side libraries: JSON posting, last-plan storage, language store and media encoding.
 import { loadLastPlan, saveLastPlan } from '@/lib/client/lastPlanStorage'
 import {
   getLanguageSnapshot,

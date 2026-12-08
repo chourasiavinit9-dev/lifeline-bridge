@@ -1,3 +1,4 @@
+// The English and Hindi dictionaries and the example inputs stay complete.
 import { EXAMPLE_INPUTS } from '@/lib/constants/examples'
 import { COVERAGE_COUNTS } from '@/lib/constants/appCoverage'
 import { DICTIONARY_EN } from '@/lib/i18n/dictionaryEn'

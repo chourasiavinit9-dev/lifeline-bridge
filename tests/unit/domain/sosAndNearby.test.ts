@@ -1,3 +1,4 @@
+// The SOS message and turning map elements into nearby places.
 import { buildDirectionsUrl, toNearbyPlaces } from '@/lib/domain/nearby/nearbyPlaces'
 import { buildLocationUrl, buildShareLinks, buildSosMessage } from '@/lib/domain/sos/sosMessage'
 import { buildFacts, buildPlan } from '../../support/fixtures'

@@ -1,3 +1,4 @@
+// The Listen button and SOS sharing.
 import { act, fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ResultSection } from '@/components/results/ResultSection'

@@ -1,3 +1,4 @@
+// The per-instance rate limit window.
 import { createMemoryRateLimiter } from '@/lib/server/memoryRateLimiter'
 
 describe('createMemoryRateLimiter', () => {

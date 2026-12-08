@@ -1,3 +1,4 @@
+// Medicine lookup, interactions and duplicate ingredients.
 import { findCatalogEntry } from '@/lib/domain/health/medicineCatalog'
 import { verifyMedicines } from '@/lib/domain/health/medicineVerification'
 

@@ -1,3 +1,4 @@
+// Prompt sanitising, media magic-byte checks and the LRU cache.
 import {
   detectPromptInjection,
   fenceUserText,

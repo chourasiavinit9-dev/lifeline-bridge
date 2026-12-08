@@ -1,3 +1,4 @@
+// Nearby help, first aid and professional handoffs served by the built app.
 import { expect, test } from './support/appTest'
 
 test.describe('life-saving actions API', () => {

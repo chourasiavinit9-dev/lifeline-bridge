@@ -1,3 +1,4 @@
+// Outbound clients: URLs, validated JSON and failure handling.
 import { buildServiceUrl, getServiceBaseUrl } from '@/lib/server/external/externalEndpoints'
 import { searchClaimReviews } from '@/lib/server/external/factCheckClient'
 import { fetchValidatedJson } from '@/lib/server/external/fetchValidatedJson'

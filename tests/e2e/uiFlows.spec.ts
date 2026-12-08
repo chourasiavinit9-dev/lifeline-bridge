@@ -1,3 +1,4 @@
+// The main journeys through the page, from messy input to actions on screen.
 import type { Page } from '@playwright/test'
 import { bridgeExample, bridgeText, expect, test } from './support/appTest'
 

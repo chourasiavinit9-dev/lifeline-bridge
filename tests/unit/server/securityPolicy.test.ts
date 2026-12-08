@@ -1,3 +1,4 @@
+// The Content-Security-Policy builder.
 import { MAP_TILE_ORIGIN } from '@/lib/constants/mapTiles'
 import { buildContentSecurityPolicy } from '@/lib/security/contentSecurityPolicy'
 

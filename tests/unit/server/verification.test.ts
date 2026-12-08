@@ -1,3 +1,4 @@
+// Civic hazard checks and running the domain adapters.
 import { verifyCivicHazards } from '@/lib/server/verification/civicHazardChecks'
 import { runVerification } from '@/lib/server/verification/domainAdapters'
 import { buildFacts, silenceLogs, stubFetchByUrl } from '../../support/fixtures'

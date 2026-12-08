@@ -1,3 +1,4 @@
+// The bridge API on the built app: emergencies, verified civic reports and rejected input.
 import { expect, test } from './support/appTest'
 
 test.describe('bridge API', () => {

@@ -1,3 +1,4 @@
+// The whole app shell: landmarks, language switching, offline card and submissions.
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { LifeLineApp } from '@/components/LifeLineApp'

@@ -1,3 +1,4 @@
+// axe scans and horizontal-scroll checks for every result state at each viewport.
 import type { Page } from '@playwright/test'
 import { bridgeExample, bridgeText, expectNoAxeViolations, test } from './support/appTest'
 

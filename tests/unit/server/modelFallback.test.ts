@@ -1,3 +1,4 @@
+// Retry, skip and time-budget rules across Gemini models.
 import type { GeminiCallOutcome } from '@/lib/server/gemini/geminiClient'
 import { readConfiguredModels, runWithModelFallback } from '@/lib/server/gemini/modelFallback'
 import { buildAiExtraction } from '../../support/aiFixtures'

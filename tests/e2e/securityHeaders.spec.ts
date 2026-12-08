@@ -1,3 +1,4 @@
+// The nonce CSP, hardening headers and no-store responses of the built app.
 import { expect, test } from './support/appTest'
 
 test.describe('security headers', () => {

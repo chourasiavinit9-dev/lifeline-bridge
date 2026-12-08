@@ -1,3 +1,4 @@
+// IMD rainfall and heat bands and the CPCB air quality index.
 import {
   classifyHeat,
   classifyRainfall,

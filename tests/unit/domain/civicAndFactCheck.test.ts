@@ -1,3 +1,4 @@
+// Civic guidance and the wording of fact-check evidence.
 import { buildCivicGuidance } from '@/lib/domain/civic/civicGuidance'
 import { assessClaim, assessClaimUnchecked } from '@/lib/domain/civic/factCheckEvidence'
 

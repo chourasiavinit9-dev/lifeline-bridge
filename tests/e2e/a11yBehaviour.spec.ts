@@ -1,3 +1,4 @@
+// Keyboard order, focus restore, announcements, target size, zoom and reduced motion in a real browser.
 import type { Page } from '@playwright/test'
 import { bridgeExample, expect, expectNoAxeViolations, test } from './support/appTest'
 

@@ -1,3 +1,4 @@
+// Emergency detection rules and merging their matches.
 import { detectEmergencies, mergeEmergencies } from '@/lib/domain/emergency/emergencyRules'
 
 const ruleIdsFor = (text: string) => detectEmergencies(text, 'en').map((match) => match.ruleId)

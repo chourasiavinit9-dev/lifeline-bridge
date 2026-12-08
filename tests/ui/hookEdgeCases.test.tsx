@@ -1,3 +1,4 @@
+// Less common paths of the workbench hooks and small components.
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { WaveformStrip } from '@/components/bento/WaveformStrip'

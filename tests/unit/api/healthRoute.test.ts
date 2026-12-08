@@ -1,3 +1,4 @@
+// GET /api/health reports configuration without exposing keys.
 import { GET } from '@/app/api/health/route'
 
 describe('GET /api/health', () => {
