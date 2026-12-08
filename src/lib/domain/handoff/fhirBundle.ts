@@ -38,12 +38,15 @@ function buildClinicalResources(plan: BridgePlan, subject: { reference: string }
 
 function buildDetectedIssues(plan: BridgePlan, subject: { reference: string }): FhirResource[] {
   return plan.evidence
-    .filter((item) => item.kind === 'drugInteraction' || item.kind === 'duplicateIngredient')
-    .map((item) => ({
+    .filter(
+      (evidenceItem) =>
+        evidenceItem.kind === 'drugInteraction' || evidenceItem.kind === 'duplicateIngredient',
+    )
+    .map((evidenceItem) => ({
       resourceType: 'DetectedIssue',
       status: 'preliminary',
       severity: 'high',
-      detail: item.summary,
+      detail: evidenceItem.summary,
       subject,
     }))
 }

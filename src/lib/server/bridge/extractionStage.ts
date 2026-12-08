@@ -39,10 +39,10 @@ const EXTRACTION_TEXT = {
 }
 
 function buildGeminiStage(
-  result: Extract<AiExtractionResult, { kind: 'extracted' }>,
+  extracted: Extract<AiExtractionResult, { kind: 'extracted' }>,
   request: ExtractionRequest,
 ): ExtractionStageResult {
-  const { extraction, model, isFromCache } = result
+  const { extraction, model, isFromCache } = extracted
   const ruleFacts = extractFactsWithRules(`${request.text}\n${extraction.mediaText}`)
   const cached = isFromCache ? pickText(EXTRACTION_TEXT.cached, request.language) : ''
   const values = { model, confidence: extraction.confidence.toFixed(2), cached }
@@ -84,7 +84,7 @@ function buildRulesStage(
 export async function runExtractionStage(
   request: ExtractionRequest,
 ): Promise<ExtractionStageResult> {
-  const result = await extractWithGemini(request)
-  if (result.kind === 'extracted') return buildGeminiStage(result, request)
-  return buildRulesStage(result.reason, request.text, request.language)
+  const aiAttempt = await extractWithGemini(request)
+  if (aiAttempt.kind === 'extracted') return buildGeminiStage(aiAttempt, request)
+  return buildRulesStage(aiAttempt.reason, request.text, request.language)
 }

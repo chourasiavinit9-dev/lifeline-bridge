@@ -1,16 +1,7 @@
 'use client'
-// Page chrome: decorative background blobs, the sticky bottom action bar and the footer.
+// Phone sticky bottom bar: Call 112 and the main "Bridge it" button within thumb reach.
+import { EMERGENCY_NUMBERS } from '@/lib/constants/emergencyNumbers'
 import { useLanguage } from '@/hooks/useLanguage'
-
-/** Two very soft drifting blobs behind the content; hidden from assistive tech and from print. */
-export function BackgroundBlobs() {
-  return (
-    <div className="background-blobs" aria-hidden="true">
-      <span className="background-blobs__violet" />
-      <span className="background-blobs__lime" />
-    </div>
-  )
-}
 
 interface StickyActionBarProps {
   isBusy: boolean
@@ -22,7 +13,7 @@ export function StickyActionBar({ isBusy, onBridge }: Readonly<StickyActionBarPr
   const { t } = useLanguage()
   return (
     <div className="action-bar">
-      <a className="pill pill--call" href="tel:112">
+      <a className="pill pill--call" href={`tel:${EMERGENCY_NUMBERS.allEmergencies}`}>
         {t('call112')}
       </a>
       <button
@@ -35,15 +26,5 @@ export function StickyActionBar({ isBusy, onBridge }: Readonly<StickyActionBarPr
         {isBusy ? t('bridging') : t('bridgeIt')}
       </button>
     </div>
-  )
-}
-
-export function AppFooter() {
-  const { t } = useLanguage()
-  return (
-    <footer className="app-footer">
-      <p>{t('safetyBody')}</p>
-      <p>{t('footerNote')}</p>
-    </footer>
   )
 }

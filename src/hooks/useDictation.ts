@@ -14,8 +14,8 @@ const detectDictation = () => Boolean(getRecognitionConstructor())
 function readFinalTranscript(event: SpeechRecognitionEvent): string {
   return Array.from(event.results)
     .slice(event.resultIndex)
-    .filter((result) => result.isFinal)
-    .map((result) => result[0]?.transcript ?? '')
+    .filter((speechResult) => speechResult.isFinal)
+    .map((speechResult) => speechResult[0]?.transcript ?? '')
     .join(' ')
     .trim()
 }

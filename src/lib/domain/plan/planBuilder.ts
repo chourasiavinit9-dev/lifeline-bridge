@@ -1,4 +1,5 @@
 // Assembles the final bridge plan: emergency actions first, ranked actions linked to evidence, and the ledger.
+import { EMERGENCY_NUMBERS } from '@/lib/constants/emergencyNumbers'
 import { ACTION_URGENCY } from '@/lib/constants/actionUrgency'
 import { buildFirstAidGuides } from '@/lib/domain/emergency/firstAidGuides'
 import { buildHeadline, decidePlanStatus, SAFETY_NET_TEXT } from '@/lib/domain/plan/planStatus'
@@ -18,7 +19,6 @@ import type {
 } from '@/lib/types/bridgeTypes'
 
 const EMERGENCY_RULES_SOURCE = 'LifeLine emergency rules'
-const DEFAULT_EMERGENCY_NUMBER = '112'
 const RULE_COUNT_TEXT = {
   en: 'Emergency rules checked first: {fired}',
   hi: 'आपातकालीन नियम पहले जांचे गए: {fired}',
@@ -129,7 +129,7 @@ export function buildPlan(input: PlanInput): BridgePlan {
   const emergencyOutcome = buildEmergencyOutcome(emergencies)
   const actions = rankActions([...emergencyOutcome.actions, ...verification.actions])
   const status = decideStatusFor(input)
-  const emergencyNumber = emergencies[0]?.emergencyNumber ?? DEFAULT_EMERGENCY_NUMBER
+  const emergencyNumber = emergencies[0]?.emergencyNumber ?? EMERGENCY_NUMBERS.allEmergencies
   const rulesLedger = buildRulesLedger(emergencies, language)
   return {
     status,

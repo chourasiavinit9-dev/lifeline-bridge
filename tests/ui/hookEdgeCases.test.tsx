@@ -1,8 +1,8 @@
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { WaveformStrip } from '@/components/bento/InfoCards'
+import { WaveformStrip } from '@/components/bento/WaveformStrip'
 import { FirstAidCard } from '@/components/results/FirstAidCard'
-import { StatusCard } from '@/components/results/PlanSummary'
+import { StatusCard } from '@/components/results/StatusCard'
 import { InputWorkbench } from '@/components/workbench/InputWorkbench'
 import { ExamplePills } from '@/components/workbench/ExamplePills'
 import { useDictation } from '@/hooks/useDictation'
@@ -42,7 +42,7 @@ describe('workbench submissions', () => {
     expect(await screen.findByRole('button', { name: 'Remove Photo attached' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Bridge it', hidden: true }))
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
-    expect(readBody(fetchMock)).toMatchObject({ image: { data: 'BASE64DATA' } })
+    expect(readBody(fetchMock)).toMatchObject({ image: { base64: 'BASE64DATA' } })
   })
 
   it('sends an attached voice note and clears it when a text example is chosen', async () => {
@@ -55,7 +55,7 @@ describe('workbench submissions', () => {
     await screen.findByRole('button', { name: 'Remove Voice note attached' })
     await userEvent.click(screen.getByRole('button', { name: 'Bridge it', hidden: true }))
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
-    expect(readBody(fetchMock)).toMatchObject({ audio: { data: 'BASE64DATA' } })
+    expect(readBody(fetchMock)).toMatchObject({ audio: { base64: 'BASE64DATA' } })
     await userEvent.click(screen.getByRole('button', { name: 'Viral forward' }))
     expect(
       screen.queryByRole('button', { name: 'Remove Voice note attached' }),

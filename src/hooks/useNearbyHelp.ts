@@ -30,10 +30,10 @@ export function useNearbyHelp(coordinates: Coordinates | undefined): NearbyState
     const { latitude, longitude } = coordinates
     void fetchNearby(latitude, longitude).then((outcome) => {
       const isUsable = outcome.kind === 'ok' && !outcome.data.isUnavailable
-      const result: SettledNearby = isUsable
+      const settledResult: SettledNearby = isUsable
         ? { phase: 'ready', places: outcome.data.places, isStale: outcome.data.isStale }
         : { phase: 'unavailable' }
-      if (isCurrent) setSettled({ key: locationKey, result })
+      if (isCurrent) setSettled({ key: locationKey, result: settledResult })
     })
     return () => {
       isCurrent = false

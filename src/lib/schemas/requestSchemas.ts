@@ -13,7 +13,7 @@ function maxBase64Length(maxBytes: number): number {
 
 /** Media arrives as base64; its real type is decided later from magic bytes, never from a client label. */
 const mediaUploadSchema = (maxBytes: number) =>
-  z.object({ data: z.string().min(1).max(maxBase64Length(maxBytes)).regex(BASE64_PATTERN) })
+  z.object({ base64: z.string().min(1).max(maxBase64Length(maxBytes)).regex(BASE64_PATTERN) })
 
 /** /api/health takes no parameters; unknown query keys are ignored. */
 export const healthQuerySchema = z.object({})

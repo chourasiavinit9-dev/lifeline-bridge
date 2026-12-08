@@ -1,4 +1,5 @@
 // Curated emergency rules (English, Hindi and Hinglish phrases); every group in a rule must match for it to fire.
+import { EMERGENCY_NUMBERS } from '@/lib/constants/emergencyNumbers'
 import type { EmergencyRuleId, LocalizedText } from '@/lib/types/bridgeTypes'
 
 export interface EmergencyRule {
@@ -10,8 +11,8 @@ export interface EmergencyRule {
   emergencyNumber: string
 }
 
-const AMBULANCE = '108'
-const ALL_EMERGENCIES = '112'
+const AMBULANCE = EMERGENCY_NUMBERS.ambulance
+const ALL_EMERGENCIES = EMERGENCY_NUMBERS.allEmergencies
 
 export const EMERGENCY_RULES: readonly EmergencyRule[] = [
   {

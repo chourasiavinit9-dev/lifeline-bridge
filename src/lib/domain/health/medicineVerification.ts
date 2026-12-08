@@ -144,7 +144,7 @@ function buildMedicineActions(warnings: Evidence[], language: Language): Propose
     { ...carryList, text: pickText(MEDICINE_TEXT.carryList, language) },
   ]
   if (warnings.length === 0) return actions
-  const evidenceIds = warnings.map((item) => item.id)
+  const evidenceIds = warnings.map((warning) => warning.id)
   const avoid = {
     id: 'avoid-flagged-medicines',
     kind: 'avoid' as const,

@@ -20,11 +20,11 @@ export type BridgeOutcome = { kind: 'plan'; plan: BridgePlan } | { kind: 'mediaR
 type MediaOutcome = { kind: 'ok'; media?: ValidatedMedia } | { kind: 'rejected' }
 
 function validateOptionalMedia(
-  upload: { data: string } | undefined,
+  upload: { base64: string } | undefined,
   kind: MediaKind,
 ): MediaOutcome {
   if (!upload) return { kind: 'ok' }
-  const outcome = validateMedia(upload.data, kind)
+  const outcome = validateMedia(upload.base64, kind)
   return outcome.kind === 'ok' ? { kind: 'ok', media: outcome.media } : { kind: 'rejected' }
 }
 

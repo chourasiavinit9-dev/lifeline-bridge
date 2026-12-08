@@ -1,5 +1,6 @@
 'use client'
-// Plan summary: status card (icon + text, never colour alone), ranked actions and the Listen button.
+// Plan status card: icon + text status (never colour alone), headline, safety net, call pill and Listen button.
+import { EMERGENCY_NUMBERS } from '@/lib/constants/emergencyNumbers'
 import { useEffect, useRef } from 'react'
 import { StatusIcon } from '@/components/icons/StatusIcon'
 import { useLanguage } from '@/hooks/useLanguage'
@@ -48,7 +49,7 @@ function StatusLabel({ status }: Readonly<{ status: PlanStatus }>) {
 
 function StatusActions({ plan }: PlanProps) {
   const { t } = useLanguage()
-  const callNumber = plan.emergencies[0]?.emergencyNumber ?? '112'
+  const callNumber = plan.emergencies[0]?.emergencyNumber ?? EMERGENCY_NUMBERS.allEmergencies
   return (
     <div className="status-card__actions">
       {plan.status === 'emergency' && (
@@ -78,20 +79,6 @@ export function StatusCard({ plan }: PlanProps) {
       <p className="safety-net">{plan.safetyNet}</p>
       <StatusActions plan={plan} />
       {plan.isFromCache && <p className="field-note">{t('fromCache')}</p>}
-    </section>
-  )
-}
-
-export function ActionList({ plan }: PlanProps) {
-  const { t } = useLanguage()
-  return (
-    <section className="card card--actions surface-white" aria-labelledby="actions-title">
-      <h2 id="actions-title">{t('actionsTitle')}</h2>
-      <ol className="numbered-list">
-        {plan.actions.map((action) => (
-          <li key={action.id}>{action.text}</li>
-        ))}
-      </ol>
     </section>
   )
 }

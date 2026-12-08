@@ -45,10 +45,10 @@ export function AppHeader() {
       </a>
       <nav aria-label={t('primaryNavLabel')}>
         <ul className="pill-nav">
-          {NAV_ITEMS.map((item) => (
-            <li key={item.href}>
-              <a className="pill pill--ghost" href={item.href}>
-                {t(item.labelKey)}
+          {NAV_ITEMS.map((navItem) => (
+            <li key={navItem.href}>
+              <a className="pill pill--ghost" href={navItem.href}>
+                {t(navItem.labelKey)}
               </a>
             </li>
           ))}

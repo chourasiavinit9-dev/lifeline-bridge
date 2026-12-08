@@ -35,17 +35,17 @@ Request ([`bridgeRequestSchema`](src/lib/schemas/requestSchemas.ts)): at least o
   "text": "Dadaji takes Warf 5 mg and Ecosprin 75. Feeling dizzy.",
   "language": "en",
   "location": { "latitude": 19.076, "longitude": 72.8777 },
-  "image": { "data": "<base64 JPEG/PNG/WebP, ≤1.5 MB decoded>" },
-  "audio": { "data": "<base64 WebM/Ogg/WAV/MP4/MP3, ≤1 MB decoded>" }
+  "image": { "base64": "<base64 JPEG/PNG/WebP, ≤1.5 MB decoded>" },
+  "audio": { "base64": "<base64 WebM/Ogg/WAV/MP4/MP3, ≤1 MB decoded>" }
 }
 ```
 
-| Field                      | Type                      | Rules                                                   |
-| -------------------------- | ------------------------- | ------------------------------------------------------- |
-| `text`                     | string                    | ≤ 4000 characters, default `""`                         |
-| `language`                 | `"en" \| "hi"`            | default `"en"`; language of the plan text               |
-| `location`                 | `{ latitude, longitude }` | optional; −90..90 and −180..180                         |
-| `image.data`, `audio.data` | base64 string             | optional; type decided by magic bytes, not by any label |
+| Field                          | Type                      | Rules                                                   |
+| ------------------------------ | ------------------------- | ------------------------------------------------------- |
+| `text`                         | string                    | ≤ 4000 characters, default `""`                         |
+| `language`                     | `"en" \| "hi"`            | default `"en"`; language of the plan text               |
+| `location`                     | `{ latitude, longitude }` | optional; −90..90 and −180..180                         |
+| `image.base64`, `audio.base64` | base64 string             | optional; type decided by magic bytes, not by any label |
 
 Response `200` ([`bridgePlanSchema`](src/lib/schemas/planSchemas.ts), re-validated by the client):
 

@@ -72,5 +72,5 @@ export function buildHighlightSegments(sourceText: string, facts: ExtractedFacts
 /** Evidence whose summary mentions the fact: shows where the fact went and how it was checked. */
 export function findFactEvidence(fact: HighlightedFact, plan: BridgePlan): Evidence[] {
   const needle = fact.value.toLowerCase()
-  return plan.evidence.filter((item) => item.summary.toLowerCase().includes(needle))
+  return plan.evidence.filter((evidenceItem) => evidenceItem.summary.toLowerCase().includes(needle))
 }

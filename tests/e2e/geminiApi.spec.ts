@@ -48,7 +48,7 @@ test.describe('Gemini extraction (fake Gemini server)', () => {
   })
 
   test('photo: medicines read from a prescription are verified', async ({ request }) => {
-    const response = await request.post('/api/bridge', { data: { image: { data: JPEG_SAMPLE } } })
+    const response = await request.post('/api/bridge', { data: { image: { base64: JPEG_SAMPLE } } })
     const plan = await response.json()
     expect(plan.sourceText).toContain('Warfarin 5 mg')
     expect(plan.evidence.some((item: { kind: string }) => item.kind === 'drugInteraction')).toBe(
@@ -57,7 +57,7 @@ test.describe('Gemini extraction (fake Gemini server)', () => {
   })
 
   test('voice note: an emergency heard in audio fires the emergency rules', async ({ request }) => {
-    const response = await request.post('/api/bridge', { data: { audio: { data: WEBM_SAMPLE } } })
+    const response = await request.post('/api/bridge', { data: { audio: { base64: WEBM_SAMPLE } } })
     const plan = await response.json()
     expect(plan.status).toBe('emergency')
     expect(plan.emergencies.map((match: { ruleId: string }) => match.ruleId)).toContain(

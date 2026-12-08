@@ -1,4 +1,5 @@
 // Turns raw OpenStreetMap elements into distance-sorted help places with call and directions links.
+import { EMERGENCY_NUMBERS } from '@/lib/constants/emergencyNumbers'
 import { getDistanceKm } from '@/lib/domain/geo/distance'
 import type { NearbyPlace, PlaceCategory } from '@/lib/schemas/nearbySchemas'
 import type { OverpassElement } from '@/lib/schemas/externalApiSchemas'
@@ -15,11 +16,11 @@ const AMENITY_TO_CATEGORY: Record<string, PlaceCategory> = {
 
 /** National numbers used when a place has no phone of its own (pharmacies fall back to 112). */
 const CATEGORY_EMERGENCY_NUMBER: Record<PlaceCategory, string> = {
-  hospital: '108',
-  clinic: '108',
-  pharmacy: '112',
-  police: '100',
-  fireStation: '101',
+  hospital: EMERGENCY_NUMBERS.ambulance,
+  clinic: EMERGENCY_NUMBERS.ambulance,
+  pharmacy: EMERGENCY_NUMBERS.allEmergencies,
+  police: EMERGENCY_NUMBERS.police,
+  fireStation: EMERGENCY_NUMBERS.fire,
 }
 
 const DISTANCE_DECIMALS = 2

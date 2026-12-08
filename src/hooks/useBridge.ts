@@ -1,6 +1,7 @@
 'use client'
 // Submits a situation to /api/bridge and holds the plan, loading state and a translatable error key.
 import { useCallback, useState } from 'react'
+import { API_ERROR_CODES, HTTP_STATUS } from '@/lib/constants/apiErrors'
 import { saveLastPlan } from '@/lib/client/lastPlanStorage'
 import { postJson, type PostOutcome } from '@/lib/client/postJson'
 import type { DictionaryKey } from '@/lib/i18n/dictionary'
@@ -20,14 +21,12 @@ export type BridgeState =
   | { phase: 'success'; plan: BridgePlan }
   | { phase: 'error'; errorKey: DictionaryKey }
 
-const HTTP_TOO_MANY_REQUESTS = 429
-
 /** Maps any failed outcome to a dictionary key; every message ends with the 112 safety line. */
 function toErrorKey(outcome: Exclude<PostOutcome<unknown>, { kind: 'ok' }>): DictionaryKey {
   if (outcome.kind === 'networkError') return 'errorNetwork'
   if (outcome.kind === 'invalidResponse') return 'errorGeneric'
-  if (outcome.status === HTTP_TOO_MANY_REQUESTS) return 'errorRateLimited'
-  return outcome.code === 'MEDIA_REJECTED' ? 'errorMediaRejected' : 'errorGeneric'
+  if (outcome.status === HTTP_STATUS.tooManyRequests) return 'errorRateLimited'
+  return outcome.code === API_ERROR_CODES.mediaRejected ? 'errorMediaRejected' : 'errorGeneric'
 }
 
 function buildRequestBody(submission: BridgeSubmission) {
@@ -36,8 +35,8 @@ function buildRequestBody(submission: BridgeSubmission) {
     text,
     language,
     ...(location && { location }),
-    ...(imageBase64 && { image: { data: imageBase64 } }),
-    ...(audioBase64 && { audio: { data: audioBase64 } }),
+    ...(imageBase64 && { image: { base64: imageBase64 } }),
+    ...(audioBase64 && { audio: { base64: audioBase64 } }),
   }
 }
 

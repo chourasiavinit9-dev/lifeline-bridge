@@ -2,9 +2,9 @@
 import type { ExtractedFacts } from '@/lib/types/bridgeTypes'
 
 function unionCaseInsensitive(primary: string[], secondary: string[]): string[] {
-  const seen = new Set(primary.map((item) => item.toLowerCase()))
-  const extras = secondary.filter((item) => {
-    const key = item.toLowerCase()
+  const seen = new Set(primary.map((fact) => fact.toLowerCase()))
+  const extras = secondary.filter((fact) => {
+    const key = fact.toLowerCase()
     const isCovered = seen.has(key) || [...seen].some((existing) => existing.includes(key))
     seen.add(key)
     return !isCovered

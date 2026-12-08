@@ -1,17 +1,18 @@
 'use client'
 // Offline emergency card: national emergency numbers (always) and the last plan kept in this browser.
+import { EMERGENCY_NUMBERS } from '@/lib/constants/emergencyNumbers'
 import { useLanguage } from '@/hooks/useLanguage'
 import type { DictionaryKey } from '@/lib/i18n/dictionary'
 import type { BridgePlan } from '@/lib/types/bridgeTypes'
 
 const LAST_PLAN_ACTION_COUNT = 3
 
-const EMERGENCY_NUMBERS: readonly { number: string; labelKey: DictionaryKey }[] = [
-  { number: '112', labelKey: 'numberAll' },
-  { number: '108', labelKey: 'numberAmbulance' },
-  { number: '100', labelKey: 'numberPolice' },
-  { number: '101', labelKey: 'numberFire' },
-  { number: '14416', labelKey: 'numberMentalHealth' },
+const OFFLINE_NUMBER_LIST: readonly { number: string; labelKey: DictionaryKey }[] = [
+  { number: EMERGENCY_NUMBERS.allEmergencies, labelKey: 'numberAll' },
+  { number: EMERGENCY_NUMBERS.ambulance, labelKey: 'numberAmbulance' },
+  { number: EMERGENCY_NUMBERS.police, labelKey: 'numberPolice' },
+  { number: EMERGENCY_NUMBERS.fire, labelKey: 'numberFire' },
+  { number: EMERGENCY_NUMBERS.mentalHealth, labelKey: 'numberMentalHealth' },
 ]
 
 function LastPlanSummary({ plan }: Readonly<{ plan: BridgePlan }>) {
@@ -41,7 +42,7 @@ export function OfflineEmergencyCard({ lastPlan }: Readonly<{ lastPlan: BridgePl
       <p>{t('offlineBody')}</p>
       <h3>{t('emergencyNumbersTitle')}</h3>
       <ul className="number-list">
-        {EMERGENCY_NUMBERS.map((entry) => (
+        {OFFLINE_NUMBER_LIST.map((entry) => (
           <li key={entry.number}>
             <a className="pill pill--call-white" href={`tel:${entry.number}`}>
               {entry.number} · {t(entry.labelKey)}

@@ -54,9 +54,9 @@ function FactDetail({ fact, plan }: Readonly<{ fact: HighlightedFact | null; pla
       </p>
       {evidence.length === 0 && <p>{t('factNotChecked')}</p>}
       <ul>
-        {evidence.map((item) => (
-          <li key={item.id}>
-            {item.summary} ({item.source})
+        {evidence.map((evidenceItem) => (
+          <li key={evidenceItem.id}>
+            {evidenceItem.summary} ({evidenceItem.source})
           </li>
         ))}
       </ul>

@@ -33,8 +33,8 @@ function sign(encodedPayload: string, secret: string): string {
 /** Keeps the payload small enough for a QR code: names only, capped lists. */
 export function buildPacketPayload(plan: BridgePlan, issuedAt: string): ClinicianPacketPayload {
   const warnings = plan.evidence
-    .filter((item) => item.status === 'warning')
-    .map((item) => item.summary)
+    .filter((evidenceItem) => evidenceItem.status === 'warning')
+    .map((evidenceItem) => evidenceItem.summary)
   const cap = (items: string[]) => items.slice(0, MAX_PACKET_ITEMS)
   return {
     v: PACKET_VERSION,

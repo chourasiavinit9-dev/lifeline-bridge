@@ -20,15 +20,16 @@ function fromLedger(entry: LedgerEntry, index: number): TimelineStep {
   }
 }
 
-function fromEvidence(item: Evidence): TimelineStep {
-  const outcome = item.status === 'confirmed' || item.status === 'clear' ? 'pass' : 'warning'
+function fromEvidence(evidenceItem: Evidence): TimelineStep {
+  const outcome =
+    evidenceItem.status === 'confirmed' || evidenceItem.status === 'clear' ? 'pass' : 'warning'
   return {
-    id: `evidence-${item.id}`,
-    stage: item.kind === 'emergencyRule' ? 'rules' : 'verification',
-    label: item.summary,
+    id: `evidence-${evidenceItem.id}`,
+    stage: evidenceItem.kind === 'emergencyRule' ? 'rules' : 'verification',
+    label: evidenceItem.summary,
     outcome,
-    source: item.source,
-    ...(item.sourceUrl && { sourceUrl: item.sourceUrl }),
+    source: evidenceItem.source,
+    ...(evidenceItem.sourceUrl && { sourceUrl: evidenceItem.sourceUrl }),
   }
 }
 
@@ -38,7 +39,7 @@ function fromEvidence(item: Evidence): TimelineStep {
  */
 export function buildVerificationTimeline(plan: BridgePlan): TimelineStep[] {
   const ledgerSteps = plan.ledger.map(fromLedger)
-  const evidenceSummaries = new Set(plan.evidence.map((item) => item.summary))
+  const evidenceSummaries = new Set(plan.evidence.map((evidenceItem) => evidenceItem.summary))
   const byStage = (stage: LedgerEntry['stage']) =>
     ledgerSteps.filter((step) => step.stage === stage)
   const verificationNotes = byStage('verification').filter(

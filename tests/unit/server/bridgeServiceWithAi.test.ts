@@ -40,7 +40,7 @@ describe('runBridge with Gemini', () => {
   it('re-runs emergency rules on text read from a photo or heard in audio', async () => {
     const extraction = buildAiExtraction({ mediaText: 'He fainted and is not breathing' })
     callGemini.mockResolvedValue({ kind: 'ok', extraction })
-    const plan = await planFor(bridgeRequest({ text: '', audio: { data: MEDIA_SAMPLES.webm } }))
+    const plan = await planFor(bridgeRequest({ text: '', audio: { base64: MEDIA_SAMPLES.webm } }))
     expect(plan.status).toBe('emergency')
     expect(plan.emergencies.map((match) => match.ruleId)).toEqual(['notBreathing', 'unconscious'])
     expect(plan.sourceText).toBe('He fainted and is not breathing')
@@ -57,7 +57,7 @@ describe('runBridge with Gemini', () => {
     })
     const location = { latitude: 19.07, longitude: 72.87 }
     const plan = await planFor(
-      bridgeRequest({ text: '', image: { data: MEDIA_SAMPLES.jpeg }, location }),
+      bridgeRequest({ text: '', image: { base64: MEDIA_SAMPLES.jpeg }, location }),
     )
     expect(plan.evidence.find((item) => item.id === 'weather-rain')?.status).toBe('clear')
     expect(callGemini.mock.calls[0]?.[1].image?.mimeType).toBe('image/jpeg')
@@ -124,10 +124,10 @@ describe('runBridge with Gemini', () => {
   })
 
   it('rejects media whose bytes do not match', async () => {
-    expect(await runBridge(bridgeRequest({ image: { data: MEDIA_SAMPLES.pdf } }))).toEqual({
+    expect(await runBridge(bridgeRequest({ image: { base64: MEDIA_SAMPLES.pdf } }))).toEqual({
       kind: 'mediaRejected',
     })
-    expect(await runBridge(bridgeRequest({ audio: { data: MEDIA_SAMPLES.jpeg } }))).toEqual({
+    expect(await runBridge(bridgeRequest({ audio: { base64: MEDIA_SAMPLES.jpeg } }))).toEqual({
       kind: 'mediaRejected',
     })
   })

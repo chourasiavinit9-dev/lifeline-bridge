@@ -57,14 +57,14 @@ describe('POST /api/bridge', () => {
   })
 
   it('returns MEDIA_REJECTED for a photo that is not really an image', async () => {
-    const response = await postBridge({ text: 'see photo', image: { data: MEDIA_SAMPLES.pdf } })
+    const response = await postBridge({ text: 'see photo', image: { base64: MEDIA_SAMPLES.pdf } })
     const body = await response.json()
     expect(response.status).toBe(400)
     expect(body.error).toBe('MEDIA_REJECTED')
   })
 
   it('accepts a photo-only request', async () => {
-    const response = await postBridge({ image: { data: MEDIA_SAMPLES.jpeg } })
+    const response = await postBridge({ image: { base64: MEDIA_SAMPLES.jpeg } })
     expect(response.status).toBe(200)
   })
 

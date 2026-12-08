@@ -1,5 +1,6 @@
 'use client'
 // Shown when live nearby search has nothing: real OpenStreetMap and Google Maps searches plus 112 and 108 calls.
+import { EMERGENCY_NUMBERS } from '@/lib/constants/emergencyNumbers'
 import { useLanguage } from '@/hooks/useLanguage'
 import {
   buildMapSearchLinks,
@@ -43,10 +44,10 @@ export function NearbyFallback({ origin }: Readonly<{ origin: Coordinates }>) {
         ))}
       </ul>
       <div className="pill-row">
-        <a className="pill pill--call" href="tel:112">
+        <a className="pill pill--call" href={`tel:${EMERGENCY_NUMBERS.allEmergencies}`}>
           {t('call112')}
         </a>
-        <a className="pill pill--call" href="tel:108">
+        <a className="pill pill--call" href={`tel:${EMERGENCY_NUMBERS.ambulance}`}>
           {t('callAmbulance')}
         </a>
       </div>
