@@ -1,6 +1,6 @@
 'use client'
 // Intro bento cards: the lime hero with the giant wordmark and the violet "What is this?" card with live counts.
-import { Starburst } from '@/components/icons/StatusIcon'
+import { Starburst } from '@/components/icons/Starburst'
 import { useLanguage } from '@/hooks/useLanguage'
 import { COVERAGE_COUNTS } from '@/lib/constants/appCoverage'
 import type { DictionaryKey } from '@/lib/i18n/dictionary'

@@ -1,4 +1,5 @@
 // Assembles the final bridge plan: emergency actions first, ranked actions linked to evidence, and the ledger.
+import { ACTION_URGENCY } from '@/lib/constants/actionUrgency'
 import { buildFirstAidGuides } from '@/lib/domain/emergency/firstAidGuides'
 import { buildHeadline, decidePlanStatus, SAFETY_NET_TEXT } from '@/lib/domain/plan/planStatus'
 import { pickText } from '@/lib/i18n/localizedText'
@@ -18,7 +19,6 @@ import type {
 
 const EMERGENCY_RULES_SOURCE = 'LifeLine emergency rules'
 const DEFAULT_EMERGENCY_NUMBER = '112'
-const URGENCY_EMERGENCY = 0
 const RULE_COUNT_TEXT = {
   en: 'Emergency rules checked first: {fired}',
   hi: 'आपातकालीन नियम पहले जांचे गए: {fired}',
@@ -57,7 +57,7 @@ function buildEmergencyOutcome(emergencies: EmergencyMatch[]): {
     kind: 'call' as const,
     text: match.firstAction,
     evidenceIds: [`rule-${match.ruleId}`],
-    urgency: URGENCY_EMERGENCY,
+    urgency: ACTION_URGENCY.emergency,
   }))
   return { evidence, actions }
 }

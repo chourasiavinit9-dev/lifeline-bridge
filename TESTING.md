@@ -21,8 +21,8 @@ CI ([ci.yml](.github/workflows/ci.yml)) runs all of these on every push to `main
 
 | Suite                                                                              | Result                                                                                                   |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Unit + component (Vitest)                                                          | **287 tests in 32 files, all passing**                                                                   |
-| Coverage (all of `src` except `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts`) | statements 99.55%, **branches 98.22%**, functions 99.11%, lines 99.85%                                   |
+| Unit + component (Vitest)                                                          | **288 tests in 32 files, all passing**                                                                   |
+| Coverage (all of `src` except `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts`) | statements 99.55%, **branches 98.24%**, functions 99.11%, lines 99.85%                                   |
 | End-to-end (Playwright, Chrome)                                                    | **57 tests, all passing**                                                                                |
 | axe (Chrome, WCAG 2.2 AA tags)                                                     | 0 violations at 320, 390, 820, 1280, 1920 px and landscape 844 × 390, on home and all four result states |
 | Lint / typecheck / knip / audit                                                    | 0 warnings / 0 errors / nothing unused / 0 vulnerabilities                                               |
@@ -77,4 +77,23 @@ npm run smoke:live
 
 ## Live deployment check
 
-Recorded after deployment (Step 8).
+Real Chrome against https://lifeline-bridge.vercel.app on 8 December 2026, before the Gemini and Fact Check keys were added in Vercel (so the AI path ran in degraded mode). Script output, unedited:
+
+```
+PASS  /api/health — isAiConfigured=false isFactCheckConfigured=false
+PASS  home loads with h1
+PASS  text example (medicine list) — status="AI UNAVAILABLE NEEDS REVIEW", interaction warnings shown=true
+PASS  timeline extraction line — AI not configured: facts found with curated keyword rules only
+PASS  photo upload — HTTP 200 status=degraded aiMode=rules medicines=[]
+PASS  nearby help — isUnavailable=true places=0
+PASS  nearby UI message —  / Searching OpenStreetMap…
+PASS  SOS links — wa.me ok, sms ok, contains location=true
+PASS  offline card — emergency numbers shown, last plan shown=true
+PASS  browser console errors
+```
+
+Also checked with `curl`: the CSP nonce, `X-Frame-Options: DENY` and `Permissions-Policy` headers are present on production, and a flood report at Mumbai's coordinates was verified against the live Open-Meteo forecast ("0.0 mm rain expected today: below heavy").
+
+**Nearby help on production returned `isUnavailable: true`.** Production logs show every public Overpass instance failing at that time: `overpass-api.de` answered HTTP 502 "at capacity" (also after the 1 s retry), and both mirrors returned error pages. The app behaved as designed: the card tells the person to call 112. Re-check when Overpass recovers.
+
+**Still to verify after the keys are added:** Gemini extraction (text, photo and voice), the 503 fallback on real models, and Fact Check results. These need a redeploy once the keys are set.

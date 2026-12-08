@@ -6,7 +6,7 @@
 
 > Problem statement (Hack2Skill Prompt Wars): "Build a Gemini-powered App that solves for societal benefit by acting as a universal bridge between human intent and complex systems. Participants must create a functional interface that takes unstructured, messy, real-world inputs that can be anything (voice, traffic, weather, news, photos or a messy stack of medical history) and instantly converts them into structured, verified, and life-saving actions."
 
-**Live demo:** _added after deployment_ · **No login needed.** If anyone is in danger, call **112**.
+**Live demo:** https://lifeline-bridge.vercel.app · **No login needed.** If anyone is in danger, call **112**.
 
 | Phone                                                              | Desktop                                                             |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
@@ -113,7 +113,7 @@ Without `GEMINI_API_KEY` the app still runs in degraded, rules-only mode.
 ```bash
 npm run lint            # ESLint, zero warnings (size and complexity limits enforced)
 npm run typecheck       # strict TypeScript
-npm run test:coverage   # 287 unit and component tests, 98% branch coverage
+npm run test:coverage   # 288 unit and component tests, 98% branch coverage
 npm run build && PW_CHANNEL=chrome npm run test:e2e   # 57 Playwright tests, external APIs faked
 npm run knip            # unused files, exports, dependencies
 npm run smoke:live      # optional: real Gemini against a local server started with your key

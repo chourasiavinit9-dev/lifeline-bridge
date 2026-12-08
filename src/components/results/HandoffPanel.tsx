@@ -39,7 +39,7 @@ interface QrMatrix {
   path: string
 }
 
-/** The qrcode library is imported only on demand; dark modules become one SVG path (no innerHTML, no <img>). */
+/** The qrcode library is imported only on demand; dark modules become one SVG path, with no innerHTML or image element. */
 async function buildQrMatrix(packet: string): Promise<QrMatrix> {
   const { create } = await import('qrcode')
   const { modules } = create(packet, { errorCorrectionLevel: 'M' })

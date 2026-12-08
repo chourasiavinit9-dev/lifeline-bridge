@@ -45,7 +45,7 @@ export interface ProposedAction {
   kind: ActionKind
   text: string
   evidenceIds: string[]
-  /** Lower sorts first: 0 emergency, 1 warning evidence, 2 general guidance. */
+  /** Lower sorts first; see ACTION_URGENCY in src/lib/constants/actionUrgency.ts. */
   urgency: number
 }
 

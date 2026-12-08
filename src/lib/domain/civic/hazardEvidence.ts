@@ -1,4 +1,5 @@
 // Turns live hazard readings (rain, heat, AQI, earthquakes) into evidence, actions and ledger entries.
+import { ACTION_URGENCY } from '@/lib/constants/actionUrgency'
 import {
   classifyHeat,
   classifyRainfall,
@@ -22,7 +23,6 @@ const HAZARD_SOURCES = {
 } as const
 
 export type HazardKind = keyof typeof HAZARD_SOURCES
-const URGENCY_WARNING = 1
 
 interface HazardFinding {
   kind: HazardKind
@@ -39,7 +39,7 @@ function buildWarningActions(finding: HazardFinding, language: Language): Propos
     id: `${finding.id}-action`,
     kind: 'avoid' as const,
     text,
-    urgency: URGENCY_WARNING,
+    urgency: ACTION_URGENCY.warning,
   }
   return [{ ...action, evidenceIds: [finding.id] }]
 }

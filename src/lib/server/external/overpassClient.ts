@@ -6,6 +6,7 @@ import { buildServiceUrl, type ExternalService } from '@/lib/server/external/ext
 import { fetchValidatedJson } from '@/lib/server/external/fetchValidatedJson'
 import { overpassResponseSchema, type OverpassElement } from '@/lib/schemas/externalApiSchemas'
 import type { Coordinates } from '@/lib/types/bridgeTypes'
+import { waitFor } from '@/lib/server/waitFor'
 
 /** Builds an Overpass QL query; coordinates are numbers already validated by Zod, so nothing user-typed is interpolated. */
 export function buildOverpassQuery(location: Coordinates, radiusMetres: number): string {
@@ -29,9 +30,6 @@ const OVERPASS_ATTEMPTS: readonly OverpassAttempt[] = [
   { service: 'overpassKumi', delayMs: 0 },
   { service: 'overpassCoffee', delayMs: 0 },
 ]
-
-const waitFor = (milliseconds: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, milliseconds))
 
 async function queryMirror(
   service: ExternalService,

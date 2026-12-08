@@ -9,30 +9,35 @@ export type LocationState =
   | { phase: 'located'; coordinates: Coordinates }
   | { phase: 'unavailable' }
 
-const LOCATION_TIMEOUT_MS = 10_000
-const LOCATION_MAX_AGE_MS = 60_000
+const POSITION_OPTIONS: PositionOptions = {
+  enableHighAccuracy: true,
+  timeout: 10_000,
+  maximumAge: 60_000,
+}
+
+/** Asks the browser for the current position and reports every outcome through onChange. */
+function locateDevice(onChange: (state: LocationState) => void): void {
+  if (!('geolocation' in navigator)) {
+    onChange({ phase: 'unavailable' })
+    return
+  }
+  onChange({ phase: 'locating' })
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) =>
+      onChange({
+        phase: 'located',
+        coordinates: { latitude: coords.latitude, longitude: coords.longitude },
+      }),
+    () => onChange({ phase: 'unavailable' }),
+    POSITION_OPTIONS,
+  )
+}
 
 /** setManualLocation lets examples supply a demo location without asking for permission. */
 export function useGeolocation() {
   const [location, setLocation] = useState<LocationState>({ phase: 'idle' })
 
-  const requestLocation = useCallback(() => {
-    if (!('geolocation' in navigator)) {
-      setLocation({ phase: 'unavailable' })
-      return
-    }
-    setLocation({ phase: 'locating' })
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) =>
-        setLocation({
-          phase: 'located',
-          coordinates: { latitude: coords.latitude, longitude: coords.longitude },
-        }),
-      () => setLocation({ phase: 'unavailable' }),
-      { enableHighAccuracy: true, timeout: LOCATION_TIMEOUT_MS, maximumAge: LOCATION_MAX_AGE_MS },
-    )
-  }, [])
-
+  const requestLocation = useCallback(() => locateDevice(setLocation), [])
   const setManualLocation = useCallback(
     (coordinates: Coordinates) => setLocation({ phase: 'located', coordinates }),
     [],

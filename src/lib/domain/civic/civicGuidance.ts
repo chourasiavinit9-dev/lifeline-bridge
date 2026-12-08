@@ -1,4 +1,5 @@
 // Curated public-safety actions for each civic event, summarised from NDMA guidance, in English and Hindi.
+import { ACTION_URGENCY } from '@/lib/constants/actionUrgency'
 import { pickText } from '@/lib/i18n/localizedText'
 import type {
   ActionKind,
@@ -17,7 +18,6 @@ interface GuidanceStep {
 
 const NDMA_SOURCE = 'NDMA public safety guidance'
 const NDMA_SOURCE_URL = 'https://ndma.gov.in/'
-const URGENCY_GUIDANCE = 2
 
 const CIVIC_GUIDANCE: Record<CivicEventKind, GuidanceStep[]> = {
   accident: [
@@ -131,7 +131,7 @@ function buildGuidanceActions(
       kind: step.kind,
       text: pickText(step.text, language),
       evidenceIds: [evidenceId],
-      urgency: URGENCY_GUIDANCE,
+      urgency: ACTION_URGENCY.guidance,
     })),
   )
 }

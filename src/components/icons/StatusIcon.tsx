@@ -1,4 +1,4 @@
-// Small decorative SVG icons; status is always shown with text too, so these are aria-hidden.
+// Status icons for plan states and timeline outcomes; status is always shown with text too, so these are aria-hidden.
 import type { PlanStatus } from '@/lib/types/bridgeTypes'
 
 const ICON_PATHS: Record<PlanStatus | 'pass' | 'warning', string> = {
@@ -29,15 +29,6 @@ export function StatusIcon({ name }: Readonly<{ name: keyof typeof ICON_PATHS }>
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-    </svg>
-  )
-}
-
-/** The original eight-point starburst used in the hero; purely decorative. */
-export function Starburst() {
-  return (
-    <svg className="starburst" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-      <path d="M60 4l10 30 30-12-12 30 30 10-30 10 12 30-30-12-10 30-10-30-30 12 12-30L2 62l30-10-12-30 30 12z" />
     </svg>
   )
 }

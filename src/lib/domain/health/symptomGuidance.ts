@@ -1,8 +1,8 @@
 // General guidance for reported symptoms and conditions (not a diagnosis), with warning signs that mean "call 108".
+import { ACTION_URGENCY } from '@/lib/constants/actionUrgency'
 import { pickText } from '@/lib/i18n/localizedText'
 import type { ExtractedFacts, Language, VerificationOutcome } from '@/lib/types/bridgeTypes'
 
-const URGENCY_GUIDANCE = 2
 const GUIDANCE_SOURCE = 'Curated general health guidance'
 
 const SEE_DOCTOR_TEXT = {
@@ -26,7 +26,7 @@ export function buildSymptomGuidance(
   return {
     evidence: [],
     actions: [
-      { id: 'see-doctor', kind: 'check', text, evidenceIds: [], urgency: URGENCY_GUIDANCE },
+      { id: 'see-doctor', kind: 'check', text, evidenceIds: [], urgency: ACTION_URGENCY.guidance },
     ],
     ledger: [{ stage: 'verification', label, outcome: 'pass', source: GUIDANCE_SOURCE }],
   }

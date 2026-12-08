@@ -1,4 +1,5 @@
 // Verifies a medicine list against the curated catalog: known interactions, duplicate ingredients, unknown names.
+import { ACTION_URGENCY } from '@/lib/constants/actionUrgency'
 import {
   DRUG_INTERACTIONS,
   INTERACTION_SOURCE,
@@ -18,9 +19,6 @@ interface ResolvedMedicine {
   typedName: string
   ingredients: Ingredient[]
 }
-
-const URGENCY_WARNING = 1
-const URGENCY_GUIDANCE = 2
 
 const MEDICINE_TEXT = {
   duplicate: {
@@ -140,7 +138,7 @@ function buildMedicineActions(warnings: Evidence[], language: Language): Propose
     id: 'carry-medicine-list',
     kind: 'do' as const,
     evidenceIds: [],
-    urgency: URGENCY_GUIDANCE,
+    urgency: ACTION_URGENCY.guidance,
   }
   const actions: ProposedAction[] = [
     { ...carryList, text: pickText(MEDICINE_TEXT.carryList, language) },
@@ -151,7 +149,7 @@ function buildMedicineActions(warnings: Evidence[], language: Language): Propose
     id: 'avoid-flagged-medicines',
     kind: 'avoid' as const,
     evidenceIds,
-    urgency: URGENCY_WARNING,
+    urgency: ACTION_URGENCY.warning,
   }
   return [{ ...avoid, text: pickText(MEDICINE_TEXT.avoid, language) }, ...actions]
 }

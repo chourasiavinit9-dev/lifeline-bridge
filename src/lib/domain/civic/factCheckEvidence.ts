@@ -1,11 +1,11 @@
 // Turns Google Fact Check Tools results for a rumour into evidence; claims without reviews stay flagged unverified.
+import { ACTION_URGENCY } from '@/lib/constants/actionUrgency'
 import { pickText } from '@/lib/i18n/localizedText'
 import type { Evidence, Language, VerificationOutcome } from '@/lib/types/bridgeTypes'
 
 const FACT_CHECK_SOURCE = 'Google Fact Check Tools'
 const FACT_CHECK_SOURCE_URL = 'https://toolbox.google.com/factcheck/explorer'
 const MAX_CLAIM_PREVIEW = 80
-const URGENCY_WARNING = 1
 
 export interface ClaimReview {
   publisher: string
@@ -68,7 +68,7 @@ function buildReviewedOutcome(
   }
   const text = pickText(FACT_CHECK_TEXT.reviewedAction, language)
   return outcomeWithEvidence(evidence, [
-    { id: `${id}-action`, kind: 'check', text, evidenceIds: [id], urgency: URGENCY_WARNING },
+    { id: `${id}-action`, kind: 'check', text, evidenceIds: [id], urgency: ACTION_URGENCY.warning },
   ])
 }
 

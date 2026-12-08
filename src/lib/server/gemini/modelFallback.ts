@@ -4,6 +4,7 @@ import { GEMINI_RETRY_BACKOFF_MS } from '@/lib/constants/limits'
 import type { AiExtraction } from '@/lib/schemas/aiExtractionSchema'
 import type { GeminiCallOutcome } from '@/lib/server/gemini/geminiClient'
 import { logger } from '@/lib/server/logger'
+import { waitFor } from '@/lib/server/waitFor'
 
 const DEFAULT_GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-flash-latest']
 const ATTEMPTS_PER_MODEL = 2
@@ -17,9 +18,6 @@ interface FallbackOptions {
   callModel: (model: string) => Promise<GeminiCallOutcome>
   wait?: (milliseconds: number) => Promise<void>
 }
-
-const waitFor = (milliseconds: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, milliseconds))
 
 /** Reads the comma-separated GEMINI_MODEL list, falling back to the defaults. */
 export function readConfiguredModels(): string[] {
