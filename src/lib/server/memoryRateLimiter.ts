@@ -21,6 +21,13 @@ export interface RateLimitPolicy {
   windowMs: number
 }
 
+/** Drops finished windows so the map cannot grow without bound under many distinct clients. */
+function forgetExpiredWindows(windows: Map<string, RateWindow>, windowMs: number, now: number) {
+  for (const [clientKey, window] of windows) {
+    if (now - window.windowStartedAt >= windowMs) windows.delete(clientKey)
+  }
+}
+
 /** Creates an isolated in-memory limiter; counts live only in this server instance. */
 export function createMemoryRateLimiter({
   maxRequests,
@@ -28,14 +35,10 @@ export function createMemoryRateLimiter({
 }: RateLimitPolicy): MemoryRateLimiter {
   const windows = new Map<string, RateWindow>()
 
-  function forgetExpiredWindows(now: number): void {
-    for (const [clientKey, window] of windows) {
-      if (now - window.windowStartedAt >= windowMs) windows.delete(clientKey)
-    }
-  }
-
   function checkRequest(clientKey: string, now = Date.now()): RateDecision {
-    if (windows.size >= MAX_TRACKED_RATE_LIMIT_CLIENTS) forgetExpiredWindows(now)
+    if (windows.size >= MAX_TRACKED_RATE_LIMIT_CLIENTS) {
+      forgetExpiredWindows(windows, windowMs, now)
+    }
     const current = windows.get(clientKey)
     if (!current || now - current.windowStartedAt >= windowMs) {
       windows.set(clientKey, { requestCount: 1, windowStartedAt: now })
