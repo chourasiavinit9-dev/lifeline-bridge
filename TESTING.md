@@ -103,9 +103,9 @@ console errors: 0
 
 Notes:
 
-- **Nearby help:** every public Overpass mirror failed from Vercel at the time of the run (502 "at capacity", timeouts, and mirrors answering with error pages; see production logs). The app showed the real map-search links and 112/108 buttons instead of empty "unavailable". The `fallbackLinks=0` lines are timing in the check script (it counted before the panel rendered); the fallback itself is covered by E2E and rendered on the Flooding run.
+- **Nearby help:** every public Overpass mirror failed from Vercel at the time of the run (502 "at capacity", timeouts, and mirrors answering with error pages; see production logs). The app showed the real map-search links and 112/108 buttons instead of empty "unavailable". The `fallbackLinks` counts are not reliable: the check script looked for a link named "OpenStreetMap Hospitals", but each link is named "OpenStreetMap" inside a labelled row. After the final redeploy the Road accident run was checked by hand in Chrome and showed OpenStreetMap search links for hospital, pharmacy and police station at the user's coordinates. The fallback is also covered by E2E.
 - **Fact Check:** the key works; the viral-forward claim has no published review, so it is shown as unverified with that reason.
-- **Gemini quota:** with the free tier, heavy back-to-back testing can exhaust per-model quotas; the plan then degrades to rules and says so.
+- **Gemini quota:** with the free tier, heavy back-to-back testing can exhaust per-model quotas; the plan then degrades to rules and says so. This happened in the re-run after the final redeploy (2026-12-08): Medicine list, Flooding and Viral forward were read by `gemini-3.5-flash-lite`; Voice (Hindi), Prescription photo, Road accident and Extreme heat showed "AI busy on every model: facts found with curated keyword rules only". The emergency examples still returned **emergency** from the rules.
 
 ## Efficiency measurement
 
