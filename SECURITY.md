@@ -47,14 +47,14 @@ The client key is the first `x-forwarded-for` hop (on Vercel the platform sets t
 
 ## Outbound hosts (server only; the browser connects only to this origin and the tile server)
 
-| Host                                                   | Purpose                              |
-| ------------------------------------------------------ | ------------------------------------ |
-| `generativelanguage.googleapis.com`                    | Gemini                               |
-| `api.open-meteo.com`, `air-quality-api.open-meteo.com` | rain, temperature, PM2.5/PM10        |
-| `earthquake.usgs.gov`                                  | M2.5+ earthquakes, last 24 h         |
-| `factchecktools.googleapis.com`                        | published fact-checks (optional key) |
-| `overpass-api.de`                                      | OpenStreetMap places for nearby help |
-| `tile.openstreetmap.org` (browser)                     | map tiles only (`img-src`)           |
+| Host                                                                       | Purpose                                                                               |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `generativelanguage.googleapis.com`                                        | Gemini                                                                                |
+| `api.open-meteo.com`, `air-quality-api.open-meteo.com`                     | rain, temperature, PM2.5/PM10                                                         |
+| `earthquake.usgs.gov`                                                      | M2.5+ earthquakes, last 24 h                                                          |
+| `factchecktools.googleapis.com`                                            | published fact-checks (optional key)                                                  |
+| `overpass-api.de`, then `overpass.kumi.systems`, `overpass.private.coffee` | OpenStreetMap places for nearby help (mirrors tried in order when one is at capacity) |
+| `tile.openstreetmap.org` (browser)                                         | map tiles only (`img-src`)                                                            |
 
 CI and E2E never call these: every host is redirected to a local fake server, and the browser blocks the tile host.
 

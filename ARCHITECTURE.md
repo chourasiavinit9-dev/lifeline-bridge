@@ -27,16 +27,16 @@ client
 
 ## Failure modes
 
-| Failure                                         | Behaviour                                                                     | Where                                                                                |
-| ----------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| No `GEMINI_API_KEY`                             | `degraded` plan from keyword rules; ledger says "AI not configured"           | [aiExtractionService.ts](src/lib/server/gemini/aiExtractionService.ts)               |
-| Gemini 503/429                                  | retry once after 600 ms backoff, then the next model, then `degraded`         | [modelFallback.ts](src/lib/server/gemini/modelFallback.ts)                           |
-| Gemini auth, bad request, timeout, invalid JSON | never retried, `degraded`                                                     | [geminiClient.ts](src/lib/server/gemini/geminiClient.ts)                             |
-| Open-Meteo / USGS / Fact Check down             | evidence `unavailable`, plan still built                                      | [fetchValidatedJson.ts](src/lib/server/external/fetchValidatedJson.ts)               |
-| No location shared                              | weather, air and quake checks become `unverified` "share your location"       | [civicHazardChecks.ts](src/lib/server/verification/civicHazardChecks.ts)             |
-| Overpass down                                   | `{ isUnavailable: true }`, UI tells the person to call 112                    | [nearbyService.ts](src/lib/server/nearby/nearbyService.ts)                           |
-| Any unexpected exception                        | logged with request id, generic 500 that ends "call 112"                      | [secureRoute.ts](src/lib/server/secureRoute.ts)                                      |
-| Browser offline                                 | service worker serves the app shell; emergency numbers and the last plan show | [public/sw.js](public/sw.js), [useOfflineSupport.ts](src/hooks/useOfflineSupport.ts) |
+| Failure                                         | Behaviour                                                                                                   | Where                                                                                |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| No `GEMINI_API_KEY`                             | `degraded` plan from keyword rules; ledger says "AI not configured"                                         | [aiExtractionService.ts](src/lib/server/gemini/aiExtractionService.ts)               |
+| Gemini 503/429                                  | retry once after 600 ms backoff, then the next model, then `degraded`                                       | [modelFallback.ts](src/lib/server/gemini/modelFallback.ts)                           |
+| Gemini auth, bad request, timeout, invalid JSON | never retried, `degraded`                                                                                   | [geminiClient.ts](src/lib/server/gemini/geminiClient.ts)                             |
+| Open-Meteo / USGS / Fact Check down             | evidence `unavailable`, plan still built                                                                    | [fetchValidatedJson.ts](src/lib/server/external/fetchValidatedJson.ts)               |
+| No location shared                              | weather, air and quake checks become `unverified` "share your location"                                     | [civicHazardChecks.ts](src/lib/server/verification/civicHazardChecks.ts)             |
+| Overpass at capacity or down                    | next public mirror is tried; if all fail, `{ isUnavailable: true }` and the UI tells the person to call 112 | [overpassClient.ts](src/lib/server/external/overpassClient.ts)                       |
+| Any unexpected exception                        | logged with request id, generic 500 that ends "call 112"                                                    | [secureRoute.ts](src/lib/server/secureRoute.ts)                                      |
+| Browser offline                                 | service worker serves the app shell; emergency numbers and the last plan show                               | [public/sw.js](public/sw.js), [useOfflineSupport.ts](src/hooks/useOfflineSupport.ts) |
 
 ## Design decisions
 
