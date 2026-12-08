@@ -5,8 +5,8 @@ import {
   CONDITION_KEYWORDS,
   SYMPTOM_KEYWORDS,
 } from '@/lib/domain/extraction/extractionKeywords'
+import { CIVIC_EVENT_KINDS } from '@/lib/constants/domainVocabulary'
 import { ALL_MEDICINE_NAMES } from '@/lib/domain/health/medicineCatalog'
-import { civicEventKindSchema } from '@/lib/schemas/planSchemas'
 import type { CivicEventKind, ExtractedFacts } from '@/lib/types/bridgeTypes'
 
 const MAX_SUMMARY_CHARACTERS = 200
@@ -43,7 +43,7 @@ function findKeywords(text: string, keywords: readonly string[], suffix?: string
 }
 
 function findCivicEvents(text: string): CivicEventKind[] {
-  return civicEventKindSchema.options.filter(
+  return CIVIC_EVENT_KINDS.filter(
     (kind) => findKeywords(text, CIVIC_EVENT_KEYWORDS[kind]).length > 0,
   )
 }

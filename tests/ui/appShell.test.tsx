@@ -105,7 +105,7 @@ describe('LifeLineApp', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('No connection')
   })
 
-  it('shows the offline emergency card with the last plan when the network drops', () => {
+  it('shows the offline emergency card with the last plan when the network drops', async () => {
     saveLastPlan(buildEmergencyPlan())
     renderWithLanguage(<LifeLineApp />)
     setOnline(false)
@@ -114,7 +114,7 @@ describe('LifeLineApp', () => {
       'href',
       'tel:112',
     )
-    expect(screen.getByText('Your last plan')).toBeInTheDocument()
+    expect(await screen.findByText('Your last plan')).toBeInTheDocument()
     setOnline(true)
     expect(screen.queryByRole('region', { name: 'You are offline' })).not.toBeInTheDocument()
   })

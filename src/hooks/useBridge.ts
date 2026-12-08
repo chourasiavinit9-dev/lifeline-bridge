@@ -4,7 +4,6 @@ import { useCallback, useState } from 'react'
 import { saveLastPlan } from '@/lib/client/lastPlanStorage'
 import { postJson, type PostOutcome } from '@/lib/client/postJson'
 import type { DictionaryKey } from '@/lib/i18n/dictionary'
-import { bridgePlanSchema } from '@/lib/schemas/planSchemas'
 import type { BridgePlan, Coordinates, Language } from '@/lib/types/bridgeTypes'
 
 export interface BridgeSubmission {
@@ -42,7 +41,7 @@ function buildRequestBody(submission: BridgeSubmission) {
   }
 }
 
-/** The single source of plan state for the page. */
+/** The single source of plan state; the Zod schema loads on first submit to keep first-load JS small. */
 export function useBridge() {
   const [state, setState] = useState<BridgeState>({ phase: 'idle' })
   const submit = useCallback(async (submission: BridgeSubmission) => {
@@ -52,6 +51,7 @@ export function useBridge() {
       return
     }
     setState({ phase: 'loading' })
+    const { bridgePlanSchema } = await import('@/lib/schemas/planSchemas')
     const outcome = await postJson('/api/bridge', buildRequestBody(submission), bridgePlanSchema)
     if (outcome.kind !== 'ok') {
       setState({ phase: 'error', errorKey: toErrorKey(outcome) })

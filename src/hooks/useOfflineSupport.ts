@@ -1,7 +1,8 @@
 'use client'
 // Offline support: registers the service worker, tracks connectivity and reads the last plan from this browser.
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { loadLastPlan } from '@/lib/client/lastPlanStorage'
+import type { BridgePlan } from '@/lib/types/bridgeTypes'
 
 function subscribeToConnectivity(listener: () => void): () => void {
   window.addEventListener('online', listener)
@@ -27,6 +28,16 @@ export function useOfflineSupport() {
       void navigator.serviceWorker.register('/sw.js').catch(() => undefined)
     }
   }, [])
-  const lastPlan = useMemo(() => (isOffline ? loadLastPlan() : null), [isOffline])
+  const [lastPlan, setLastPlan] = useState<BridgePlan | null>(null)
+  useEffect(() => {
+    if (!isOffline) return
+    let isCurrent = true
+    void loadLastPlan().then((plan) => {
+      if (isCurrent) setLastPlan(plan)
+    })
+    return () => {
+      isCurrent = false
+    }
+  }, [isOffline])
   return { isOffline, lastPlan }
 }

@@ -2,7 +2,7 @@
 // Loads nearby hospitals, pharmacies, police and fire stations from /api/nearby whenever a location is known.
 import { useEffect, useState } from 'react'
 import { postJson } from '@/lib/client/postJson'
-import { nearbyResponseSchema, type NearbyPlace } from '@/lib/schemas/nearbySchemas'
+import type { NearbyPlace } from '@/lib/schemas/nearbySchemas'
 import type { Coordinates } from '@/lib/types/bridgeTypes'
 
 export type NearbyState =
@@ -10,6 +10,12 @@ export type NearbyState =
   | { phase: 'loading' }
   | { phase: 'ready'; places: NearbyPlace[] }
   | { phase: 'unavailable' }
+
+/** The response schema is loaded with the first lookup, not with the page. */
+async function fetchNearby(latitude: number, longitude: number) {
+  const { nearbyResponseSchema } = await import('@/lib/schemas/nearbySchemas')
+  return postJson('/api/nearby', { latitude, longitude }, nearbyResponseSchema)
+}
 
 type SettledNearby = Extract<NearbyState, { phase: 'ready' | 'unavailable' }>
 
@@ -22,7 +28,7 @@ export function useNearbyHelp(coordinates: Coordinates | undefined): NearbyState
     if (!coordinates || !locationKey) return
     let isCurrent = true
     const { latitude, longitude } = coordinates
-    void postJson('/api/nearby', { latitude, longitude }, nearbyResponseSchema).then((outcome) => {
+    void fetchNearby(latitude, longitude).then((outcome) => {
       const isUsable = outcome.kind === 'ok' && !outcome.data.isUnavailable
       const result: SettledNearby = isUsable
         ? { phase: 'ready', places: outcome.data.places }

@@ -23,8 +23,8 @@ describe('ResultSection', () => {
   it.each<[PlanStatus, string, boolean]>([
     ['emergency', 'Emergency', false],
     ['act', 'Verified', false],
-    ['review', 'Needs review', true],
-    ['degraded', 'AI unavailable, needs review', true],
+    ['review', 'Caution', true],
+    ['degraded', 'AI unavailable', true],
   ])(
     'shows the %s status as icon plus text with no axe violations',
     async (status, label, hasChip) => {

@@ -1,5 +1,5 @@
 // What the app covers, counted from the real configuration for the "What is this?" card.
-import { domainKindSchema } from '@/lib/schemas/planSchemas'
+import { DOMAIN_KINDS } from '@/lib/constants/domainVocabulary'
 
 const INPUT_TYPES = ['text', 'voice', 'photo', 'location'] as const
 
@@ -13,7 +13,7 @@ const LIVE_SOURCES = [
 ] as const
 
 export const COVERAGE_COUNTS = {
-  domains: domainKindSchema.options.length,
+  domains: DOMAIN_KINDS.length,
   inputs: INPUT_TYPES.length,
   sources: LIVE_SOURCES.length,
 }

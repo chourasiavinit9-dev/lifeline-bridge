@@ -44,6 +44,7 @@
 .bento,
 .result-grid {
   display: grid;
+  align-items: start;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }

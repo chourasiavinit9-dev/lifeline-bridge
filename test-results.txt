@@ -1,0 +1,128 @@
+LifeLine Bridge: full local check run
+Date: 2026-12-08 09:53 UTC  Node v25.2.1  commit base fd5ab74
+
+$ npm run format:check
+All matched files use Prettier code style!
+
+$ npm run lint
+> eslint . --max-warnings 0
+
+(no output above = 0 errors, 0 warnings)
+
+$ npm run typecheck
+> tsc --noEmit
+
+(no output = 0 type errors)
+
+$ npm run knip
+> knip
+
+(no output = no unused files, exports or dependencies)
+
+$ npm run test:coverage
+ Test Files  32 passed (32)
+      Tests  287 passed (287)
+   Start at  15:23:39
+   Duration  1.97s (tests 35%, environment 27%, import 19%, worker 7%, setup 7%, transform 4%)
+=============================== Coverage summary ===============================
+Statements   : 99.55% ( 1576/1583 )
+Branches     : 98.22% ( 610/621 )
+Functions    : 99.11% ( 450/454 )
+Lines        : 99.85% ( 1412/1414 )
+================================================================================
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   99.55 |    98.22 |   99.11 |   99.85 |                   
+ hooks             |   97.55 |    93.82 |   94.59 |   99.52 |                   
+  ...serFeature.ts |   83.33 |      100 |   66.66 |     100 |                   
+  ...ttachments.ts |   96.42 |    83.33 |     100 |     100 | 27                
+  ...ineSupport.ts |   88.46 |     62.5 |      80 |   95.23 | 28                
+  ...eechReader.ts |   95.45 |      100 |   85.71 |     100 |                   
+  useWorkbench.ts  |     100 |    91.66 |     100 |     100 | 53                
+ lib/client        |     100 |    95.23 |     100 |     100 |                   
+  languageStore.ts |     100 |       75 |     100 |     100 | 10                
+ ...ain/extraction |     100 |    93.75 |     100 |     100 |                   
+  ...dExtractor.ts |     100 |    91.66 |     100 |     100 | 60                
+ lib/domain/trust  |     100 |    94.44 |     100 |     100 |                   
+  ...Highlights.ts |     100 |       90 |     100 |     100 | 59                
+ ...server/handoff |   97.72 |    94.11 |     100 |   97.43 |                   
+  ...cianPacket.ts |   96.96 |    90.47 |     100 |   96.66 | 69                
+ ...r/verification |     100 |    94.44 |     100 |     100 |                   
+  ...zardChecks.ts |     100 |    94.44 |     100 |     100 | 36                
+-------------------|---------|----------|---------|---------|-------------------
+
+$ npm audit --audit-level=high
+found 0 vulnerabilities
+
+$ npm run build
+✓ Compiled successfully in 143ms
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /api/bridge
+├ ƒ /api/health
+├ ƒ /api/nearby
+├ ƒ /api/packet/verify
+└ ○ /manifest.webmanifest
+ƒ Proxy (Middleware)
+
+$ PW_CHANNEL=chrome npm run test:e2e
+  ✓   2 tests/e2e/accessibility.spec.ts:27:5 › axe at phone 320 › home has no violations and no horizontal scroll
+  ✓   4 tests/e2e/accessibility.spec.ts:37:7 › axe at phone 320 › degraded result has no violations
+  ✓   5 tests/e2e/accessibility.spec.ts:37:7 › axe at phone 320 › review result has no violations
+  ✓   6 tests/e2e/accessibility.spec.ts:27:5 › axe at phone 390 › home has no violations and no horizontal scroll
+  ✓   7 tests/e2e/accessibility.spec.ts:37:7 › axe at phone 390 › emergency result has no violations
+  ✓   8 tests/e2e/accessibility.spec.ts:37:7 › axe at phone 390 › act result has no violations
+  ✓   9 tests/e2e/accessibility.spec.ts:37:7 › axe at phone 390 › review result has no violations
+  ✓   3 tests/e2e/accessibility.spec.ts:37:7 › axe at phone 320 › emergency result has no violations
+  ✓   1 tests/e2e/accessibility.spec.ts:37:7 › axe at phone 320 › act result has no violations
+  ✓  11 tests/e2e/accessibility.spec.ts:27:5 › axe at tablet 820 › home has no violations and no horizontal scroll
+  ✓  10 tests/e2e/accessibility.spec.ts:37:7 › axe at phone 390 › degraded result has no violations
+  ✓  14 tests/e2e/accessibility.spec.ts:37:7 › axe at tablet 820 › review result has no violations
+  ✓  16 tests/e2e/accessibility.spec.ts:27:5 › axe at desktop 1280 › home has no violations and no horizontal scroll
+  ✓  15 tests/e2e/accessibility.spec.ts:37:7 › axe at tablet 820 › degraded result has no violations
+  ✓  17 tests/e2e/accessibility.spec.ts:37:7 › axe at desktop 1280 › emergency result has no violations
+  ✓  19 tests/e2e/accessibility.spec.ts:37:7 › axe at desktop 1280 › review result has no violations
+  ✓  12 tests/e2e/accessibility.spec.ts:37:7 › axe at tablet 820 › emergency result has no violations
+  ✓  13 tests/e2e/accessibility.spec.ts:37:7 › axe at tablet 820 › act result has no violations
+  ✓  21 tests/e2e/accessibility.spec.ts:27:5 › axe at wide 1920 › home has no violations and no horizontal scroll
+  ✓  18 tests/e2e/accessibility.spec.ts:37:7 › axe at desktop 1280 › act result has no violations
+  ✓  20 tests/e2e/accessibility.spec.ts:37:7 › axe at desktop 1280 › degraded result has no violations
+  ✓  26 tests/e2e/accessibility.spec.ts:27:5 › axe at landscape phone › home has no violations and no horizontal scroll
+  ✓  24 tests/e2e/accessibility.spec.ts:37:7 › axe at wide 1920 › review result has no violations
+  ✓  25 tests/e2e/accessibility.spec.ts:37:7 › axe at wide 1920 › degraded result has no violations
+  ✓  22 tests/e2e/accessibility.spec.ts:37:7 › axe at wide 1920 › emergency result has no violations
+  ✓  23 tests/e2e/accessibility.spec.ts:37:7 › axe at wide 1920 › act result has no violations
+  ✓  27 tests/e2e/accessibility.spec.ts:37:7 › axe at landscape phone › emergency result has no violations
+  ✓  31 tests/e2e/bridgeApi.spec.ts:4:3 › bridge API › chest pain always produces an emergency plan with a call action first
+  ✓  33 tests/e2e/bridgeApi.spec.ts:32:3 › bridge API › invalid input gets a generic 400 without internals
+  ✓  32 tests/e2e/bridgeApi.spec.ts:17:3 › bridge API › a flood report at a location is verified against the forecast and the IMD threshold
+  ✓  34 tests/e2e/geminiApi.spec.ts:16:3 › Gemini extraction (fake Gemini server) › happy path: a confident extraction becomes a verified plan
+  ✓  36 tests/e2e/geminiApi.spec.ts:37:3 › Gemini extraction (fake Gemini server) › AI down: the plan degrades to rules and still carries the safety net
+  ✓  28 tests/e2e/accessibility.spec.ts:37:7 › axe at landscape phone › act result has no violations
+  ✓  37 tests/e2e/geminiApi.spec.ts:50:3 › Gemini extraction (fake Gemini server) › photo: medicines read from a prescription are verified
+  ✓  29 tests/e2e/accessibility.spec.ts:37:7 › axe at landscape phone › review result has no violations
+  ✓  39 tests/e2e/lifeSavingApi.spec.ts:4:3 › life-saving actions API › nearby help returns OpenStreetMap places nearest first with call and directions links
+  ✓  38 tests/e2e/geminiApi.spec.ts:59:3 › Gemini extraction (fake Gemini server) › voice note: an emergency heard in audio fires the emergency rules
+  ✓  41 tests/e2e/lifeSavingApi.spec.ts:41:3 › life-saving actions API › a civic plan carries CAP and Open311 drafts
+  ✓  42 tests/e2e/securityHeaders.spec.ts:4:3 › security headers › home page sends a nonce-based CSP and hardening headers
+  ✓  40 tests/e2e/lifeSavingApi.spec.ts:21:3 › life-saving actions API › an emergency plan carries cited first-aid steps and health handoffs
+  ✓  43 tests/e2e/securityHeaders.spec.ts:19:3 › security headers › health endpoint responds with no-store JSON
+  ✓  30 tests/e2e/accessibility.spec.ts:37:7 › axe at landscape phone › degraded result has no violations
+  ✓  44 tests/e2e/uiFlows.spec.ts:19:3 › core flows in the browser › happy path: an example becomes a verified plan with focus on the result
+  ✓  35 tests/e2e/geminiApi.spec.ts:28:3 › Gemini extraction (fake Gemini server) › 503 on the primary model falls back to the backup model
+  ✓  46 tests/e2e/uiFlows.spec.ts:29:3 › core flows in the browser › AI-down path: the plan degrades to rules and says it needs review
+  ✓  49 tests/e2e/uiFlows.spec.ts:61:3 › core flows in the browser › voice note upload: an emergency heard in the audio is flagged
+  ✓  47 tests/e2e/uiFlows.spec.ts:43:3 › core flows in the browser › emergency: a red status card with a call pill and cited first aid
+  ✓  51 tests/e2e/uiFlows.spec.ts:88:3 › core flows in the browser › Hindi toggle switches the interface and html lang
+  ✓  45 tests/e2e/uiFlows.spec.ts:37:3 › core flows in the browser › 503 fallback: the timeline shows the backup model answered
+  ✓  52 tests/e2e/uiFlows.spec.ts:97:3 › demo features › highlights are keyboard-focusable and explain where each fact went
+  ✓  53 tests/e2e/uiFlows.spec.ts:107:3 › demo features › the verification timeline lists every evidence source
+  ✓  48 tests/e2e/uiFlows.spec.ts:51:3 › core flows in the browser › photo upload: medicines read from the prescription are checked
+  ✓  56 tests/e2e/uiFlows.spec.ts:135:3 › keyboard and offline › keyboard only: skip link, type, submit and land on the plan
+  ✓  50 tests/e2e/uiFlows.spec.ts:70:3 › core flows in the browser › nearby help and SOS links for a location example
+  ✓  57 tests/e2e/uiFlows.spec.ts:148:3 › keyboard and offline › offline: the installed shell still shows emergency numbers and the last plan
+  ✓  54 tests/e2e/uiFlows.spec.ts:117:3 › demo features › the Listen button appears when speech synthesis is supported
+  ✓  55 tests/e2e/uiFlows.spec.ts:123:3 › demo features › the Listen button is hidden when speech synthesis is unsupported
+  57 passed

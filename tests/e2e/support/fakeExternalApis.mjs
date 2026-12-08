@@ -6,36 +6,43 @@ const port = Number(process.argv[2] ?? 4010)
 
 const json = (body, status = 200) => ({ status, body })
 
-const OVERPASS_RESPONSE = {
-  elements: [
-    {
-      type: 'node',
-      id: 101,
-      lat: 28.6145,
-      lon: 77.2095,
-      tags: { amenity: 'hospital', name: 'Test City Hospital', phone: '+91 11 4000 1000' },
-    },
-    {
-      type: 'node',
-      id: 102,
-      lat: 28.6135,
-      lon: 77.2085,
-      tags: { amenity: 'pharmacy', name: 'Corner Pharmacy' },
-    },
-    {
-      type: 'way',
-      id: 103,
-      center: { lat: 28.62, lon: 77.215 },
-      tags: { amenity: 'police', name: 'Sector 4 Police Station' },
-    },
-    {
-      type: 'node',
-      id: 104,
-      lat: 28.63,
-      lon: 77.22,
-      tags: { amenity: 'fire_station', name: 'Central Fire Station' },
-    },
-  ],
+/** Places offset from the requested point, so distances stay realistic for any example location. */
+const OVERPASS_PLACES = [
+  {
+    type: 'node',
+    id: 101,
+    offset: [0.0006, 0.0005],
+    tags: { amenity: 'hospital', name: 'Test City Hospital', phone: '+91 11 4000 1000' },
+  },
+  {
+    type: 'node',
+    id: 102,
+    offset: [-0.0004, -0.0005],
+    tags: { amenity: 'pharmacy', name: 'Corner Pharmacy' },
+  },
+  {
+    type: 'way',
+    id: 103,
+    offset: [0.006, 0.006],
+    tags: { amenity: 'police', name: 'Sector 4 Police Station' },
+  },
+  {
+    type: 'node',
+    id: 104,
+    offset: [0.016, 0.011],
+    tags: { amenity: 'fire_station', name: 'Central Fire Station' },
+  },
+]
+
+function buildOverpassResponse(rawBody) {
+  const query = new URLSearchParams(rawBody).get('data') ?? ''
+  const [, latitude = '28.6139', longitude = '77.209'] =
+    /around:\d+,([-\d.]+),([-\d.]+)/.exec(query) ?? []
+  const elements = OVERPASS_PLACES.map(({ offset, ...place }) => {
+    const position = { lat: Number(latitude) + offset[0], lon: Number(longitude) + offset[1] }
+    return place.type === 'way' ? { ...place, center: position } : { ...place, ...position }
+  })
+  return { elements }
 }
 
 const routes = {
@@ -52,7 +59,7 @@ const routes = {
         },
       ],
     }),
-  'POST /overpass/api/interpreter': () => json(OVERPASS_RESPONSE),
+  'POST /overpass/api/interpreter': ({ rawBody }) => json(buildOverpassResponse(rawBody)),
   'GET /factCheck/v1alpha1/claims:search': () =>
     json({
       claims: [

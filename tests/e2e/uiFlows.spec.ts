@@ -29,7 +29,7 @@ test.describe('core flows in the browser', () => {
   test('AI-down path: the plan degrades to rules and says it needs review', async ({ page }) => {
     await page.goto('/')
     await bridgeText(page, '[ai-down] Taking warfarin and aspirin together')
-    await expect(page.getByText('AI unavailable, needs review')).toBeVisible()
+    await expect(page.getByText('AI unavailable', { exact: true })).toBeVisible()
     await expect(page.getByText('needs review', { exact: true })).toBeVisible()
     await expect(page.locator('.safety-net')).toHaveText('If anyone is in danger, call 112.')
   })

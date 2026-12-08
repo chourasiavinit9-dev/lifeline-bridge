@@ -1,5 +1,6 @@
 // Zod schemas for the bridge plan returned by /api/bridge; the client re-validates every response with them.
 import { z } from 'zod'
+import { CIVIC_EVENT_KINDS, DOMAIN_KINDS } from '@/lib/constants/domainVocabulary'
 
 const MAX_LIST_ITEMS = 20
 const MAX_SHORT_TEXT = 200
@@ -11,18 +12,9 @@ const shortText = z.string().max(MAX_SHORT_TEXT)
 const longText = z.string().max(MAX_LONG_TEXT)
 
 export const languageSchema = z.enum(['en', 'hi'])
-export const domainKindSchema = z.enum(['health', 'civic'])
+export const domainKindSchema = z.enum(DOMAIN_KINDS)
 export const planStatusSchema = z.enum(['emergency', 'act', 'review', 'degraded'])
-export const civicEventKindSchema = z.enum([
-  'accident',
-  'traffic',
-  'flood',
-  'fire',
-  'heat',
-  'earthquake',
-  'rumour',
-  'airQuality',
-])
+export const civicEventKindSchema = z.enum(CIVIC_EVENT_KINDS)
 export const emergencyRuleIdSchema = z.enum([
   'chestPain',
   'notBreathing',

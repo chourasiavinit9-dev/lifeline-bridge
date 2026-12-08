@@ -71,23 +71,27 @@ describe('postJson', () => {
 })
 
 describe('lastPlanStorage', () => {
-  it('saves a compact plan and loads it back', () => {
+  it('saves a compact plan and loads it back', async () => {
     saveLastPlan(buildPlan({ sourceText: 'private text', handoffs: { fhirBundleJson: '{}' } }))
-    const loaded = loadLastPlan()
+    const loaded = await loadLastPlan()
     expect(loaded?.sourceText).toBe('')
     expect(loaded?.handoffs).toEqual({})
   })
 
-  it('returns null for missing, corrupt or invalid data and survives blocked storage', () => {
-    expect(loadLastPlan()).toBeNull()
+  it('returns null for missing, corrupt or invalid data and survives blocked storage', async () => {
+    expect(await loadLastPlan()).toBeNull()
     window.localStorage.setItem('lifeline:lastPlan', '{bad json')
-    expect(loadLastPlan()).toBeNull()
+    expect(await loadLastPlan()).toBeNull()
     window.localStorage.setItem('lifeline:lastPlan', JSON.stringify({ status: 'nope' }))
-    expect(loadLastPlan()).toBeNull()
+    expect(await loadLastPlan()).toBeNull()
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota')
     })
     expect(() => saveLastPlan(buildPlan())).not.toThrow()
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    expect(await loadLastPlan()).toBeNull()
   })
 })
 
