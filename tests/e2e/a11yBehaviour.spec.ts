@@ -22,10 +22,10 @@ async function installFakeSpeechRecognition(page: Page) {
         this.onend?.()
       }
     }
-    Object.defineProperty(window, 'webkitSpeechRecognition', {
-      value: FakeRecognition,
-      configurable: true,
-    })
+    /* newer Chrome ships an unprefixed SpeechRecognition that the app prefers, so replace both */
+    for (const name of ['SpeechRecognition', 'webkitSpeechRecognition']) {
+      Object.defineProperty(window, name, { value: FakeRecognition, configurable: true })
+    }
   })
 }
 
