@@ -63,7 +63,7 @@ CI and E2E never call these: every host is redirected to a local fake server, an
 
 - **Nothing is stored on the server.** No database, no files, no request bodies in logs. Logs are structured JSON with event names, status codes and request ids.
 - The AI cache holds extraction results in memory for 30 minutes, keyed by a hash.
-- The browser keeps only the language choice and the last plan (without source text or handoffs) in `localStorage`, for the offline card.
+- The browser keeps only the language choice, the "Pause animations" choice and the last plan (without source text or handoffs) in `localStorage`, for the offline card.
 
 ## Dependency hygiene
 
