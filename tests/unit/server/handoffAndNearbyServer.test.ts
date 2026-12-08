@@ -157,8 +157,16 @@ describe('Overpass client and nearby route', () => {
       'overpass-api.de': { status: 502, body: {} },
       'overpass.kumi.systems': { body: overpassBody },
     })
-    expect(await fetchOverpassElements({ latitude: 1, longitude: 2 }, 100)).toHaveLength(1)
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    vi.useFakeTimers()
+    const pending = fetchOverpassElements({ latitude: 1, longitude: 2 }, 100)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(await pending).toHaveLength(1)
+    expect(fetchMock.mock.calls.map(([url]) => (url instanceof URL ? url.host : ''))).toEqual([
+      'overpass-api.de',
+      'overpass-api.de',
+      'overpass.kumi.systems',
+    ])
+    vi.useRealTimers()
   })
 
   it('posts the query and returns elements, or null on failure', async () => {
@@ -166,7 +174,11 @@ describe('Overpass client and nearby route', () => {
     expect(await fetchOverpassElements({ latitude: 1, longitude: 2 }, 100)).toHaveLength(1)
     expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('POST')
     stubFetchByUrl({ '/api/interpreter': { status: 429, body: {} } })
-    expect(await fetchOverpassElements({ latitude: 1, longitude: 2 }, 100)).toBeNull()
+    vi.useFakeTimers()
+    const pending = fetchOverpassElements({ latitude: 1, longitude: 2 }, 100)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(await pending).toBeNull()
+    vi.useRealTimers()
   })
 
   it('returns distance-sorted places and serves the next nearby call from cache', async () => {

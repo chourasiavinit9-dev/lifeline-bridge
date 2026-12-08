@@ -1,6 +1,6 @@
 // Overpass (OpenStreetMap) client: hospitals, clinics, pharmacies, police and fire stations around a point.
 import 'server-only'
-import { OVERPASS_TIMEOUT_SECONDS } from '@/lib/constants/limits'
+import { OVERPASS_RETRY_DELAY_MS, OVERPASS_TIMEOUT_SECONDS } from '@/lib/constants/limits'
 import { OVERPASS_AMENITIES } from '@/lib/domain/nearby/nearbyPlaces'
 import { buildServiceUrl, type ExternalService } from '@/lib/server/external/externalEndpoints'
 import { fetchValidatedJson } from '@/lib/server/external/fetchValidatedJson'
@@ -14,8 +14,24 @@ export function buildOverpassQuery(location: Coordinates, radiusMetres: number):
   return `[out:json][timeout:${OVERPASS_TIMEOUT_SECONDS}];(node${filter}(${around});way${filter}(${around}););out center tags;`
 }
 
-/** Public Overpass instances, tried in order: the main one is often "at capacity" (HTTP 502/504). */
-const OVERPASS_MIRRORS: readonly ExternalService[] = ['overpass', 'overpassKumi', 'overpassCoffee']
+interface OverpassAttempt {
+  service: ExternalService
+  delayMs: number
+}
+
+/**
+ * Public Overpass instances in order. The main one is often "at capacity" (HTTP 502) and asks clients to
+ * retry with backoff, so it gets one delayed retry before the mirrors are tried.
+ */
+const OVERPASS_ATTEMPTS: readonly OverpassAttempt[] = [
+  { service: 'overpass', delayMs: 0 },
+  { service: 'overpass', delayMs: OVERPASS_RETRY_DELAY_MS },
+  { service: 'overpassKumi', delayMs: 0 },
+  { service: 'overpassCoffee', delayMs: 0 },
+]
+
+const waitFor = (milliseconds: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, milliseconds))
 
 async function queryMirror(
   service: ExternalService,
@@ -31,13 +47,14 @@ async function queryMirror(
   return outcome.kind === 'ok' ? outcome.data.elements : null
 }
 
-/** Returns raw elements from the first mirror that answers, or null when every mirror fails. */
+/** Returns raw elements from the first attempt that answers, or null when every attempt fails. */
 export async function fetchOverpassElements(
   location: Coordinates,
   radiusMetres: number,
 ): Promise<OverpassElement[] | null> {
   const query = buildOverpassQuery(location, radiusMetres)
-  for (const service of OVERPASS_MIRRORS) {
+  for (const { service, delayMs } of OVERPASS_ATTEMPTS) {
+    if (delayMs > 0) await waitFor(delayMs)
     const elements = await queryMirror(service, query)
     if (elements) return elements
   }

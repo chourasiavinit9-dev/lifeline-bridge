@@ -38,3 +38,5 @@ export const NEARBY_SEARCH_RADIUS_METRES = 5000
 export const MAX_NEARBY_PLACES = 12
 /** Overpass is slower than the other sources; allow it a little longer. */
 export const OVERPASS_TIMEOUT_SECONDS = 10
+/** Backoff before retrying the main Overpass instance once, as its own error page asks. */
+export const OVERPASS_RETRY_DELAY_MS = 1000
