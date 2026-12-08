@@ -9,7 +9,7 @@ npm run format:check     # Prettier
 npm run lint             # ESLint, --max-warnings 0
 npm run typecheck        # tsc --noEmit (strict)
 npm run knip             # unused files, exports, dependencies
-npm run test:coverage    # Vitest: node + jsdom projects, thresholds 95% on statements/branches/functions/lines
+npm run test:coverage    # Vitest: node + jsdom projects, thresholds 98.5% on branches, 95% on statements, functions and lines
 npm run build
 npm run smoke:prod       # boots the build with fake external APIs; checks home, health, bridge, nearby, packet
 PW_CHANNEL=chrome npm run test:e2e   # Playwright against `next start` + a local fake of every external API
@@ -19,13 +19,13 @@ npm run smoke:live [url] # real Gemini: a local server with your key, or product
 
 CI ([ci.yml](.github/workflows/ci.yml)) runs everything above except `smoke:live` on every push to `main` and on pull requests, with Chrome.
 
-## Results (8 December 2026)
+## Results (9 December 2026, clean clone)
 
 | Suite                                                                              | Result                                                                                                                                                         |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit + component (Vitest)                                                          | **312 tests in 35 files, all passing**                                                                                                                         |
-| Coverage (all of `src` except `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts`) | see [test-results.txt](test-results.txt); branches ≥ 98%                                                                                                       |
-| End-to-end (Playwright, Chrome)                                                    | **70 tests, all passing**                                                                                                                                      |
+| Unit + component (Vitest)                                                          | **329 tests in 40 files, all passing**                                                                                                                         |
+| Coverage (all of `src` except `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts`) | see [test-results.txt](test-results.txt); branches 99.70% (675 of 677)                                                                                         |
+| End-to-end (Playwright, Chrome)                                                    | **72 tests, all passing**                                                                                                                                      |
 | axe (Chrome, WCAG 2.2 AA tags)                                                     | 0 violations at 320, 390, 820, 1280, 1920 px and landscape 844 × 390 on home and all four result states, plus the listening state at phone, tablet and desktop |
 | Production smoke (`smoke:prod`)                                                    | 6 of 6 checks pass                                                                                                                                             |
 | Lint / typecheck / knip / audit                                                    | 0 warnings / 0 errors / nothing unused / 0 vulnerabilities                                                                                                     |
@@ -48,6 +48,9 @@ CI ([ci.yml](.github/workflows/ci.yml)) runs everything above except `smoke:live
 | Dictionary                                              | identical key sets, no empty strings, Hindi really in Devanagari                                                                                                                                                                                                                                                                                                                   | [dictionaryAndExamples.test.ts](tests/unit/domain/dictionaryAndExamples.test.ts)                                                                                                                                                                                         |
 | Components (Testing Library + vitest-axe)               | every status by role and label with axe, focus on result heading, live regions, alerts, nearby states and fallback links with axe, stale note, Listen supported/unsupported, SOS copy/share, highlights, timeline, handoffs and QR, workbench (dictation with aria-live, location, uploads, focus restore after removal, errors), app shell, Hindi (lazy dictionary), offline card | `tests/ui/*`                                                                                                                                                                                                                                                             |
 | E2E                                                     | happy path, AI-down, 503 fallback, emergency, photo, voice note, nearby + SOS links, **nearby fallback when every mirror is down**, Hindi, highlights, timeline sources, Listen shown/hidden, keyboard-only, offline card, security headers, API contracts                                                                                                                         | [uiFlows.spec.ts](tests/e2e/uiFlows.spec.ts), [bridgeApi.spec.ts](tests/e2e/bridgeApi.spec.ts), [geminiApi.spec.ts](tests/e2e/geminiApi.spec.ts), [lifeSavingApi.spec.ts](tests/e2e/lifeSavingApi.spec.ts), [securityHeaders.spec.ts](tests/e2e/securityHeaders.spec.ts) |
+| Late replies                                            | an older nearby lookup, a Hindi dictionary or a saved plan that arrives late never overwrites newer state; each reply is released by hand, in order                                                                                                                                                                                                                                |
+| Environment and crashes                                 | unusable environment values count as unset and are named, never printed; a crashed plan shows Call 112 and Call 108                                                                                                                                                                                                                                                                |
+| Pause animations                                        | pressed state, Hindi label, blocked storage, saved choice; in Chrome no looping animation runs after pressing it, also with a plan and after reload                                                                                                                                                                                                                                |
 | E2E accessibility                                       | axe at six viewports × five states; focus order; focus restore; loading and plan announced in the polite status region; listening announced; every target ≥ 44 px (phone and desktop, with the map); reflow at 200% and 400% zoom; no running animation with reduced motion                                                                                                        | [accessibility.spec.ts](tests/e2e/accessibility.spec.ts), [a11yBehaviour.spec.ts](tests/e2e/a11yBehaviour.spec.ts)                                                                                                                                                       |
 
 No test asserts on a literal alone. Every test calls real code or renders a real component. Test names describe behaviour.
@@ -115,6 +118,7 @@ Gzip of every `<script src>` on `/` from `next start`, measured locally after ea
 | --------------------------------------------------------- | ------- | ---------------------------- |
 | Before lazy loading                                       | 8       | 189.0 KB (app chunk 16.7 KB) |
 | After lazy plan cards, Hindi dictionary and example texts | 8       | 181.9 KB (app chunk 9.7 KB)  |
+| With the pause button and error boundary (9 December)     | 8       | 182.4 KB (app chunk 10.1 KB) |
 
 ## What is not covered
 

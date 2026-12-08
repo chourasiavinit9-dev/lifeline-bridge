@@ -89,8 +89,8 @@ The full matrix (requirement → feature → UI control → file → test) is in
 | Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md): each requirement mapped to a feature, file and test             |
 | Code quality      | [CODE_QUALITY.md](CODE_QUALITY.md): size limits, ESLint rules, knip and strict TypeScript                     |
 | Security          | [SECURITY.md](SECURITY.md): threat model, nonce CSP, validation, rate limits, nothing stored on the server    |
-| Efficiency        | [EFFICIENCY.md](EFFICIENCY.md): one AI call, caches, 181.9 KB gzipped first-load JavaScript, lazy map         |
-| Testing           | [TESTING.md](TESTING.md) and [test-results.txt](test-results.txt): 312 unit and component tests, 70 E2E tests |
+| Efficiency        | [EFFICIENCY.md](EFFICIENCY.md): one AI call, caches, 182.4 KB gzipped first-load JavaScript, lazy map         |
+| Testing           | [TESTING.md](TESTING.md) and [test-results.txt](test-results.txt): 329 unit and component tests, 72 E2E tests |
 | Accessibility     | [ACCESSIBILITY.md](ACCESSIBILITY.md): WCAG 2.2 AA mapping, axe checks, and the gaps not yet covered           |
 | Gemini use        | [AI.md](AI.md): prompt, schema, injection controls, fallback                                                  |
 
@@ -143,8 +143,8 @@ Without `GEMINI_API_KEY` the app still runs in degraded, rules-only mode.
 ```bash
 npm run lint            # ESLint, zero warnings (size and complexity limits enforced)
 npm run typecheck       # strict TypeScript
-npm run test:coverage   # 312 unit and component tests, 98% branch coverage
-npm run build && PW_CHANNEL=chrome npm run test:e2e   # 70 Playwright tests, external APIs faked
+npm run test:coverage   # 329 unit and component tests, 99% branch coverage
+npm run build && PW_CHANNEL=chrome npm run test:e2e   # 72 Playwright tests, external APIs faked
 npm run smoke:prod      # boots the build and checks home, health, bridge, nearby and packet
 npm run knip            # unused files, exports, dependencies
 npm run smoke:live [url]  # real Gemini against a running server (local with your key, or production)
