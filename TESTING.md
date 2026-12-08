@@ -79,7 +79,7 @@ health: status=ok isAiConfigured=true isFactCheckConfigured=true
 
 ## Live deployment check (real Chrome against production)
 
-Every example pill, a real voice recording and the page features, run once on https://lifeline-bridge.vercel.app on 9 December 2026 (IST) after deploying. Output, unedited:
+The example pills without a location, a real voice recording and the page features, run once on https://lifeline-bridge.vercel.app on 9 December 2026 (IST), on that day's first build. Output as printed, except that the three location examples are left out here because they were re-run on a later build (next block):
 
 ```
 health: {"status":"ok","isAiConfigured":true,"isFactCheckConfigured":true,"time":"2026-12-08T19:51:22.196Z"}
@@ -87,12 +87,6 @@ Medicine list: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read th
 Voice (Hindi): status=emergency aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=emergencyRule:confirmed | firstAid=1
 Prescription photo: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=drugInteraction:warning,drugInteraction:warning,drugInteraction:warning | firstAid=0
   photo read by Gemini: ["Photo of my mother’s prescription","","Rx Dr. Example Clinic Tab. Warfarin 5 mg - once daily Tab. Ecosprin 75 mg - after lunch Tab. Brufen 400 mg - if pain"]
-Road accident: status=emergency aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.95 | evidence=emergencyRule:confirmed,curatedGuidance:confirmed | firstAid=1
-  nearby: unavailable=true stale=false places=0 fallbackLinks=0
-Flooding: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=curatedGuidance:confirmed,weather:clear | firstAid=0
-  nearby: unavailable=true stale=false places=0 fallbackLinks=6
-Extreme heat: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=curatedGuidance:confirmed,weather:clear,airQuality:clear | firstAid=0
-  nearby: unavailable=true stale=false places=0 fallbackLinks=0
 Viral forward: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 1.00 | evidence=curatedGuidance:confirmed,factCheck:unverified,factCheck:unverified | firstAid=0
   fact check: No published fact-check found for “Drinking hot water with lemon cures dengue in 2 days, no need for hospital.”. Treat it as unverified. / No published fact-check found for “WhatsApp forward: "Drinking hot water with lemon cures dengue in 2 days, no need…”. Treat it as unverified.
 Voice note (real WAV): status=emergency aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=emergencyRule:confirmed,emergencyRule:confirmed | firstAid=2
@@ -107,10 +101,30 @@ looping animations after pause: 0
 console errors: 0
 ```
 
+### Location examples, re-run on the current build
+
+The three examples that send a location, run once on production on 9 December 2026 (IST), each in a fresh browser. The script waits for the nearby panel to finish for that plan before counting, then picks an example in another city and checks the plan did not change. Output, unedited:
+
+```
+health: {"status":"ok","isAiConfigured":true,"isFactCheckConfigured":true,"time":"2026-12-08T20:24:33.849Z"}
+Road accident: status=emergency aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=emergencyRule:confirmed,curatedGuidance:confirmed | firstAid=1
+  nearby: unavailable=true stale=false places=0 placeCards=0 fallbackLinks=6 linksAtPlanLocation=6 requestsForPlanLocation=true
+  after picking "Extreme heat": sosUnchanged=true sosHasPlanLocation=true nearbyRequests=1
+  console errors: 0
+Flooding: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=curatedGuidance:confirmed,weather:clear | firstAid=0
+  nearby: unavailable=true stale=false places=0 placeCards=0 fallbackLinks=6 linksAtPlanLocation=6 requestsForPlanLocation=true
+  after picking "Extreme heat": sosUnchanged=true sosHasPlanLocation=true nearbyRequests=1
+  console errors: 0
+Extreme heat: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=curatedGuidance:confirmed,weather:clear,airQuality:clear | firstAid=0
+  nearby: unavailable=true stale=false places=0 placeCards=0 fallbackLinks=6 linksAtPlanLocation=6 requestsForPlanLocation=true
+  after picking "Flooding": sosUnchanged=true sosHasPlanLocation=true nearbyRequests=1
+  console errors: 0
+```
+
 Notes:
 
-- **Gemini:** all eight submissions were read by `gemini-3.5-flash-lite`. In an earlier run on 8 December the free-tier quota ran out partway and four examples fell back to keyword rules, saying so on screen; heavy back-to-back use can still do that.
-- **Nearby help:** every public Overpass mirror failed from Vercel (`unavailable=true`). The Flooding run shows the six map-search links. The two `fallbackLinks=0` lines are not trustworthy either way: the script took the lookup reply the previous plan made when the next example changed the location, and counted while the new plan was most likely still searching. The fallback is covered by E2E.
+- **Gemini:** every submission in both runs was read by `gemini-3.5-flash-lite`. In an earlier run on 8 December the free-tier quota ran out partway and four examples fell back to keyword rules, saying so on screen; heavy back-to-back use can still do that.
+- **Nearby help:** every public Overpass mirror failed from Vercel (`unavailable=true`), and each of the three plans showed six map-search links (OpenStreetMap and Google Maps for hospitals, pharmacies and police) centred on its own location.
 - **Fact Check:** the key works; the viral-forward claim has no published review, so it is shown as unverified with that reason.
 
 ## Efficiency measurement
