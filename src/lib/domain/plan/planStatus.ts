@@ -10,14 +10,16 @@ export interface StatusSignals {
   aiMode: 'gemini' | 'rules'
   aiConfidence: number
   isInjectionSuspected: boolean
+  /** False when nothing at all was extracted, so there is nothing verified to act on. */
+  hasFindings: boolean
 }
 
-/** Emergency rules always win: nothing the AI returns can lower an emergency to another status. */
+/** Emergency rules always win; an empty extraction is never presented as a verified plan. */
 export function decidePlanStatus(signals: StatusSignals): PlanStatus {
   if (signals.emergencyCount > 0) return 'emergency'
   if (signals.aiMode === 'rules') return 'degraded'
-  if (signals.isInjectionSuspected || signals.aiConfidence < REVIEW_CONFIDENCE_THRESHOLD)
-    return 'review'
+  const isUncertain = signals.aiConfidence < REVIEW_CONFIDENCE_THRESHOLD || !signals.hasFindings
+  if (signals.isInjectionSuspected || isUncertain) return 'review'
   return 'act'
 }
 

@@ -75,8 +75,17 @@ async function verifyAndBuildPlan({
 }
 
 /**
- * Emergency rules run on the typed text before any AI call, and again on text Gemini read from
- * the photo or heard in the voice note; the second pass can only add emergencies, never remove them.
+ * What Gemini read or heard, plus the symptoms and summary it extracted: a voice note saying "not breathing"
+ * must fire the rule even if the model filed the words under facts instead of mediaText. Claims are left out,
+ * so a debunked rumour about a symptom cannot raise an emergency.
+ */
+function buildAiReadText(extraction: ExtractionStageResult): string {
+  return [extraction.mediaText, ...extraction.facts.symptoms, extraction.facts.summary].join('\n')
+}
+
+/**
+ * Emergency rules run on the typed text before any AI call, and again on what Gemini read, heard and
+ * extracted; the second pass can only add emergencies, never remove them.
  */
 export async function runBridge(request: BridgeRequest): Promise<BridgeOutcome> {
   const extractionRequest = prepareExtractionRequest(request)
@@ -84,8 +93,8 @@ export async function runBridge(request: BridgeRequest): Promise<BridgeOutcome> 
   const { text, language } = extractionRequest
   const textEmergencies = detectEmergencies(text, language)
   const extraction = await runExtractionStage(extractionRequest)
-  const mediaEmergencies = detectEmergencies(extraction.mediaText, language)
-  const emergencies = mergeEmergencies(textEmergencies, mediaEmergencies)
+  const aiEmergencies = detectEmergencies(buildAiReadText(extraction), language)
+  const emergencies = mergeEmergencies(textEmergencies, aiEmergencies)
   const plan = await verifyAndBuildPlan({ request, extractionRequest, extraction, emergencies })
   return { kind: 'plan', plan: attachHandoffs(plan, request.location) }
 }

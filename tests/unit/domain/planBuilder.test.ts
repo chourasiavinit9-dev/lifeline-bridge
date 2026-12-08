@@ -7,7 +7,7 @@ function buildInput(overrides: Partial<PlanInput> = {}): PlanInput {
   return {
     language: 'en',
     sourceText: 'source',
-    facts: buildFacts(),
+    facts: buildFacts({ medicines: ['Metformin'] }),
     emergencies: [],
     domains: [],
     verification: { evidence: [], actions: [], ledger: [] },
@@ -24,6 +24,7 @@ describe('decidePlanStatus', () => {
     aiMode: 'gemini' as const,
     aiConfidence: 0.9,
     isInjectionSuspected: false,
+    hasFindings: true,
   }
 
   it('lets an emergency win over every other signal', () => {
@@ -39,6 +40,10 @@ describe('decidePlanStatus', () => {
   it('asks for review on low confidence or suspected injection', () => {
     expect(decidePlanStatus({ ...base, aiConfidence: 0.4 })).toBe('review')
     expect(decidePlanStatus({ ...base, isInjectionSuspected: true })).toBe('review')
+  })
+
+  it('asks for review when nothing at all was extracted, however confident the AI is', () => {
+    expect(decidePlanStatus({ ...base, aiConfidence: 1, hasFindings: false })).toBe('review')
   })
 
   it('is act when the AI is confident and nothing is wrong', () => {

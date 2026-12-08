@@ -107,7 +107,15 @@ function decideStatusFor(input: PlanInput): PlanStatus {
     aiMode: input.extraction.mode,
     aiConfidence: input.extraction.confidence,
     isInjectionSuspected: input.isInjectionSuspected,
+    hasFindings: hasAnyFact(input.facts),
   })
+}
+
+function hasAnyFact(facts: ExtractedFacts): boolean {
+  const { medicines, symptoms, conditions, civicEvents, places, claims } = facts
+  return [medicines, symptoms, conditions, civicEvents, places, claims].some(
+    (list) => list.length > 0,
+  )
 }
 
 /** First aid, empty handoffs (the server attaches drafts later) and request metadata. */

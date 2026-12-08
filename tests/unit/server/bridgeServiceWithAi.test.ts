@@ -63,6 +63,34 @@ describe('runBridge with Gemini', () => {
     expect(callGemini.mock.calls[0]?.[1].image?.mimeType).toBe('image/jpeg')
   })
 
+  it('fires emergency rules on symptoms Gemini extracted even when it left mediaText empty', async () => {
+    const extraction = buildAiExtraction({
+      mediaText: '',
+      facts: buildFacts({
+        symptoms: ['fainted', 'not breathing'],
+        summary: 'Grandfather fainted.',
+      }),
+    })
+    callGemini.mockResolvedValue({ kind: 'ok', extraction })
+    const plan = await planFor(bridgeRequest({ text: '', audio: { base64: MEDIA_SAMPLES.wav } }))
+    expect(plan.status).toBe('emergency')
+    expect(plan.emergencies.map((match) => match.ruleId)).toEqual(['notBreathing', 'unconscious'])
+  })
+
+  it('does not raise an emergency from a fact-check claim alone', async () => {
+    const extraction = buildAiExtraction({
+      facts: buildFacts({
+        civicEvents: ['rumour'],
+        claims: ['onion juice cures chest pain'],
+        summary: 'A viral claim.',
+      }),
+    })
+    callGemini.mockResolvedValue({ kind: 'ok', extraction })
+    expect((await planFor(bridgeRequest({ text: 'Is this forward true?' }))).status).not.toBe(
+      'emergency',
+    )
+  })
+
   it('never lets the AI downgrade an emergency found in the typed text', async () => {
     callGemini.mockResolvedValue({ kind: 'ok', extraction: buildAiExtraction({ confidence: 1 }) })
     const plan = await planFor(
