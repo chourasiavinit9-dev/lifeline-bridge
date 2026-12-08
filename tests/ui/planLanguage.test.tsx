@@ -2,6 +2,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { LifeLineApp } from '@/components/LifeLineApp'
+import { OfflineEmergencyCard } from '@/components/offline/OfflineEmergencyCard'
 import { renderWithLanguage, stubJsonFetch } from '../support/renderWithLanguage'
 import { buildEmergencyPlan } from '../support/uiFixtures'
 
@@ -31,5 +32,13 @@ describe('plan language', () => {
     expect(container.querySelector('.card--actions ol')).toHaveAttribute('lang', 'en')
     expect(container.querySelector('.sos-message')).toHaveTextContent('SOS from LifeLine Bridge')
     expect(speak.mock.calls[0]?.[0].lang).toBe('en-IN')
+  })
+
+  it.each([
+    ['आपातकाल: अभी 108 पर कॉल करें', 'hi'],
+    ['Emergency: call 108 now', 'en'],
+  ])('marks the saved plan “%s” as %s on the offline card', (headline, language) => {
+    renderWithLanguage(<OfflineEmergencyCard lastPlan={buildEmergencyPlan({ headline })} />)
+    expect(screen.getByText(headline)).toHaveAttribute('lang', language)
   })
 })

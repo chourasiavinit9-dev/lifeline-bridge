@@ -3,7 +3,7 @@
 import { EMERGENCY_NUMBERS } from '@/lib/constants/emergencyNumbers'
 import { useLanguage } from '@/hooks/useLanguage'
 import type { DictionaryKey } from '@/lib/i18n/dictionary'
-import type { BridgePlan } from '@/lib/types/bridgeTypes'
+import type { BridgePlan, Language } from '@/lib/types/bridgeTypes'
 
 const LAST_PLAN_ACTION_COUNT = 3
 
@@ -15,13 +15,18 @@ const OFFLINE_NUMBER_LIST: readonly { number: string; labelKey: DictionaryKey }[
   { number: EMERGENCY_NUMBERS.mentalHealth, labelKey: 'numberMentalHealth' },
 ]
 
+/** A saved headline is a fixed template in the plan's language, so its script tells which one it is. */
+const readSavedLanguage = (plan: BridgePlan): Language =>
+  /\p{Script=Devanagari}/u.test(plan.headline) ? 'hi' : 'en'
+
 function LastPlanSummary({ plan }: Readonly<{ plan: BridgePlan }>) {
   const { t } = useLanguage()
+  const planLanguage = readSavedLanguage(plan)
   return (
     <div className="offline-last-plan">
       <h3>{t('lastPlanTitle')}</h3>
-      <p>{plan.headline}</p>
-      <ol className="numbered-list numbered-list--on-red">
+      <p lang={planLanguage}>{plan.headline}</p>
+      <ol className="numbered-list numbered-list--on-red" lang={planLanguage}>
         {plan.actions.slice(0, LAST_PLAN_ACTION_COUNT).map((action) => (
           <li key={action.id}>{action.text}</li>
         ))}
