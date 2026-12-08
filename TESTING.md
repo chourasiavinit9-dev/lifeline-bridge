@@ -23,9 +23,9 @@ CI ([ci.yml](.github/workflows/ci.yml)) runs everything above except `smoke:live
 
 | Suite                                                                              | Result                                                                                                                                                         |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit + component (Vitest)                                                          | **329 tests in 40 files, all passing**                                                                                                                         |
-| Coverage (all of `src` except `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts`) | see [test-results.txt](test-results.txt); branches 99.70% (675 of 677)                                                                                         |
-| End-to-end (Playwright, Chrome)                                                    | **72 tests, all passing**                                                                                                                                      |
+| Unit + component (Vitest)                                                          | **337 tests in 43 files, all passing**                                                                                                                         |
+| Coverage (all of `src` except `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts`) | see [test-results.txt](test-results.txt); branches 99.71% (693 of 695), the same in three runs in a row                                                        |
+| End-to-end (Playwright, Chrome)                                                    | **82 tests, all passing**                                                                                                                                      |
 | axe (Chrome, WCAG 2.2 AA tags)                                                     | 0 violations at 320, 390, 820, 1280, 1920 px and landscape 844 × 390 on home and all four result states, plus the listening state at phone, tablet and desktop |
 | Production smoke (`smoke:prod`)                                                    | 6 of 6 checks pass                                                                                                                                             |
 | Lint / typecheck / knip / audit                                                    | 0 warnings / 0 errors / nothing unused / 0 vulnerabilities                                                                                                     |
@@ -122,6 +122,7 @@ Gzip of every `<script src>` on `/` from `next start`, measured locally after ea
 | Before lazy loading                                       | 8       | 189.0 KB (app chunk 16.7 KB) |
 | After lazy plan cards, Hindi dictionary and example texts | 8       | 181.9 KB (app chunk 9.7 KB)  |
 | With the pause button and error boundary (9 December)     | 8       | 182.4 KB (app chunk 10.1 KB) |
+| With each plan keeping its own location and language      | 8       | 182.6 KB (app chunk 10.4 KB) |
 
 ## What is not covered
 

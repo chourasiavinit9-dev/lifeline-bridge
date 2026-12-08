@@ -8,7 +8,7 @@ Dependencies point one way: route → service → domain. Domain code imports no
 
 | Measure                                              | Value                                      |
 | ---------------------------------------------------- | ------------------------------------------ |
-| TypeScript source files in `src`                     | 134                                        |
+| TypeScript source files in `src`                     | 135                                        |
 | Median file length                                   | 43 lines                                   |
 | Longest source file                                  | 182 lines                                  |
 | Longest function (blank lines and comments excluded) | at most 25 lines (ESLint limit)            |
