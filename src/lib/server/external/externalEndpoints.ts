@@ -7,6 +7,8 @@ const EXTERNAL_SERVICES = {
   usgs: 'https://earthquake.usgs.gov',
   factCheck: 'https://factchecktools.googleapis.com',
   overpass: 'https://overpass-api.de',
+  overpassKumi: 'https://overpass.kumi.systems',
+  overpassCoffee: 'https://overpass.private.coffee',
   gemini: 'https://generativelanguage.googleapis.com',
 } as const
 

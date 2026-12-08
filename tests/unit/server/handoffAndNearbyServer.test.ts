@@ -152,6 +152,15 @@ describe('Overpass client and nearby route', () => {
     expect(query).toContain('hospital|clinic|doctors|pharmacy|police|fire_station')
   })
 
+  it('falls back to the next Overpass mirror when the main one is at capacity', async () => {
+    const fetchMock = stubFetchByUrl({
+      'overpass-api.de': { status: 502, body: {} },
+      'overpass.kumi.systems': { body: overpassBody },
+    })
+    expect(await fetchOverpassElements({ latitude: 1, longitude: 2 }, 100)).toHaveLength(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
   it('posts the query and returns elements, or null on failure', async () => {
     const fetchMock = stubFetchByUrl({ '/api/interpreter': { body: overpassBody } })
     expect(await fetchOverpassElements({ latitude: 1, longitude: 2 }, 100)).toHaveLength(1)
