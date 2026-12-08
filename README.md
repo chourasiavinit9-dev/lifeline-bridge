@@ -20,19 +20,19 @@
 
 Decisions come from typed signals, never from free text or AI wording. The pipeline runs in this fixed order:
 
-1. **Emergency rules first.** Nine curated rules (English, Hindi, Hinglish) run on the raw text before any AI call, and again on the text Gemini read from a photo or heard in a voice note. The second pass can only add emergencies. AI output can never remove or downgrade one.
-2. **One Gemini call** reads text, photo and voice together and returns Zod-validated facts plus its confidence and an injection flag. On 503 or 429 it retries once, then tries the next model, and then falls back to curated keyword rules.
+1. **Emergency rules first.** Nine curated rules (English, Hindi, Hinglish) run on the raw text before any AI call, and again on what Gemini read from a photo, heard in a voice note, or extracted as symptoms. The second pass can only add emergencies. AI output can never remove or downgrade one.
+2. **One Gemini call** reads text, photo and voice together and returns Zod-validated facts plus its confidence and an injection flag. A busy model (5xx) is retried once; a missing or out-of-quota model (404/429) is skipped; the next model is tried; after a 25 s budget the plan falls back to curated keyword rules. Results are cached by content hash.
 3. **Verification by domain adapter.** Health facts are checked against a curated drug-interaction table with Indian brand aliases. Civic facts are checked against Open-Meteo (IMD rain and heat thresholds, CPCB AQI), the USGS earthquake feed and Google Fact Check Tools. Every check produces an evidence item that names its source. Anything that couldn't be checked is flagged, never assumed.
 4. **Plan builder.** It ranks actions by urgency, links each action to its evidence and decides the status:
 
-| Signal (checked in this order)                            | Status      | What the person sees                                           |
-| --------------------------------------------------------- | ----------- | -------------------------------------------------------------- |
-| Any emergency rule fired (text, photo or voice)           | `emergency` | Red card, "Call 108/112" pill, numbered first aid with sources |
-| Gemini unavailable (no key, all models busy, or an error) | `degraded`  | Ink card, orange "needs review" chip, rules-only plan          |
-| Prompt injection suspected, or Gemini confidence < 0.6    | `review`    | Ink card, orange "needs review" chip                           |
-| Otherwise                                                 | `act`       | Lime card, verified ranked actions                             |
+| Signal (checked in this order)                                            | Status      | What the person sees                                           |
+| ------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------- |
+| Any emergency rule fired (text, photo or voice)                           | `emergency` | Red card, "Call 108/112" pill, numbered first aid with sources |
+| Gemini unavailable (no key, all models busy, or an error)                 | `degraded`  | Ink card, orange "needs review" chip, rules-only plan          |
+| Prompt injection suspected, Gemini confidence < 0.6, or nothing extracted | `review`    | Ink card, orange "needs review" chip                           |
+| Otherwise                                                                 | `act`       | Lime card, verified ranked actions                             |
 
-Context also changes what runs: a shared location adds weather, air-quality and earthquake checks plus nearby help. A rumour adds fact-checks. Medicines add interaction and duplicate-ingredient checks. Emergencies add first aid. Health plans get a FHIR bundle and a signed clinician QR. Civic plans get CAP 1.2 and Open311 drafts.
+Context also changes what runs: a shared location adds weather, air-quality and earthquake checks plus nearby help (OpenStreetMap places, or real map-search links and 112/108 when every Overpass mirror is down). A rumour adds fact-checks. Medicines add interaction and duplicate-ingredient checks. Emergencies add first aid. Health plans get a FHIR bundle and a signed clinician QR. Civic plans get CAP 1.2 and Open311 drafts.
 
 ## How it works
 
@@ -65,6 +65,23 @@ Context also changes what runs: a shared location adds weather, air-quality and 
        · Listen (speech) · offline emergency card (PWA)
 ```
 
+## Problem statement → feature → proof
+
+| Phrase                     | Feature                                                                                                                                                                                                         | File                                                                                                                                 | Test                                                                                       |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| unstructured, messy inputs | free text in any language mix, 7 example pills                                                                                                                                                                  | [InputWorkbench.tsx](src/components/workbench/InputWorkbench.tsx)                                                                    | [ruleBasedExtractor.test.ts](tests/unit/domain/ruleBasedExtractor.test.ts)                 |
+| voice                      | dictation (en-IN, hi-IN) and voice-note upload transcribed by Gemini                                                                                                                                            | [useDictation.ts](src/hooks/useDictation.ts), [bridgeService.ts](src/lib/server/bridge/bridgeService.ts)                             | [workbench.test.tsx](tests/ui/workbench.test.tsx), live: real WAV → emergency (TESTING.md) |
+| traffic                    | accident and traffic detection, road-accident-with-injury rule, NDMA guidance, Open311 draft. **No live traffic-flow data**: there is no free official Indian traffic API, so congestion itself is not verified | [emergencyRuleTable.ts](src/lib/domain/emergency/emergencyRuleTable.ts), [open311Report.ts](src/lib/domain/handoff/open311Report.ts) | [emergencyRules.test.ts](tests/unit/domain/emergencyRules.test.ts)                         |
+| weather                    | Open-Meteo rain and heat vs IMD thresholds, CPCB AQI                                                                                                                                                            | [hazardThresholds.ts](src/lib/domain/civic/hazardThresholds.ts)                                                                      | [hazardThresholds.test.ts](tests/unit/domain/hazardThresholds.test.ts)                     |
+| news                       | claims checked with Google Fact Check Tools; unreviewed or unchecked claims say why                                                                                                                             | [factCheckEvidence.ts](src/lib/domain/civic/factCheckEvidence.ts)                                                                    | [civicAndFactCheck.test.ts](tests/unit/domain/civicAndFactCheck.test.ts)                   |
+| photos                     | photo upload read by Gemini (prescription example)                                                                                                                                                              | [mediaValidation.ts](src/lib/server/media/mediaValidation.ts)                                                                        | [uiFlows.spec.ts](tests/e2e/uiFlows.spec.ts) "photo upload"                                |
+| medical history            | medicines with Indian brands, interaction and duplicate checks                                                                                                                                                  | [medicineVerification.ts](src/lib/domain/health/medicineVerification.ts)                                                             | [medicineVerification.test.ts](tests/unit/domain/medicineVerification.test.ts)             |
+| structured                 | Zod-validated plan; "Messy to structured" highlights                                                                                                                                                            | [planSchemas.ts](src/lib/schemas/planSchemas.ts), [factHighlights.ts](src/lib/domain/trust/factHighlights.ts)                        | [trustViews.test.ts](tests/unit/domain/trustViews.test.ts)                                 |
+| verified                   | evidence per source and the "Why should I trust this?" timeline                                                                                                                                                 | [verificationTimeline.ts](src/lib/domain/trust/verificationTimeline.ts)                                                              | [uiFlows.spec.ts](tests/e2e/uiFlows.spec.ts) "timeline"                                    |
+| life-saving actions        | emergency rules, ranked actions, cited first aid, nearby help, SOS share                                                                                                                                        | [planBuilder.ts](src/lib/domain/plan/planBuilder.ts)                                                                                 | [planBuilder.test.ts](tests/unit/domain/planBuilder.test.ts)                               |
+
+The full matrix (requirement → feature → UI control → file → test) is in [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md).
+
 ## Assumptions
 
 - Users are in India: emergency numbers are 112, 108 (ambulance), 100 (police), 101 (fire) and Tele-MANAS 14416. Thresholds follow IMD and CPCB.
@@ -72,37 +89,38 @@ Context also changes what runs: a shared location adds weather, air-quality and 
 - The curated drug table is deliberately small and cited. Unknown medicines are flagged "ask a pharmacist", never guessed.
 - Location is optional and used only for the request. Nothing is stored on the server; the last plan stays only in the browser (for the offline card).
 - Nothing is sent on the person's behalf: SOS links only open WhatsApp or SMS with text filled in, and handoffs are drafts.
-- The in-memory cache and rate limiter are per server instance (documented in [SECURITY.md](SECURITY.md)).
+- Rate limits are shared across instances only when Upstash Redis is configured (it is not on the live demo yet); otherwise they, like the Gemini and nearby caches, are per server instance ([SECURITY.md](SECURITY.md)).
 
 ## Google services used
 
 | Service                                                                      | Where                                                                                    |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Gemini API (`@google/genai`, structured JSON output, inline image and audio) | [src/lib/server/gemini/geminiClient.ts](src/lib/server/gemini/geminiClient.ts)           |
-| Google Fact Check Tools API (optional key)                                   | [src/lib/server/external/factCheckClient.ts](src/lib/server/external/factCheckClient.ts) |
+| Google Fact Check Tools API (key set on production; optional)                | [src/lib/server/external/factCheckClient.ts](src/lib/server/external/factCheckClient.ts) |
 
 ## Code map
 
-| Folder                                    | Responsibility                                                                  | Entry file                                                             |
-| ----------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `src/app/api`                             | Four routes, all wrapped by `secureRoute`                                       | [bridge/route.ts](src/app/api/bridge/route.ts)                         |
-| `src/lib/server`                          | Route wrapper, rate limiter, logger, CSP, LRU cache                             | [secureRoute.ts](src/lib/server/secureRoute.ts)                        |
-| `src/lib/server/bridge`                   | Orchestrates one request top to bottom                                          | [bridgeService.ts](src/lib/server/bridge/bridgeService.ts)             |
-| `src/lib/server/gemini`                   | Prompt safety, single Gemini call, model fallback, cache                        | [aiExtractionService.ts](src/lib/server/gemini/aiExtractionService.ts) |
-| `src/lib/server/external`                 | One fetch helper plus a client per outbound service                             | [fetchValidatedJson.ts](src/lib/server/external/fetchValidatedJson.ts) |
-| `src/lib/server/verification`             | Health and civic domain adapters                                                | [domainAdapters.ts](src/lib/server/verification/domainAdapters.ts)     |
-| `src/lib/domain`                          | Pure logic: rules, thresholds, plan, SOS, handoffs, highlights, timeline        | [plan/planBuilder.ts](src/lib/domain/plan/planBuilder.ts)              |
-| `src/lib/schemas` · `types` · `constants` | One place each for Zod schemas, shared types and constants                      | [planSchemas.ts](src/lib/schemas/planSchemas.ts)                       |
-| `src/hooks`                               | All UI state and API calls                                                      | [useWorkbench.ts](src/hooks/useWorkbench.ts)                           |
-| `src/components`                          | Presentational components only                                                  | [LifeLineApp.tsx](src/components/LifeLineApp.tsx)                      |
-| `src/styles`                              | Token-based CSS (tokens, base, layout, components, results, motion, responsive) | [tokens.css](src/styles/tokens.css)                                    |
-| `tests`                                   | Unit (node), UI (jsdom + axe), E2E (Playwright + axe, fake external APIs)       | [tests/e2e/uiFlows.spec.ts](tests/e2e/uiFlows.spec.ts)                 |
+| Folder                                    | Responsibility                                                                                  | Entry file                                                             |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `src/app/api`                             | Four routes, all wrapped by `secureRoute`                                                       | [bridge/route.ts](src/app/api/bridge/route.ts)                         |
+| `src/lib/server`                          | Route wrapper, rate limiters (memory + optional Upstash Redis), logger, LRU cache               | [secureRoute.ts](src/lib/server/secureRoute.ts)                        |
+| `src/lib/server/bridge`                   | Orchestrates one request top to bottom                                                          | [bridgeService.ts](src/lib/server/bridge/bridgeService.ts)             |
+| `src/lib/server/gemini`                   | Prompt safety, single Gemini call, model fallback, cache                                        | [aiExtractionService.ts](src/lib/server/gemini/aiExtractionService.ts) |
+| `src/lib/server/external`                 | One fetch helper plus a client per outbound service                                             | [fetchValidatedJson.ts](src/lib/server/external/fetchValidatedJson.ts) |
+| `src/lib/server/verification`             | Health and civic domain adapters                                                                | [domainAdapters.ts](src/lib/server/verification/domainAdapters.ts)     |
+| `src/lib/domain`                          | Pure logic: rules, thresholds, plan, SOS, handoffs, highlights, timeline                        | [plan/planBuilder.ts](src/lib/domain/plan/planBuilder.ts)              |
+| `src/lib/schemas` · `types` · `constants` | One place each for Zod schemas, shared types and constants (limits, emergency numbers, urgency) | [planSchemas.ts](src/lib/schemas/planSchemas.ts)                       |
+| `src/lib/security`                        | Nonce-based Content-Security-Policy builder used by the proxy                                   | [contentSecurityPolicy.ts](src/lib/security/contentSecurityPolicy.ts)  |
+| `src/hooks`                               | All UI state and API calls                                                                      | [useWorkbench.ts](src/hooks/useWorkbench.ts)                           |
+| `src/components`                          | Presentational components, one per file; plan cards load lazily                                 | [LifeLineApp.tsx](src/components/LifeLineApp.tsx)                      |
+| `src/styles`                              | Token-based CSS (tokens, base, layout, components, results, motion, responsive)                 | [tokens.css](src/styles/tokens.css)                                    |
+| `tests`                                   | Unit (node), UI (jsdom + axe), E2E (Playwright + axe, fake external APIs)                       | [tests/e2e/uiFlows.spec.ts](tests/e2e/uiFlows.spec.ts)                 |
 
 ## Setup
 
 ```bash
 npm ci
-cp .env.example .env.local   # add GEMINI_API_KEY (optional: FACT_CHECK_API_KEY, PACKET_SIGNING_SECRET)
+cp .env.example .env.local   # add GEMINI_API_KEY (optional: FACT_CHECK_API_KEY, PACKET_SIGNING_SECRET, UPSTASH_REDIS_REST_URL/TOKEN)
 npm run dev                  # http://localhost:3000
 ```
 
@@ -113,13 +131,14 @@ Without `GEMINI_API_KEY` the app still runs in degraded, rules-only mode.
 ```bash
 npm run lint            # ESLint, zero warnings (size and complexity limits enforced)
 npm run typecheck       # strict TypeScript
-npm run test:coverage   # 288 unit and component tests, 98% branch coverage
-npm run build && PW_CHANNEL=chrome npm run test:e2e   # 57 Playwright tests, external APIs faked
+npm run test:coverage   # 312 unit and component tests, 98% branch coverage
+npm run build && PW_CHANNEL=chrome npm run test:e2e   # 70 Playwright tests, external APIs faked
+npm run smoke:prod      # boots the build and checks home, health, bridge, nearby and packet
 npm run knip            # unused files, exports, dependencies
-npm run smoke:live      # optional: real Gemini against a local server started with your key
+npm run smoke:live [url]  # real Gemini against a running server (local with your key, or production)
 ```
 
-CI runs format, lint, typecheck, knip, coverage, `npm audit --audit-level=high`, build and E2E on every push ([ci.yml](.github/workflows/ci.yml)).
+CI runs format, lint, typecheck, knip, coverage, `npm audit --audit-level=high`, build, the production smoke test and E2E on every push ([ci.yml](.github/workflows/ci.yml)).
 
 ## Documentation
 
