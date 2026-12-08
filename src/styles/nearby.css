@@ -74,3 +74,8 @@
   height: var(--target-min);
   line-height: var(--target-min);
 }
+
+/* The OpenStreetMap credit is a licence term, so keep it clear of the rounded corner. */
+.nearby-map.leaflet-container .leaflet-control-attribution {
+  padding-right: var(--space-3);
+}
