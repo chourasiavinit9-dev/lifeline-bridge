@@ -100,6 +100,7 @@ The full matrix (requirement → feature → UI control → file → test) is in
 - Gemini helps reading but is never trusted to decide safety. Rules and sources decide, and AI facts are merged with rule matches, not swapped for them.
 - The curated drug table is deliberately small and cited. Unknown medicines are flagged "ask a pharmacist", never guessed.
 - Location is optional and used only for the request. Nothing is stored on the server; the last plan stays only in the browser (for the offline card).
+- A plan belongs to the moment it was made: it keeps that location and language. To plan for a new place or language, press "Bridge it" again.
 - Nothing is sent on the person's behalf: SOS links only open WhatsApp or SMS with text filled in, and handoffs are drafts.
 - Rate limits are shared across instances only when Upstash Redis is configured (it is not on the live demo yet); otherwise they, like the Gemini and nearby caches, are per server instance ([SECURITY.md](SECURITY.md)).
 
