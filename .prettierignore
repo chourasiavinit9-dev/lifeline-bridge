@@ -1,0 +1,10 @@
+.next
+node_modules
+coverage
+playwright-report
+test-results
+package-lock.json
+next-env.d.ts
+test-results.txt
+docs/screenshots
+docs/live-smoke-output.txt

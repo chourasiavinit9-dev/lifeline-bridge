@@ -1,0 +1,42 @@
+/* Design tokens for the Volt Bento system: colours (contrast-checked pairs), type, spacing, radii, shadows. */
+:root {
+  --violet: #7d39eb;
+  --violet-deep: #5b21b6;
+  --lime: #c6ff33;
+  --ink: #14121f;
+  --ash: #e9ecef;
+  --white: #ffffff;
+  --orange: #fb5607;
+  --red: #b91c1c;
+
+  --font-display: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --font-body: ui-rounded, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --text-display: clamp(2.2rem, 1.4rem + 4vw, 4rem);
+  --text-title: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+  --text-body: 1rem;
+  --leading-body: 1.55;
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-6: 3rem;
+
+  --radius-pill: 999px;
+  --radius-blob-a: 3rem 1.5rem 2.5rem 2rem;
+  --radius-blob-b: 1.5rem 3rem 2rem 2.5rem;
+  --radius-blob-c: 2.5rem 2rem 3rem 1.5rem;
+
+  --shadow-soft: 0 0.5rem 1.5rem rgb(20 18 31 / 12%);
+  --shadow-lift: 0 0.75rem 2rem rgb(20 18 31 / 18%);
+
+  --target-min: 44px;
+  --focus-ring-width: 3px;
+  --focus-ring: var(--ink);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-min: 48px;
+  }
+}
