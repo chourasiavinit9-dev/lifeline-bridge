@@ -85,9 +85,10 @@ function ClinicianQr({ packet }: Readonly<{ packet: string }>) {
 
 function DraftDownloads({ handoffs }: Readonly<{ handoffs: Handoffs }>) {
   const { t } = useLanguage()
-  const available = DRAFT_FILES.flatMap((file) =>
-    handoffs[file.key] ? [{ ...file, content: handoffs[file.key] ?? '' }] : [],
-  )
+  const available = DRAFT_FILES.flatMap((file) => {
+    const content = handoffs[file.key]
+    return content ? [{ ...file, content }] : []
+  })
   return (
     <div className="pill-row">
       {available.map((file) => (

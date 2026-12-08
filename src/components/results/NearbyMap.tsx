@@ -2,7 +2,7 @@
 // Leaflet map of nearby help with OpenStreetMap tiles and visible attribution; loaded lazily by NearbyHelpPanel.
 import 'leaflet/dist/leaflet.css'
 import { circleMarker, map as createMap, tileLayer, type Map as LeafletMap } from 'leaflet'
-import { useEffect, useRef } from 'react'
+import { useCallback } from 'react'
 import { MAP_TILE_ORIGIN } from '@/lib/constants/mapTiles'
 import type { NearbyPlace } from '@/lib/schemas/nearbySchemas'
 import type { Coordinates } from '@/lib/types/bridgeTypes'
@@ -42,14 +42,15 @@ function drawMap(
 
 /** The list beside the map carries the same information, so the map itself is a labelled, optional extra. */
 export default function NearbyMap({ origin, places, label }: NearbyMapProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
   const { latitude, longitude } = origin
-  useEffect(() => {
-    if (!containerRef.current) return
-    const leafletMap = drawMap(containerRef.current, { latitude, longitude }, places)
-    return () => {
-      leafletMap.remove()
-    }
-  }, [latitude, longitude, places])
-  return <div ref={containerRef} className="nearby-map" role="region" aria-label={label} />
+  const attachMap = useCallback(
+    (container: HTMLDivElement) => {
+      const leafletMap = drawMap(container, { latitude, longitude }, places)
+      return () => {
+        leafletMap.remove()
+      }
+    },
+    [latitude, longitude, places],
+  )
+  return <div ref={attachMap} className="nearby-map" role="region" aria-label={label} />
 }

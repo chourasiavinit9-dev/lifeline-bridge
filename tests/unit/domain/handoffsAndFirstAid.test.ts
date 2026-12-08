@@ -108,6 +108,16 @@ describe('buildCapAlert', () => {
     expect(xml).toContain('<urgency>Expected</urgency>')
   })
 
+  it('describes the source text when there is no summary', () => {
+    const plan = buildPlan({
+      sourceText: 'Smoke on floor 3',
+      facts: buildFacts({ civicEvents: ['fire'], summary: '' }),
+    })
+    expect(buildCapAlert(plan, { identifier: 'x', issuedAt: new Date() })).toContain(
+      '<description>Smoke on floor 3</description>',
+    )
+  })
+
   it('returns undefined without a civic event', () => {
     expect(buildCapAlert(buildPlan(), { identifier: 'x', issuedAt: new Date() })).toBeUndefined()
   })

@@ -36,7 +36,9 @@ function readPosition(element: OverpassElement): Coordinates | null {
 
 function readPhone(tags: Record<string, string>): string | null {
   const raw = tags.phone ?? tags['contact:phone'] ?? ''
-  const firstNumber = raw.split(';')[0]?.replace(PHONE_CHARACTERS, '') ?? ''
+  const separatorIndex = raw.indexOf(';')
+  const firstEntry = separatorIndex === -1 ? raw : raw.slice(0, separatorIndex)
+  const firstNumber = firstEntry.replace(PHONE_CHARACTERS, '')
   return firstNumber.length > 0 ? firstNumber : null
 }
 
