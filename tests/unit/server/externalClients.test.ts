@@ -108,10 +108,10 @@ describe('usgsClient', () => {
 })
 
 describe('factCheckClient', () => {
-  it('returns null without an API key and never calls the network', async () => {
+  it('reports notConfigured without an API key and never calls the network', async () => {
     vi.stubEnv('FACT_CHECK_API_KEY', '')
     const fetchMock = stubFetchByUrl({})
-    expect(await searchClaimReviews('claim')).toBeNull()
+    expect(await searchClaimReviews('claim')).toEqual({ kind: 'notConfigured' })
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -136,17 +136,20 @@ describe('factCheckClient', () => {
         },
       },
     })
-    expect(await searchClaimReviews('onion cures dengue')).toEqual([
-      { publisher: 'PIB', rating: 'False', url: 'https://pib.example/1' },
-      { publisher: 'Unknown publisher', rating: 'Unrated', url: 'https://other.example/2' },
-    ])
+    expect(await searchClaimReviews('onion cures dengue')).toEqual({
+      kind: 'reviews',
+      reviews: [
+        { publisher: 'PIB', rating: 'False', url: 'https://pib.example/1' },
+        { publisher: 'Unknown publisher', rating: 'Unrated', url: 'https://other.example/2' },
+      ],
+    })
   })
 
-  it('returns an empty list when nothing matches and null on failure', async () => {
+  it('returns no reviews when nothing matches and failed when the service errors', async () => {
     vi.stubEnv('FACT_CHECK_API_KEY', 'test-key')
     stubFetchByUrl({ 'claims:search': { body: {} } })
-    expect(await searchClaimReviews('x')).toEqual([])
+    expect(await searchClaimReviews('x')).toEqual({ kind: 'reviews', reviews: [] })
     stubFetchByUrl({ 'claims:search': { status: 403, body: {} } })
-    expect(await searchClaimReviews('x')).toBeNull()
+    expect(await searchClaimReviews('x')).toEqual({ kind: 'failed' })
   })
 })

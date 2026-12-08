@@ -55,10 +55,10 @@ async function checkEarthquakes(location: Coordinates, language: Language) {
 async function checkClaims(claims: string[], language: Language): Promise<VerificationOutcome[]> {
   return Promise.all(
     claims.slice(0, MAX_CLAIMS_CHECKED).map(async (claim, claimIndex) => {
-      const reviews = await searchClaimReviews(claim)
-      return reviews
-        ? assessClaim(claim, claimIndex, reviews, language)
-        : assessClaimUnchecked(claim, claimIndex, language)
+      const search = await searchClaimReviews(claim)
+      return search.kind === 'reviews'
+        ? assessClaim(claim, claimIndex, search.reviews, language)
+        : assessClaimUnchecked({ claim, claimIndex, reason: search.kind, language })
     }),
   )
 }

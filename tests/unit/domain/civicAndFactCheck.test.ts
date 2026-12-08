@@ -47,9 +47,26 @@ describe('fact-check evidence', () => {
     expect(outcome.actions).toEqual([])
   })
 
-  it('marks a claim unavailable when fact-checking could not run', () => {
-    const outcome = assessClaimUnchecked('Salt water stops the virus', 0, 'en')
-    expect(outcome.evidence[0]?.status).toBe('unavailable')
+  it('says a claim is unverified because no fact-check key is configured', () => {
+    const outcome = assessClaimUnchecked({
+      claim: 'Salt water stops the virus',
+      claimIndex: 0,
+      reason: 'notConfigured',
+      language: 'en',
+    })
+    expect(outcome.evidence[0]?.status).toBe('unverified')
+    expect(outcome.evidence[0]?.summary).toContain('no fact-check service is configured')
     expect(outcome.ledger[0]?.outcome).toBe('warning')
+  })
+
+  it('says a claim is unverified because the fact-check service failed', () => {
+    const outcome = assessClaimUnchecked({
+      claim: 'x',
+      claimIndex: 1,
+      reason: 'failed',
+      language: 'hi',
+    })
+    expect(outcome.evidence[0]?.status).toBe('unavailable')
+    expect(outcome.evidence[0]?.summary).toContain('संपर्क नहीं हो सका')
   })
 })

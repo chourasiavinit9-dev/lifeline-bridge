@@ -8,10 +8,13 @@ import { factCheckResponseSchema } from '@/lib/schemas/externalApiSchemas'
 const MAX_REVIEWS = 3
 const MAX_QUERY_CHARACTERS = 200
 
-/** Returns reviews for the claim, an empty list when none exist, or null when unconfigured or failed. */
-export async function searchClaimReviews(claim: string): Promise<ClaimReview[] | null> {
+export type ClaimSearchOutcome =
+  { kind: 'reviews'; reviews: ClaimReview[] } | { kind: 'notConfigured' } | { kind: 'failed' }
+
+/** Reviews for the claim (possibly none), or why the search could not run, so the UI can say which. */
+export async function searchClaimReviews(claim: string): Promise<ClaimSearchOutcome> {
   const apiKey = process.env.FACT_CHECK_API_KEY
-  if (!apiKey) return null
+  if (!apiKey) return { kind: 'notConfigured' }
   const url = buildServiceUrl('factCheck', '/v1alpha1/claims:search', {
     query: claim.slice(0, MAX_QUERY_CHARACTERS),
     pageSize: MAX_REVIEWS,
@@ -20,11 +23,12 @@ export async function searchClaimReviews(claim: string): Promise<ClaimReview[] |
   const outcome = await fetchValidatedJson(url, factCheckResponseSchema, {
     serviceName: 'fact-check',
   })
-  if (outcome.kind === 'failed') return null
+  if (outcome.kind === 'failed') return { kind: 'failed' }
   const reviews = (outcome.data.claims ?? []).flatMap((entry) => entry.claimReview ?? [])
-  return reviews.slice(0, MAX_REVIEWS).map((review) => ({
+  const mapped = reviews.slice(0, MAX_REVIEWS).map((review) => ({
     publisher: review.publisher?.name ?? 'Unknown publisher',
     rating: review.textualRating ?? 'Unrated',
     url: review.url,
   }))
+  return { kind: 'reviews', reviews: mapped }
 }

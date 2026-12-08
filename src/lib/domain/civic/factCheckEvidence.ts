@@ -22,9 +22,13 @@ const FACT_CHECK_TEXT = {
     en: 'No published fact-check found for “{claim}”. Treat it as unverified.',
     hi: '“{claim}” की कोई प्रकाशित फ़ैक्ट-चेक नहीं मिली। इसे अपुष्ट मानें।',
   },
-  unchecked: {
-    en: 'Fact-checking was not available for “{claim}”. Treat it as unverified.',
-    hi: '“{claim}” के लिए फ़ैक्ट-चेक उपलब्ध नहीं था। इसे अपुष्ट मानें।',
+  notConfigured: {
+    en: 'Not fact-checked: no fact-check service is configured on this server. Treat “{claim}” as unverified.',
+    hi: 'फ़ैक्ट-चेक नहीं हुआ: इस सर्वर पर कोई फ़ैक्ट-चेक सेवा कॉन्फ़िगर नहीं है। “{claim}” को अपुष्ट मानें।',
+  },
+  failed: {
+    en: 'Not fact-checked: the fact-check service could not be reached. Treat “{claim}” as unverified.',
+    hi: 'फ़ैक्ट-चेक नहीं हुआ: फ़ैक्ट-चेक सेवा से संपर्क नहीं हो सका। “{claim}” को अपुष्ट मानें।',
   },
   reviewedAction: {
     en: 'Reply to the sender with the fact-check link and do not forward the claim.',
@@ -97,16 +101,25 @@ export function assessClaim(
   )
 }
 
-/** Flags a claim as unverified when no API key is configured or the service failed. */
-export function assessClaimUnchecked(
-  claim: string,
-  claimIndex: number,
-  language: Language,
-): VerificationOutcome {
-  const summary = pickText(FACT_CHECK_TEXT.unchecked, language, { claim: previewClaim(claim) })
+interface UncheckedClaim {
+  claim: string
+  claimIndex: number
+  reason: 'notConfigured' | 'failed'
+  language: Language
+}
+
+/** Flags a claim as unverified and says why: no fact-check key configured, or the service failed. */
+export function assessClaimUnchecked({
+  claim,
+  claimIndex,
+  reason,
+  language,
+}: UncheckedClaim): VerificationOutcome {
+  const summary = pickText(FACT_CHECK_TEXT[reason], language, { claim: previewClaim(claim) })
   const id = `fact-check-${claimIndex}`
+  const status = reason === 'notConfigured' ? 'unverified' : 'unavailable'
   return outcomeWithEvidence(
-    { id, kind: 'factCheck', status: 'unavailable', source: FACT_CHECK_SOURCE, summary },
+    { id, kind: 'factCheck', status, source: FACT_CHECK_SOURCE, summary },
     [],
   )
 }

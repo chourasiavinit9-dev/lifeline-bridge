@@ -70,7 +70,8 @@ describe('verifyCivicHazards', () => {
     const facts = buildFacts({ civicEvents: ['rumour'], claims: ['one', 'two', 'three'] })
     const outcome = await verifyCivicHazards(facts, { language: 'en' })
     expect(outcome.evidence.map((item) => item.id)).toEqual(['fact-check-0', 'fact-check-1'])
-    expect(outcome.evidence[0]?.status).toBe('unavailable')
+    expect(outcome.evidence[0]?.status).toBe('unverified')
+    expect(outcome.evidence[0]?.summary).toContain('no fact-check service is configured')
   })
 
   it('uses published reviews when a key is configured', async () => {
