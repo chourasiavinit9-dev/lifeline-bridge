@@ -13,7 +13,6 @@ export default defineConfig({
   resolve: { alias },
   test: {
     globals: true,
-    passWithNoTests: true,
     restoreMocks: true,
     unstubEnvs: true,
     unstubGlobals: true,

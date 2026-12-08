@@ -1,0 +1,39 @@
+'use client'
+// Loads nearby hospitals, pharmacies, police and fire stations from /api/nearby whenever a location is known.
+import { useEffect, useState } from 'react'
+import { postJson } from '@/lib/client/postJson'
+import { nearbyResponseSchema, type NearbyPlace } from '@/lib/schemas/nearbySchemas'
+import type { Coordinates } from '@/lib/types/bridgeTypes'
+
+export type NearbyState =
+  | { phase: 'needsLocation' }
+  | { phase: 'loading' }
+  | { phase: 'ready'; places: NearbyPlace[] }
+  | { phase: 'unavailable' }
+
+type SettledNearby = Extract<NearbyState, { phase: 'ready' | 'unavailable' }>
+
+/** Results are stored per location key, so "loading" is derived and never set inside the effect. */
+export function useNearbyHelp(coordinates: Coordinates | undefined): NearbyState {
+  const [settled, setSettled] = useState<{ key: string; result: SettledNearby } | null>(null)
+  const locationKey = coordinates ? `${coordinates.latitude},${coordinates.longitude}` : null
+
+  useEffect(() => {
+    if (!coordinates || !locationKey) return
+    let isCurrent = true
+    const { latitude, longitude } = coordinates
+    void postJson('/api/nearby', { latitude, longitude }, nearbyResponseSchema).then((outcome) => {
+      const isUsable = outcome.kind === 'ok' && !outcome.data.isUnavailable
+      const result: SettledNearby = isUsable
+        ? { phase: 'ready', places: outcome.data.places }
+        : { phase: 'unavailable' }
+      if (isCurrent) setSettled({ key: locationKey, result })
+    })
+    return () => {
+      isCurrent = false
+    }
+  }, [coordinates, locationKey])
+
+  if (!locationKey) return { phase: 'needsLocation' }
+  return settled?.key === locationKey ? settled.result : { phase: 'loading' }
+}

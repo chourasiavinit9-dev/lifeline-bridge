@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './support/appTest'
 
 test.describe('bridge API', () => {
   test('chest pain always produces an emergency plan with a call action first', async ({

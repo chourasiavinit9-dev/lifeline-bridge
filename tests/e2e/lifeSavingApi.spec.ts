@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './support/appTest'
 
 test.describe('life-saving actions API', () => {
   test('nearby help returns OpenStreetMap places nearest first with call and directions links', async ({

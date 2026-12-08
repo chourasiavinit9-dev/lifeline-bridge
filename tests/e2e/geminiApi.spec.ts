@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './support/appTest'
 
 const JPEG_SAMPLE = Buffer.concat([
   Buffer.from('ffd8ffe000104a464946', 'hex'),

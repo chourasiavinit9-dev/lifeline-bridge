@@ -1,9 +1,10 @@
 // Builds the per-request Content-Security-Policy with a fresh script nonce.
+import { MAP_TILE_ORIGIN } from '@/lib/constants/mapTiles'
 
-/** Only map tiles are loaded from another origin; every API call goes through this app's server. */
-export const MAP_TILE_ORIGIN = 'https://tile.openstreetmap.org'
-
-/** Returns a strict, nonce-based CSP; development adds 'unsafe-eval' for React's dev tooling only. */
+/**
+ * Returns a strict, nonce-based CSP; development adds 'unsafe-eval' for React's dev tooling only.
+ * Only map tiles load from another origin; every API call goes through this app's server.
+ */
 export function buildContentSecurityPolicy(nonce: string, isDevelopment: boolean): string {
   const scriptSources = [`'self'`, `'nonce-${nonce}'`, `'strict-dynamic'`]
   if (isDevelopment) scriptSources.push(`'unsafe-eval'`)

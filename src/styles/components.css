@@ -1,0 +1,356 @@
+/* Shared components: blob cards, pills, segmented toggle, chips, form fields, lists and the hero wordmark. */
+.card {
+  position: relative;
+  padding: var(--space-3);
+  border-radius: var(--radius-blob-a);
+  box-shadow: var(--shadow-soft);
+  overflow-wrap: anywhere;
+}
+
+.card h2 {
+  font-size: var(--text-title);
+  font-weight: 800;
+  margin-bottom: var(--space-2);
+}
+
+.card h3 {
+  font-size: 1.15rem;
+  margin: var(--space-2) 0 var(--space-1);
+}
+
+.card--about,
+.card--examples,
+.card--actions,
+.card--sos {
+  border-radius: var(--radius-blob-b);
+}
+
+.card--workbench,
+.card--how,
+.card--timeline,
+.card--nearby {
+  border-radius: var(--radius-blob-c);
+}
+
+.card--hero {
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  min-height: 14rem;
+  overflow: hidden;
+}
+
+.wordmark {
+  font-size: var(--text-display);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+}
+
+.wordmark span {
+  display: inline-block;
+}
+
+.hero__tagline {
+  font-size: 1.1rem;
+  font-weight: 700;
+  max-width: 30ch;
+  margin: 0;
+}
+
+.starburst {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: clamp(4rem, 12vw, 7rem);
+  height: auto;
+  fill: var(--violet);
+}
+
+.count-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.count-list__item {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--violet-deep);
+  color: var(--white);
+}
+
+.count-list__value {
+  font-weight: 900;
+  font-size: 1.4rem;
+  color: var(--lime);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: var(--target-min);
+  min-width: var(--target-min);
+  padding: 0.5rem 1.25rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--white);
+  color: var(--ink);
+}
+
+.pill:disabled {
+  cursor: progress;
+}
+
+.pill--primary,
+.pill--lime {
+  background: var(--lime);
+  color: var(--ink);
+  --focus-ring: var(--ink);
+}
+
+.pill--ink {
+  background: var(--ink);
+  color: var(--lime);
+  --focus-ring: var(--violet);
+}
+
+.pill--violet {
+  background: var(--violet);
+  color: var(--white);
+  --focus-ring: var(--ink);
+}
+
+.pill--outline {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+.pill--ghost {
+  background: var(--white);
+  color: var(--ink);
+  --focus-ring: var(--violet);
+}
+
+.pill--call {
+  background: var(--red);
+  color: var(--white);
+  --focus-ring: var(--ink);
+}
+
+.pill--call-white {
+  background: var(--white);
+  color: var(--red);
+  --focus-ring: var(--ink);
+}
+
+.pill--small {
+  padding-inline: 1rem;
+  font-size: 0.95rem;
+}
+
+.pill[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--lime);
+  border-color: var(--lime);
+}
+
+.pill-row,
+.pill-list,
+.tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file-picker:focus-within {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+  --focus-ring: var(--violet);
+}
+
+.segmented__option {
+  min-height: var(--target-min);
+  min-width: var(--target-min);
+  padding: 0 1rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.segmented__option[aria-pressed='true'] {
+  background: var(--violet);
+  color: var(--white);
+  --focus-ring: var(--ink);
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.25rem 0.25rem 0.25rem 0.9rem;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+.chip--lime {
+  background: var(--lime);
+  color: var(--ink);
+  --focus-ring: var(--ink);
+}
+
+.chip--orange {
+  margin-left: var(--space-1);
+  padding: 0.2rem 0.75rem;
+  background: var(--orange);
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+
+.chip__remove {
+  min-height: var(--target-min);
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--lime);
+  font-weight: 700;
+  cursor: pointer;
+  --focus-ring: var(--violet);
+}
+
+.workbench-form {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field-label {
+  font-weight: 800;
+}
+
+.text-field {
+  width: 100%;
+  min-height: 8rem;
+  padding: var(--space-2);
+  border: 3px solid var(--violet-deep);
+  border-radius: 1.5rem;
+  background: var(--white);
+  color: var(--ink);
+  resize: vertical;
+  --focus-ring: var(--lime);
+}
+
+.field-note {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.field-error {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 1rem;
+  background: var(--ink);
+  color: var(--lime);
+  font-weight: 700;
+}
+
+.workbench-submit {
+  justify-self: start;
+  margin-top: var(--space-1);
+}
+
+.numbered-list {
+  counter-reset: step;
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.numbered-list > li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  gap: var(--space-1);
+  align-items: start;
+}
+
+.numbered-list > li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--violet);
+  color: var(--white);
+  font-weight: 900;
+}
+
+.numbered-list--on-violet > li::before {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.numbered-list--on-red > li::before {
+  background: var(--white);
+  color: var(--red);
+}
+
+.card--wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 5rem;
+  padding-block: var(--space-2);
+}
+
+.wave-bar {
+  display: block;
+  width: 0.4rem;
+  height: 2.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--violet);
+  transform: scaleY(0.4);
+}
+
+.status-icon {
+  flex: none;
+  vertical-align: middle;
+}

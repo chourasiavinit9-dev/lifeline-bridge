@@ -1,12 +1,8 @@
-// Home page: server entry rendered per request so the CSP nonce applies.
+// Home page: server entry rendered per request (so the CSP nonce applies) that mounts the client app.
 import { connection } from 'next/server'
+import { LifeLineApp } from '@/components/LifeLineApp'
 
 export default async function HomePage() {
   await connection()
-  return (
-    <main id="main-content" tabIndex={-1}>
-      <h1>LifeLine Bridge</h1>
-      <p>If anyone is in danger, call 112.</p>
-    </main>
-  )
+  return <LifeLineApp />
 }

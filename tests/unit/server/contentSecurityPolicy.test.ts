@@ -1,4 +1,5 @@
-import { buildContentSecurityPolicy, MAP_TILE_ORIGIN } from '@/lib/server/contentSecurityPolicy'
+import { MAP_TILE_ORIGIN } from '@/lib/constants/mapTiles'
+import { buildContentSecurityPolicy } from '@/lib/server/contentSecurityPolicy'
 
 describe('buildContentSecurityPolicy', () => {
   it('uses the nonce and strict-dynamic for scripts in production', () => {

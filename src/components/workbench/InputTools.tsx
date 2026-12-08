@@ -1,0 +1,103 @@
+'use client'
+// Workbench tool row: dictation, photo and voice-note file pickers, and "Use my location", plus attachment chips.
+import type { ChangeEvent } from 'react'
+import { useLanguage } from '@/hooks/useLanguage'
+import type { LocationState } from '@/hooks/useGeolocation'
+import type { Workbench } from '@/hooks/useWorkbench'
+import type { DictionaryKey } from '@/lib/i18n/dictionary'
+
+function readFirstFile(
+  event: ChangeEvent<HTMLInputElement>,
+  onFile: (file: File) => Promise<void>,
+) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (file) void onFile(file)
+}
+
+function DictationButton({ dictation }: Readonly<{ dictation: Workbench['dictation'] }>) {
+  const { t } = useLanguage()
+  if (!dictation.isSupported) return null
+  const { isListening } = dictation
+  return (
+    <button
+      type="button"
+      className="pill pill--lime"
+      aria-pressed={isListening}
+      onClick={isListening ? dictation.stop : dictation.start}
+    >
+      {isListening ? t('dictateStop') : t('dictateStart')}
+    </button>
+  )
+}
+
+function FilePicker({
+  id,
+  label,
+  accept,
+  onFile,
+}: Readonly<{
+  id: string
+  label: string
+  accept: string
+  onFile: (file: File) => Promise<void>
+}>) {
+  return (
+    <label className="pill pill--lime file-picker" htmlFor={id}>
+      <input
+        id={id}
+        className="visually-hidden"
+        type="file"
+        accept={accept}
+        onChange={(event) => readFirstFile(event, onFile)}
+      />
+      {label}
+    </label>
+  )
+}
+
+const LOCATION_LABELS: Record<LocationState['phase'], DictionaryKey> = {
+  idle: 'useLocation',
+  locating: 'locating',
+  located: 'locationShared',
+  unavailable: 'useLocation',
+}
+
+function LocationButton({ geolocation }: Readonly<{ geolocation: Workbench['geolocation'] }>) {
+  const { t } = useLanguage()
+  const { phase } = geolocation.location
+  return (
+    <button
+      type="button"
+      className="pill pill--lime"
+      onClick={geolocation.requestLocation}
+      aria-pressed={phase === 'located'}
+      disabled={phase === 'locating'}
+    >
+      {t(LOCATION_LABELS[phase])}
+    </button>
+  )
+}
+
+export function InputTools({ workbench }: Readonly<{ workbench: Workbench }>) {
+  const { t } = useLanguage()
+  const { media } = workbench
+  return (
+    <div className="tool-row">
+      <DictationButton dictation={workbench.dictation} />
+      <FilePicker
+        id="photo-input"
+        label={t('photoLabel')}
+        accept="image/jpeg,image/png,image/webp,image/*"
+        onFile={media.attachPhoto}
+      />
+      <FilePicker
+        id="voice-input"
+        label={t('voiceLabel')}
+        accept="audio/*"
+        onFile={media.attachVoiceNote}
+      />
+      <LocationButton geolocation={workbench.geolocation} />
+    </div>
+  )
+}

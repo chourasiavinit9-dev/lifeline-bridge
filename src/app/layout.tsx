@@ -3,10 +3,16 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import '@/styles/tokens.css'
 import '@/styles/base.css'
+import '@/styles/layout.css'
+import '@/styles/components.css'
+import '@/styles/results.css'
+import '@/styles/motion.css'
+import '@/styles/responsive.css'
 
 export const metadata: Metadata = {
   title: 'LifeLine Bridge',
   description: 'Turn a messy emergency into verified, life-saving actions.',
+  icons: { icon: '/icon.svg', apple: '/icon.svg' },
 }
 
 export const viewport: Viewport = {
@@ -21,7 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html lang="en">
       <body>
         <a className="skip-link" href="#main-content">
-          Skip to content
+          Skip to content / मुख्य सामग्री पर जाएं
         </a>
         {children}
       </body>

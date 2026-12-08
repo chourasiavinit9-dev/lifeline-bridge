@@ -1,0 +1,166 @@
+/* Decorative motion only: every animation lives inside prefers-reduced-motion: no-preference, transforms only, no flashing. */
+@media (prefers-reduced-motion: no-preference) {
+  .bento > .card,
+  .result-grid > .card {
+    animation: rise-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .bento > .card:nth-child(2),
+  .result-grid > .card:nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .bento > .card:nth-child(3),
+  .result-grid > .card:nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .bento > .card:nth-child(4),
+  .result-grid > .card:nth-child(4) {
+    animation-delay: 180ms;
+  }
+
+  .bento > .card:nth-child(n + 5),
+  .result-grid > .card:nth-child(n + 5) {
+    animation-delay: 240ms;
+  }
+
+  .card--hero {
+    animation:
+      rise-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
+      blob-morph 14s ease-in-out 600ms infinite alternate;
+  }
+
+  .starburst {
+    animation: spin 40s linear infinite;
+  }
+
+  .background-blobs__violet {
+    animation: drift 30s ease-in-out infinite alternate;
+  }
+
+  .background-blobs__lime {
+    animation: drift 36s ease-in-out infinite alternate-reverse;
+  }
+
+  .pill--glow {
+    animation: glow-pulse 2.8s ease-in-out infinite;
+  }
+
+  .pulse {
+    animation: gentle-pulse 1.8s ease-in-out infinite;
+  }
+
+  .pop-in {
+    animation: pop-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+
+  .loading-dots span {
+    animation: bounce 900ms ease-in-out infinite;
+  }
+
+  .loading-dots span:nth-child(2) {
+    animation-delay: 150ms;
+  }
+
+  .loading-dots span:nth-child(3) {
+    animation-delay: 300ms;
+  }
+
+  .loading-wave span,
+  .card--wave.is-active .wave-bar {
+    animation: wave 900ms ease-in-out infinite;
+  }
+
+  .loading-wave span:nth-child(even),
+  .card--wave.is-active .wave-bar:nth-child(even) {
+    animation-delay: 200ms;
+  }
+
+  .card--wave.is-active .wave-bar:nth-child(3n) {
+    animation-delay: 400ms;
+  }
+
+  .timeline::before {
+    animation: draw-line 900ms ease-out both;
+  }
+
+  @media (hover: hover) {
+    .pill,
+    .chip__remove,
+    .segmented__option {
+      transition: transform 160ms ease;
+    }
+
+    .pill:hover,
+    .chip__remove:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .pill:active,
+  .chip__remove:active,
+  .segmented__option:active {
+    transform: scale(0.96);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    transform: translateY(1rem) scale(0.98);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes blob-morph {
+  to {
+    border-radius: 1.5rem 3rem 2rem 3rem;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(-6vmax, 4vmax);
+  }
+}
+
+@keyframes glow-pulse {
+  50% {
+    box-shadow: 0 0 0 0.5rem rgb(198 255 51 / 35%);
+  }
+}
+
+@keyframes gentle-pulse {
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes bounce {
+  50% {
+    transform: translateY(-0.3rem);
+  }
+}
+
+@keyframes wave {
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes draw-line {
+  from {
+    transform: scaleY(0);
+  }
+}

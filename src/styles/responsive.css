@@ -1,0 +1,173 @@
+/* Breakpoints (phone default, tablet 40rem, desktop 64rem) plus contrast, forced-colours and print adaptations. */
+.workbench-submit {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .bento,
+  .result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card--hero,
+  .card--workbench,
+  .card--status,
+  .card--nearby,
+  .card--messy,
+  .card--offline {
+    grid-column: 1 / -1;
+  }
+
+  .nearby-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@media (min-width: 64rem) {
+  .bento,
+  .result-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .card--hero {
+    grid-column: 1 / span 7;
+    min-height: 20rem;
+  }
+
+  .card--about {
+    grid-column: 8 / -1;
+  }
+
+  .card--workbench {
+    grid-column: 1 / span 7;
+    grid-row: span 2;
+  }
+
+  .card--examples,
+  .card--how,
+  .card--safety {
+    grid-column: 8 / -1;
+  }
+
+  .card--wave {
+    grid-column: 1 / span 7;
+  }
+
+  .card--status {
+    grid-column: 1 / span 7;
+  }
+
+  .card--first-aid,
+  .card--actions {
+    grid-column: 8 / -1;
+  }
+
+  .card--status + .card--actions {
+    grid-column: 8 / -1;
+  }
+
+  .card--nearby,
+  .card--messy {
+    grid-column: 1 / -1;
+  }
+
+  .card--sos,
+  .card--timeline,
+  .card--handoff {
+    grid-column: span 6;
+  }
+
+  .action-bar {
+    display: none;
+  }
+
+  .workbench-submit {
+    display: inline-flex;
+  }
+
+  .page {
+    padding-bottom: var(--space-6);
+  }
+
+  .app-footer {
+    padding-bottom: var(--space-4);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 30rem) {
+  .action-bar {
+    position: static;
+    box-shadow: none;
+  }
+
+  .page {
+    padding-bottom: var(--space-2);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .card,
+  .pill,
+  .place-card {
+    border: 2px solid currentColor;
+    box-shadow: none;
+  }
+
+  .background-blobs {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .card,
+  .pill,
+  .chip,
+  .segmented__option,
+  .text-field {
+    border: 2px solid CanvasText;
+  }
+
+  .pill[aria-pressed='true'],
+  .segmented__option[aria-pressed='true'] {
+    border-width: 4px;
+  }
+
+  .fact-mark mark {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .background-blobs,
+  .starburst {
+    display: none;
+  }
+}
+
+@media print {
+  .app-header nav,
+  .segmented,
+  .action-bar,
+  .background-blobs,
+  .card--wave,
+  .card--examples,
+  .tool-row,
+  .pill-row,
+  .nearby-map {
+    display: none;
+  }
+
+  body,
+  .card {
+    background: #fff;
+    color: #000;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .card {
+    border: 1px solid #000;
+    break-inside: avoid;
+  }
+}

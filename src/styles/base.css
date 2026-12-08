@@ -58,3 +58,50 @@ h3 {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Surfaces: each sets its text colour and the focus ring colour that stays visible on it. */
+.surface-lime {
+  background: var(--lime);
+  color: var(--ink);
+  --focus-ring: var(--ink);
+}
+
+.surface-violet {
+  background: var(--violet);
+  color: var(--white);
+  --focus-ring: var(--lime);
+}
+
+.surface-ink {
+  background: var(--ink);
+  color: var(--lime);
+  --focus-ring: var(--lime);
+}
+
+.surface-white {
+  background: var(--white);
+  color: var(--ink);
+  --focus-ring: var(--violet);
+}
+
+.surface-red {
+  background: var(--red);
+  color: var(--white);
+  --focus-ring: var(--white);
+}

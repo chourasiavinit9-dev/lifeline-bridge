@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './support/appTest'
 
 test.describe('security headers', () => {
   test('home page sends a nonce-based CSP and hardening headers', async ({ request }) => {
