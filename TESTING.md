@@ -22,7 +22,7 @@ CI ([ci.yml](.github/workflows/ci.yml)) runs all of these on every push to `main
 | Suite                                                                              | Result                                                                                                   |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Unit + component (Vitest)                                                          | **288 tests in 32 files, all passing**                                                                   |
-| Coverage (all of `src` except `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts`) | statements 99.55%, **branches 98.24%**, functions 99.11%, lines 99.85%                                   |
+| Coverage (all of `src` except `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts`) | statements 99.55%, **branches 98.24%**, functions 99.12%, lines 99.85%                                   |
 | End-to-end (Playwright, Chrome)                                                    | **57 tests, all passing**                                                                                |
 | axe (Chrome, WCAG 2.2 AA tags)                                                     | 0 violations at 320, 390, 820, 1280, 1920 px and landscape 844 × 390, on home and all four result states |
 | Lint / typecheck / knip / audit                                                    | 0 warnings / 0 errors / nothing unused / 0 vulnerabilities                                               |
