@@ -2,6 +2,7 @@
 // "Messy to structured": the original text with each extracted fact highlighted, labelled and keyboard-focusable.
 import { useState } from 'react'
 import { useLanguage } from '@/hooks/useLanguage'
+import { usePlanLanguage } from '@/hooks/usePlanLanguage'
 import {
   buildHighlightSegments,
   findFactEvidence,
@@ -45,6 +46,7 @@ function FactMark({
 
 function FactDetail({ fact, plan }: Readonly<{ fact: HighlightedFact | null; plan: BridgePlan }>) {
   const { t } = useLanguage()
+  const planLanguage = usePlanLanguage()
   if (!fact) return <p className="field-note">{t('messyHint')}</p>
   const evidence = findFactEvidence(fact, plan)
   return (
@@ -53,7 +55,7 @@ function FactDetail({ fact, plan }: Readonly<{ fact: HighlightedFact | null; pla
         <strong>{fact.value}</strong> → {t(FACT_LABEL_KEYS[fact.kind])}
       </p>
       {evidence.length === 0 && <p>{t('factNotChecked')}</p>}
-      <ul>
+      <ul lang={planLanguage}>
         {evidence.map((evidenceItem) => (
           <li key={evidenceItem.id}>
             {evidenceItem.summary} ({evidenceItem.source})

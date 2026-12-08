@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import { ResultErrorBoundary } from '@/components/results/ResultErrorBoundary'
 import type { BridgeState } from '@/hooks/useBridge'
+import { PlanLanguageContext } from '@/hooks/usePlanLanguage'
 import { useLanguage } from '@/hooks/useLanguage'
 
 /** The plan cards load only when a plan arrives, keeping them out of first-load JavaScript. */
@@ -34,7 +35,11 @@ function LiveStatus({ state }: Readonly<{ state: BridgeState }>) {
   return (
     <div role="status" aria-live="polite" aria-atomic="true" className="results__status">
       {state.phase === 'loading' && <LoadingIndicator />}
-      {state.phase === 'success' && <span className="visually-hidden">{state.plan.headline}</span>}
+      {state.phase === 'success' && (
+        <span className="visually-hidden" lang={state.language}>
+          {state.plan.headline}
+        </span>
+      )}
     </div>
   )
 }
@@ -54,7 +59,9 @@ export function ResultSection({ state }: Readonly<{ state: BridgeState }>) {
       )}
       {state.phase === 'success' && (
         <ResultErrorBoundary>
-          <PlanBento plan={state.plan} location={state.location} />
+          <PlanLanguageContext value={state.language}>
+            <PlanBento plan={state.plan} location={state.location} />
+          </PlanLanguageContext>
         </ResultErrorBoundary>
       )}
     </section>

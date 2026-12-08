@@ -4,6 +4,7 @@ import { EMERGENCY_NUMBERS } from '@/lib/constants/emergencyNumbers'
 import { useEffect, useRef } from 'react'
 import { StatusIcon } from '@/components/icons/StatusIcon'
 import { useLanguage } from '@/hooks/useLanguage'
+import { usePlanLanguage } from '@/hooks/usePlanLanguage'
 import { useSpeechReader } from '@/hooks/useSpeechReader'
 import type { DictionaryKey } from '@/lib/i18n/dictionary'
 import type { BridgePlan, PlanStatus } from '@/lib/types/bridgeTypes'
@@ -18,8 +19,8 @@ const STATUS_PRESENTATION: Record<PlanStatus, { surface: string; labelKey: Dicti
 }
 
 function ListenButton({ plan }: PlanProps) {
-  const { language, t } = useLanguage()
-  const reader = useSpeechReader(language)
+  const { t } = useLanguage()
+  const reader = useSpeechReader(usePlanLanguage())
   if (!reader.isSupported) return null
   const steps = plan.firstAid.flatMap((guide) => guide.steps)
   const lines = [plan.headline, ...steps, ...plan.actions.map((action) => action.text)]
@@ -65,6 +66,7 @@ function StatusActions({ plan }: PlanProps) {
 /** Receives focus when a new plan arrives so keyboard and screen-reader users land on the result. */
 export function StatusCard({ plan }: PlanProps) {
   const { t } = useLanguage()
+  const planLanguage = usePlanLanguage()
   const headingRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => headingRef.current?.focus(), [plan])
   return (
@@ -73,10 +75,12 @@ export function StatusCard({ plan }: PlanProps) {
       aria-labelledby="plan-heading"
     >
       <StatusLabel status={plan.status} />
-      <h2 id="plan-heading" ref={headingRef} tabIndex={-1}>
+      <h2 id="plan-heading" ref={headingRef} tabIndex={-1} lang={planLanguage}>
         {plan.headline}
       </h2>
-      <p className="safety-net">{plan.safetyNet}</p>
+      <p className="safety-net" lang={planLanguage}>
+        {plan.safetyNet}
+      </p>
       <StatusActions plan={plan} />
       {plan.isFromCache && <p className="field-note">{t('fromCache')}</p>}
     </section>

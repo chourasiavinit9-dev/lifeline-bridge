@@ -14,7 +14,7 @@ describe('ResultErrorBoundary', () => {
   it('replaces a crashed plan with an alert and 112 and 108 call links', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const { container } = renderWithLanguage(
-      <ResultSection state={{ phase: 'success', plan: buildEmergencyPlan() }} />,
+      <ResultSection state={{ phase: 'success', language: 'en', plan: buildEmergencyPlan() }} />,
     )
     expect(await screen.findByRole('alert')).toHaveTextContent('could not be shown')
     expect(screen.getByRole('link', { name: 'Call 112' })).toHaveAttribute('href', 'tel:112')

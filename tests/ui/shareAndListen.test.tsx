@@ -14,6 +14,7 @@ vi.mock('@/components/results/NearbyMap', () => ({
 
 const success = (status: PlanStatus): BridgeState => ({
   phase: 'success',
+  language: 'en',
   plan: buildEmergencyPlan({ status }),
 })
 

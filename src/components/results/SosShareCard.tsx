@@ -1,6 +1,7 @@
 'use client'
 // One-tap SOS: shows the prefilled message with WhatsApp, SMS, Copy and native Share; nothing is sent automatically.
 import { useLanguage } from '@/hooks/useLanguage'
+import { usePlanLanguage } from '@/hooks/usePlanLanguage'
 import { useShareActions } from '@/hooks/useShareActions'
 import { buildShareLinks, buildSosMessage } from '@/lib/domain/sos/sosMessage'
 import type { BridgePlan, Coordinates } from '@/lib/types/bridgeTypes'
@@ -45,13 +46,16 @@ export function SosShareCard({
   plan,
   location,
 }: Readonly<{ plan: BridgePlan; location: Coordinates | undefined }>) {
-  const { language, t } = useLanguage()
-  const message = buildSosMessage({ plan, language, ...(location && { location }) })
+  const { t } = useLanguage()
+  const planLanguage = usePlanLanguage()
+  const message = buildSosMessage({ plan, language: planLanguage, ...(location && { location }) })
   return (
     <section className="card card--sos surface-lime" aria-labelledby="sos-title">
       <h2 id="sos-title">{t('sosTitle')}</h2>
       <p className="field-note">{t('sosHint')}</p>
-      <pre className="sos-message">{message}</pre>
+      <pre className="sos-message" lang={planLanguage}>
+        {message}
+      </pre>
       <ShareButtons message={message} />
     </section>
   )

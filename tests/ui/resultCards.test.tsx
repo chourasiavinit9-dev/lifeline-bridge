@@ -16,6 +16,7 @@ vi.mock('@/components/results/NearbyMap', () => ({
 
 const success = (status: PlanStatus): BridgeState => ({
   phase: 'success',
+  language: 'en',
   plan: buildEmergencyPlan({ status }),
 })
 
@@ -62,7 +63,11 @@ describe('ResultSection', () => {
   })
 
   it('renders cited first aid and the cache note', async () => {
-    await renderResult({ phase: 'success', plan: buildEmergencyPlan({ isFromCache: true }) })
+    await renderResult({
+      phase: 'success',
+      language: 'en',
+      plan: buildEmergencyPlan({ isFromCache: true }),
+    })
     const firstAid = screen.getByRole('region', { name: 'First aid while help comes' })
     expect(
       within(firstAid).getByRole('link', { name: 'Indian Red Cross Society first-aid guidance' }),
