@@ -1,6 +1,6 @@
 // Next.js proxy: attaches a per-request nonce-based Content-Security-Policy to every page response.
 import { NextResponse, type NextRequest } from 'next/server'
-import { buildContentSecurityPolicy } from '@/lib/server/contentSecurityPolicy'
+import { buildContentSecurityPolicy } from '@/lib/security/contentSecurityPolicy'
 
 export function proxy(request: NextRequest): NextResponse {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64')

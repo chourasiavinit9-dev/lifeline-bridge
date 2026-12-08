@@ -5,7 +5,7 @@ import { secureRoute } from '@/lib/server/secureRoute'
 const echoSchema = z.object({ name: z.string().min(1) })
 
 function buildRoute(maxRequests = 5) {
-  const rateLimiter = createRateLimiter({ maxRequests, windowMs: 60_000 })
+  const rateLimiter = createRateLimiter({ routeName: 'test', maxRequests, windowMs: 60_000 })
   return secureRoute(
     { routeName: 'echo', inputSchema: echoSchema, rateLimiter, maxBodyBytes: 64 },
     (input) => Promise.resolve(Response.json({ greeting: `hi ${input.name}` })),
@@ -72,7 +72,7 @@ describe('secureRoute', () => {
 
   it('hides handler exceptions behind a generic 500', async () => {
     vi.spyOn(process.stderr, 'write').mockReturnValue(true)
-    const rateLimiter = createRateLimiter({ maxRequests: 5, windowMs: 60_000 })
+    const rateLimiter = createRateLimiter({ routeName: 'test', maxRequests: 5, windowMs: 60_000 })
     const route = secureRoute(
       { routeName: 'boom', inputSchema: echoSchema, rateLimiter, maxBodyBytes: 64 },
       () => Promise.reject(new Error('database password is hunter2')),
@@ -85,7 +85,7 @@ describe('secureRoute', () => {
   })
 
   it('validates GET query parameters with the same schema', async () => {
-    const rateLimiter = createRateLimiter({ maxRequests: 5, windowMs: 60_000 })
+    const rateLimiter = createRateLimiter({ routeName: 'test', maxRequests: 5, windowMs: 60_000 })
     const route = secureRoute(
       { routeName: 'query', inputSchema: echoSchema, rateLimiter, maxBodyBytes: 64 },
       (input) => Promise.resolve(Response.json(input)),

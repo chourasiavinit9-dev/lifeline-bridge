@@ -7,6 +7,8 @@ export const MILLISECONDS_IN_SECOND = 1000
 export const RATE_LIMIT_WINDOW_MS = 60_000
 export const HEALTH_REQUESTS_PER_WINDOW = 60
 export const MAX_TRACKED_RATE_LIMIT_CLIENTS = 5000
+/** A slow shared store must never slow requests down; past this the memory limiter decides. */
+export const REDIS_TIMEOUT_MS = 1000
 
 export const MAX_LOGGED_ERROR_CHARACTERS = 300
 

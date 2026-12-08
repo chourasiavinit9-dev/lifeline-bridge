@@ -16,6 +16,7 @@ import { secureRoute } from '@/lib/server/secureRoute'
 export const maxDuration = 60
 
 const bridgeRateLimiter = createRateLimiter({
+  routeName: 'bridge',
   maxRequests: BRIDGE_REQUESTS_PER_WINDOW,
   windowMs: RATE_LIMIT_WINDOW_MS,
 })

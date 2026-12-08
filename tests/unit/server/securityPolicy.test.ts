@@ -1,5 +1,5 @@
 import { MAP_TILE_ORIGIN } from '@/lib/constants/mapTiles'
-import { buildContentSecurityPolicy } from '@/lib/server/contentSecurityPolicy'
+import { buildContentSecurityPolicy } from '@/lib/security/contentSecurityPolicy'
 
 describe('buildContentSecurityPolicy', () => {
   it('uses the nonce and strict-dynamic for scripts in production', () => {

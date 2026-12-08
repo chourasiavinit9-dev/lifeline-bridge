@@ -81,7 +81,7 @@ export function secureRoute<TSchema extends z.ZodType>(
 ): (request: Request) => Promise<Response> {
   return async (request) => {
     const requestId = crypto.randomUUID()
-    const rate = options.rateLimiter.checkRequest(getClientKey(request))
+    const rate = await options.rateLimiter.checkRequest(getClientKey(request))
     if (!rate.isAllowed) return rejectRateLimited(rate.retryAfterSeconds, requestId)
     const raw = await readRawInput(request, options.maxBodyBytes, requestId)
     if (raw.kind === 'error') return raw.response

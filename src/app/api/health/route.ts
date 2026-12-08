@@ -11,6 +11,7 @@ import { createRateLimiter } from '@/lib/server/rateLimiter'
 import { secureRoute } from '@/lib/server/secureRoute'
 
 const healthRateLimiter = createRateLimiter({
+  routeName: 'health',
   maxRequests: HEALTH_REQUESTS_PER_WINDOW,
   windowMs: RATE_LIMIT_WINDOW_MS,
 })

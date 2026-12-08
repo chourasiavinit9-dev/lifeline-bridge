@@ -12,6 +12,7 @@ import { createRateLimiter } from '@/lib/server/rateLimiter'
 import { secureRoute } from '@/lib/server/secureRoute'
 
 const nearbyRateLimiter = createRateLimiter({
+  routeName: 'nearby',
   maxRequests: NEARBY_REQUESTS_PER_WINDOW,
   windowMs: RATE_LIMIT_WINDOW_MS,
 })
