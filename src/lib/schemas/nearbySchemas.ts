@@ -23,6 +23,8 @@ export const nearbyResponseSchema = z.object({
   places: z.array(nearbyPlaceSchema),
   isUnavailable: z.boolean(),
   isFromCache: z.boolean(),
+  /** True when every mirror failed and the last good answer for this area (up to 24 h old) is shown. */
+  isStale: z.boolean(),
 })
 
 export type PlaceCategory = z.infer<typeof placeCategorySchema>

@@ -134,7 +134,9 @@ describe('hook guards', () => {
     const firstResolve = resolveFirst
     rerender({ coordinates: { latitude: 2, longitude: 2 } })
     await act(async () => {
-      firstResolve(Response.json({ places: [], isUnavailable: false, isFromCache: false }))
+      firstResolve(
+        Response.json({ places: [], isUnavailable: false, isFromCache: false, isStale: false }),
+      )
       await Promise.resolve()
     })
     expect(result.current).toEqual({ phase: 'loading' })

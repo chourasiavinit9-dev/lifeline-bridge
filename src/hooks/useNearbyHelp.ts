@@ -8,7 +8,7 @@ import type { Coordinates } from '@/lib/types/bridgeTypes'
 export type NearbyState =
   | { phase: 'needsLocation' }
   | { phase: 'loading' }
-  | { phase: 'ready'; places: NearbyPlace[] }
+  | { phase: 'ready'; places: NearbyPlace[]; isStale: boolean }
   | { phase: 'unavailable' }
 
 /** The response schema is loaded with the first lookup, not with the page. */
@@ -31,7 +31,7 @@ export function useNearbyHelp(coordinates: Coordinates | undefined): NearbyState
     void fetchNearby(latitude, longitude).then((outcome) => {
       const isUsable = outcome.kind === 'ok' && !outcome.data.isUnavailable
       const result: SettledNearby = isUsable
-        ? { phase: 'ready', places: outcome.data.places }
+        ? { phase: 'ready', places: outcome.data.places, isStale: outcome.data.isStale }
         : { phase: 'unavailable' }
       if (isCurrent) setSettled({ key: locationKey, result })
     })

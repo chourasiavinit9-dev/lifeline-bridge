@@ -9,6 +9,8 @@ const EXTERNAL_SERVICES = {
   overpass: 'https://overpass-api.de',
   overpassKumi: 'https://overpass.kumi.systems',
   overpassCoffee: 'https://overpass.private.coffee',
+  overpassMailRu: 'https://maps.mail.ru/osm/tools/overpass',
+  overpassRu: 'https://overpass.openstreetmap.ru',
   gemini: 'https://generativelanguage.googleapis.com',
 } as const
 

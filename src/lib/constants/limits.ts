@@ -37,9 +37,11 @@ export const PACKET_REQUESTS_PER_WINDOW = 30
 export const NEARBY_CACHE_MAX_ENTRIES = 200
 /** 10 minutes. */
 export const NEARBY_CACHE_TTL_MS = 600_000
+/** 24 hours: the last good answer for a location is served (marked stale) when every mirror fails. */
+export const NEARBY_LAST_GOOD_TTL_MS = 86_400_000
 export const NEARBY_SEARCH_RADIUS_METRES = 5000
 export const MAX_NEARBY_PLACES = 12
 /** Overpass is slower than the other sources; allow it a little longer. */
-export const OVERPASS_TIMEOUT_SECONDS = 10
-/** Backoff before retrying the main Overpass instance once, as its own error page asks. */
-export const OVERPASS_RETRY_DELAY_MS = 1000
+export const OVERPASS_TIMEOUT_SECONDS = 8
+/** Per mirror; mirrors are asked in parallel waves, so a slow one never blocks the answer for long. */
+export const OVERPASS_MIRROR_TIMEOUT_MS = 5000

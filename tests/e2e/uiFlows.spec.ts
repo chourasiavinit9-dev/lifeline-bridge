@@ -85,6 +85,24 @@ test.describe('core flows in the browser', () => {
     await expect(page.getByRole('link', { name: 'SMS' })).toHaveAttribute('href', /^sms:\?&body=/)
   })
 
+  test('nearby fallback: real map searches and call buttons when every mirror is down', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['geolocation'])
+    await context.setGeolocation({ latitude: -33.92, longitude: 18.42 })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Use my location' }).click()
+    await expect(page.getByRole('button', { name: 'Location shared' })).toBeVisible()
+    await bridgeText(page, 'Bike accident, rider injured')
+    await expect(page.getByText(/Live nearby search is busy/)).toBeVisible()
+    await expect(page.getByRole('link', { name: 'OpenStreetMap Hospitals' })).toHaveAttribute(
+      'href',
+      /openstreetmap\.org\/search\?query=hospital#map=15\/-33\.92000\/18\.42000/,
+    )
+    await expect(page.getByRole('link', { name: 'Call 108' })).toHaveAttribute('href', 'tel:108')
+  })
+
   test('Hindi toggle switches the interface and html lang', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: 'हिन्दी' }).click()

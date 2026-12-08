@@ -1,4 +1,4 @@
-// Promise-based delay used for retry backoff (Gemini model fallback, Overpass retry).
+// Promise-based delay used for retry backoff in the Gemini model fallback.
 import 'server-only'
 
 /** Resolves after the given number of milliseconds. */

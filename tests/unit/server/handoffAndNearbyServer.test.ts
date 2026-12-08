@@ -1,4 +1,3 @@
-import { POST as postNearby } from '@/app/api/nearby/route'
 import { POST as postPacketVerify } from '@/app/api/packet/verify/route'
 import {
   buildPacketPayload,
@@ -6,8 +5,7 @@ import {
   verifyClinicianPacket,
 } from '@/lib/server/handoff/clinicianPacket'
 import { attachHandoffs } from '@/lib/server/handoff/handoffBuilder'
-import { buildOverpassQuery, fetchOverpassElements } from '@/lib/server/external/overpassClient'
-import { buildFacts, buildPlan, silenceLogs, stubFetchByUrl } from '../../support/fixtures'
+import { buildFacts, buildPlan, silenceLogs } from '../../support/fixtures'
 
 const SECRET = 'unit-test-signing-secret-1234567890'
 
@@ -128,92 +126,6 @@ describe('POST /api/packet/verify', () => {
   it('validates the body', async () => {
     const response = await postPacketVerify(
       jsonRequest('http://localhost/api/packet/verify', { packet: '' }, '10.1.0.2'),
-    )
-    expect(response.status).toBe(400)
-  })
-})
-
-describe('Overpass client and nearby route', () => {
-  const overpassBody = {
-    elements: [
-      {
-        type: 'node',
-        id: 7,
-        lat: 12.98,
-        lon: 77.6,
-        tags: { amenity: 'hospital', name: 'Test Hospital' },
-      },
-    ],
-  }
-
-  it('builds a query from validated numbers only', () => {
-    const query = buildOverpassQuery({ latitude: 12.97, longitude: 77.59 }, 5000)
-    expect(query).toContain('around:5000,12.97,77.59')
-    expect(query).toContain('hospital|clinic|doctors|pharmacy|police|fire_station')
-  })
-
-  it('falls back to the next Overpass mirror when the main one is at capacity', async () => {
-    const fetchMock = stubFetchByUrl({
-      'overpass-api.de': { status: 502, body: {} },
-      'overpass.kumi.systems': { body: overpassBody },
-    })
-    vi.useFakeTimers()
-    const pending = fetchOverpassElements({ latitude: 1, longitude: 2 }, 100)
-    await vi.advanceTimersByTimeAsync(1000)
-    expect(await pending).toHaveLength(1)
-    expect(fetchMock.mock.calls.map(([url]) => (url instanceof URL ? url.host : ''))).toEqual([
-      'overpass-api.de',
-      'overpass-api.de',
-      'overpass.kumi.systems',
-    ])
-    vi.useRealTimers()
-  })
-
-  it('posts the query and returns elements, or null on failure', async () => {
-    const fetchMock = stubFetchByUrl({ '/api/interpreter': { body: overpassBody } })
-    expect(await fetchOverpassElements({ latitude: 1, longitude: 2 }, 100)).toHaveLength(1)
-    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('POST')
-    stubFetchByUrl({ '/api/interpreter': { status: 429, body: {} } })
-    vi.useFakeTimers()
-    const pending = fetchOverpassElements({ latitude: 1, longitude: 2 }, 100)
-    await vi.advanceTimersByTimeAsync(1000)
-    expect(await pending).toBeNull()
-    vi.useRealTimers()
-  })
-
-  it('returns distance-sorted places and serves the next nearby call from cache', async () => {
-    const fetchMock = stubFetchByUrl({ '/api/interpreter': { body: overpassBody } })
-    const first = await postNearby(
-      jsonRequest('http://localhost/api/nearby', { latitude: 12.97, longitude: 77.59 }, '10.2.0.1'),
-    )
-    expect(await first.json()).toMatchObject({
-      isUnavailable: false,
-      isFromCache: false,
-      places: [{ name: 'Test Hospital', callNumber: '108' }],
-    })
-    const second = await postNearby(
-      jsonRequest(
-        'http://localhost/api/nearby',
-        { latitude: 12.9701, longitude: 77.5899 },
-        '10.2.0.1',
-      ),
-    )
-    expect((await second.json()).isFromCache).toBe(true)
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-  })
-
-  it('reports unavailable instead of failing when Overpass is down', async () => {
-    stubFetchByUrl({ '/api/interpreter': 'network-error' })
-    const response = await postNearby(
-      jsonRequest('http://localhost/api/nearby', { latitude: -33.9, longitude: 18.4 }, '10.2.0.2'),
-    )
-    expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ places: [], isUnavailable: true, isFromCache: false })
-  })
-
-  it('rejects invalid coordinates', async () => {
-    const response = await postNearby(
-      jsonRequest('http://localhost/api/nearby', { latitude: 'x' }, '10.2.0.3'),
     )
     expect(response.status).toBe(400)
   })

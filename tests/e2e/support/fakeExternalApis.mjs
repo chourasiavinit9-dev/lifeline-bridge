@@ -34,6 +34,13 @@ const OVERPASS_PLACES = [
   },
 ]
 
+/** Locations south of 30°S simulate every Overpass mirror being down (only the main fake mirror exists). */
+function isOutageArea(rawBody) {
+  const query = new URLSearchParams(rawBody).get('data') ?? ''
+  const [, latitude = '0'] = /around:\d+,([-\d.]+),/.exec(query) ?? []
+  return Number(latitude) < -30
+}
+
 function buildOverpassResponse(rawBody) {
   const query = new URLSearchParams(rawBody).get('data') ?? ''
   const [, latitude = '28.6139', longitude = '77.209'] =
@@ -59,7 +66,10 @@ const routes = {
         },
       ],
     }),
-  'POST /overpass/api/interpreter': ({ rawBody }) => json(buildOverpassResponse(rawBody)),
+  'POST /overpass/api/interpreter': ({ rawBody }) =>
+    isOutageArea(rawBody)
+      ? json({ error: 'at capacity' }, 502)
+      : json(buildOverpassResponse(rawBody)),
   'GET /factCheck/v1alpha1/claims:search': () =>
     json({
       claims: [

@@ -66,9 +66,18 @@ export const DICTIONARY_EN = {
   nearbyNeedsLocation:
     'Share your location to see hospitals, pharmacies, police and fire stations near you.',
   nearbyLoading: 'Searching OpenStreetMap…',
-  nearbyUnavailable: 'Nearby search is unavailable. Call 112 for any emergency.',
   nearbyEmpty: 'No places found within 5 km. Call 112 for any emergency.',
   directions: 'Directions',
+  nearbyFallbackIntro:
+    'Live nearby search is busy right now. Search the maps directly or call for help:',
+  nearbyStale:
+    'Live search is busy, so these are the last results found for this area (up to 24 hours old).',
+  searchHospital: 'Hospitals',
+  searchPharmacy: 'Pharmacies',
+  searchPoliceStation: 'Police stations',
+  openStreetMapLink: 'OpenStreetMap',
+  googleMapsLink: 'Google Maps',
+  callAmbulance: 'Call 108',
   call: 'Call',
   kmAway: 'km away',
   mapLabel: 'Map of nearby help',

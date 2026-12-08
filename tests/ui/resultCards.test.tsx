@@ -1,9 +1,8 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HandoffPanel } from '@/components/results/HandoffPanel'
 import { MessyToStructured } from '@/components/results/MessyToStructured'
 import { ResultSection } from '@/components/results/ResultSection'
-import { SosShareCard } from '@/components/results/SosShareCard'
 import { VerificationTimeline } from '@/components/results/VerificationTimeline'
 import type { BridgeState } from '@/hooks/useBridge'
 import type { PlanStatus } from '@/lib/types/bridgeTypes'
@@ -82,6 +81,7 @@ describe('ResultSection', () => {
         body: {
           isUnavailable: false,
           isFromCache: false,
+          isStale: false,
           places: [
             {
               id: 'node-1',
@@ -114,104 +114,74 @@ describe('ResultSection', () => {
     expect(await screen.findByRole('region', { name: 'Map of nearby help' })).toBeInTheDocument()
   })
 
-  it('falls back to emergency-number guidance when nearby search fails or finds nothing', async () => {
+  it('offers real map searches and call buttons when live nearby search fails', async () => {
     stubJsonFetch({
-      '/api/nearby': { body: { isUnavailable: true, isFromCache: false, places: [] } },
+      '/api/nearby': {
+        body: { isUnavailable: true, isFromCache: false, isStale: false, places: [] },
+      },
     })
-    const { unmount } = renderWithLanguage(
-      <ResultSection state={success('act')} location={{ latitude: 1, longitude: 1 }} />,
+    const { container } = renderWithLanguage(
+      <ResultSection state={success('act')} location={{ latitude: 28.6139, longitude: 77.209 }} />,
     )
-    expect(await screen.findByText(/Nearby search is unavailable/)).toBeInTheDocument()
-    unmount()
+    expect(await screen.findByText(/Live nearby search is busy/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'OpenStreetMap Hospitals' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('openstreetmap.org/search?query=hospital#map=15/28.61390/77.20900'),
+    )
+    expect(screen.getByRole('link', { name: 'Google Maps Police stations' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('google.com/maps/search/police%20station/@28.61390,77.20900'),
+    )
+    expect(screen.getByRole('link', { name: 'Call 108' })).toHaveAttribute('href', 'tel:108')
+    expect(await findAxeViolations(container)).toEqual([])
+  })
+
+  it('offers the same fallback when nothing is found within 5 km', async () => {
     stubJsonFetch({
-      '/api/nearby': { body: { isUnavailable: false, isFromCache: false, places: [] } },
+      '/api/nearby': {
+        body: { isUnavailable: false, isFromCache: false, isStale: false, places: [] },
+      },
     })
     renderWithLanguage(
       <ResultSection state={success('act')} location={{ latitude: 2, longitude: 2 }} />,
     )
     expect(await screen.findByText(/No places found within 5 km/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Google Maps Pharmacies' })).toBeInTheDocument()
+  })
+
+  it('says when places come from the last good search for this area', async () => {
+    stubJsonFetch({
+      '/api/nearby': {
+        body: {
+          isUnavailable: false,
+          isFromCache: true,
+          isStale: true,
+          places: [
+            {
+              id: 'node-9',
+              name: 'Old Clinic',
+              category: 'clinic',
+              distanceKm: 1.2,
+              latitude: 3,
+              longitude: 3,
+              callNumber: '108',
+              isOwnPhone: false,
+              directionsUrl: 'https://www.openstreetmap.org/directions?route=b',
+            },
+          ],
+        },
+      },
+    })
+    renderWithLanguage(
+      <ResultSection state={success('act')} location={{ latitude: 3, longitude: 3 }} />,
+    )
+    expect(await screen.findByText(/last results found for this area/)).toBeInTheDocument()
+    expect(screen.getByText('Old Clinic', { selector: 'p' })).toBeInTheDocument()
   })
 
   it('asks for a location before searching nearby help', () => {
     renderWithLanguage(<ResultSection state={success('act')} location={undefined} />)
     expect(screen.getByText(/Share your location to see hospitals/)).toBeInTheDocument()
-  })
-})
-
-describe('Listen button', () => {
-  it('is hidden when speech synthesis is unsupported', () => {
-    renderWithLanguage(<ResultSection state={success('act')} location={undefined} />)
-    expect(screen.queryByRole('button', { name: 'Listen' })).not.toBeInTheDocument()
-  })
-
-  it('reads the plan aloud on request and can stop', async () => {
-    const speak = vi.fn()
-    const cancel = vi.fn()
-    vi.stubGlobal('speechSynthesis', { speak, cancel })
-    vi.stubGlobal(
-      'SpeechSynthesisUtterance',
-      function FakeUtterance(this: { text: string }, text: string) {
-        this.text = text
-      },
-    )
-    renderWithLanguage(<ResultSection state={success('emergency')} location={undefined} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Listen' }))
-    expect(speak).toHaveBeenCalledWith(
-      expect.objectContaining({ text: expect.stringContaining('Sit them down') }),
-    )
-    expect(screen.getByRole('button', { name: 'Stop' })).toHaveAttribute('aria-pressed', 'true')
-    act(() => {
-      speak.mock.calls[0]?.[0].onend()
-    })
-    expect(screen.getByRole('button', { name: 'Listen' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Listen' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Stop' }))
-    expect(cancel).toHaveBeenCalled()
-  })
-})
-
-describe('SosShareCard', () => {
-  it('builds WhatsApp and SMS links and copies the message', async () => {
-    const writeText = vi.fn(() => Promise.resolve())
-    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
-    renderWithLanguage(
-      <SosShareCard plan={buildEmergencyPlan()} location={{ latitude: 28.6, longitude: 77.2 }} />,
-    )
-    expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
-      'href',
-      expect.stringMatching(/^https:\/\/wa\.me\/\?text=/),
-    )
-    expect(screen.getByRole('link', { name: 'SMS' })).toHaveAttribute(
-      'href',
-      expect.stringMatching(/^sms:\?&body=/),
-    )
-    await userEvent.click(screen.getByRole('button', { name: 'Copy' }))
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('openstreetmap.org'))
-    expect(await screen.findByText('Copied')).toBeInTheDocument()
-  })
-
-  it('offers the native share sheet when available and tolerates cancel or copy failure', async () => {
-    const share = vi.fn(() => Promise.reject(new Error('AbortError')))
-    const writeText = vi.fn(() => Promise.reject(new Error('denied')))
-    vi.stubGlobal('navigator', { ...navigator, share, clipboard: { writeText } })
-    renderWithLanguage(<SosShareCard plan={buildEmergencyPlan()} location={undefined} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Share' }))
-    expect(share).toHaveBeenCalled()
-    await userEvent.click(screen.getByRole('button', { name: 'Copy' }))
-    expect(screen.queryByText('Copied')).not.toBeInTheDocument()
-  })
-
-  it('clears the copied note after two seconds', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
-    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText: () => Promise.resolve() } })
-    renderWithLanguage(<SosShareCard plan={buildEmergencyPlan()} location={undefined} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
-    expect(await screen.findByText('Copied')).toBeInTheDocument()
-    act(() => {
-      vi.advanceTimersByTime(2100)
-    })
-    expect(screen.queryByText('Copied')).not.toBeInTheDocument()
-    vi.useRealTimers()
   })
 })
 

@@ -9,6 +9,8 @@ export type FetchOutcome<TData> = { kind: 'ok'; data: TData } | { kind: 'failed'
 interface FetchOptions {
   serviceName: string
   init?: RequestInit
+  /** Overrides the default per-request timeout. */
+  timeoutMs?: number
 }
 
 async function parseResponse<TSchema extends z.ZodType>(
@@ -40,7 +42,7 @@ export async function fetchValidatedJson<TSchema extends z.ZodType>(
     ...options.init?.headers,
   }
   try {
-    const signal = AbortSignal.timeout(EXTERNAL_FETCH_TIMEOUT_MS)
+    const signal = AbortSignal.timeout(options.timeoutMs ?? EXTERNAL_FETCH_TIMEOUT_MS)
     const response = await fetch(url, { ...options.init, signal, headers })
     return await parseResponse(response, schema, options.serviceName)
   } catch (error) {
