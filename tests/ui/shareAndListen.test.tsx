@@ -55,6 +55,11 @@ describe('Listen button', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Listen' }))
     await userEvent.click(screen.getByRole('button', { name: 'Stop' }))
     expect(cancel).toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Listen' }))
+    act(() => {
+      speak.mock.calls.at(-1)?.[0].onerror()
+    })
+    expect(screen.getByRole('button', { name: 'Listen' })).toHaveAttribute('aria-pressed', 'false')
   })
 })
 

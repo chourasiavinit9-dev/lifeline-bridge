@@ -90,6 +90,15 @@ describe('clinician packet shape', () => {
   })
 })
 
+describe('unreadable clinician packet', () => {
+  it('rejects a correctly signed payload that is not JSON', () => {
+    vi.stubEnv('PACKET_SIGNING_SECRET', SECRET)
+    const encoded = Buffer.from('not json').toString('base64url')
+    const signature = createHmac('sha256', SECRET).update(encoded).digest('base64url')
+    expect(verifyClinicianPacket(`${encoded}.${signature}`)).toEqual({ isValid: false })
+  })
+})
+
 describe('attachHandoffs', () => {
   it('adds FHIR and a signed packet for health plans', () => {
     const plan = attachHandoffs(buildPlan({ domains: ['health'] }))

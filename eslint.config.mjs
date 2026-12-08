@@ -52,7 +52,6 @@ export default tseslint.config(
       'playwright-report/**',
       'test-results/**',
       'next-env.d.ts',
-      'public/sw.js',
     ],
   },
   ...nextVitals,
@@ -82,6 +81,19 @@ export default tseslint.config(
       '@typescript-eslint/no-unsafe-call': 'off',
       'sonarjs/no-hardcoded-ip': 'off',
       'sonarjs/no-clear-text-protocols': 'off',
+    },
+  },
+  {
+    files: ['public/sw.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: {
+      globals: {
+        self: 'readonly',
+        caches: 'readonly',
+        fetch: 'readonly',
+        Response: 'readonly',
+        URL: 'readonly',
+      },
     },
   },
   prettierConfig,
