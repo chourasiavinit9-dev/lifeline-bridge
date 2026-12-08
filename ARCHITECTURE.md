@@ -54,6 +54,7 @@ client
 - **Failures are values.** `fetchValidatedJson`, `callGeminiModel` and `postJson` return discriminated unions instead of throwing, so every degraded path is explicit and tested.
 - **No test seams in product logic.** E2E points every outbound host at a local fake through a single `EXTERNAL_API_BASE_URL_OVERRIDE` ([externalEndpoints.ts](src/lib/server/external/externalEndpoints.ts)), so Gemini's 503 fallback runs end to end without mocks in the code.
 - **Nonce CSP over `unsafe-inline`.** [src/proxy.ts](src/proxy.ts) issues a per-request nonce. The page is rendered per request (`connection()`) so the nonce applies. Inline styles are avoided. The QR is drawn as SVG paths, not `innerHTML`.
+- **Location is never borrowed.** A plan keeps the coordinates it was made with, so nearby help, map links and the SOS message cannot change under the person. An example's demo city is labelled "Example location" and is dropped as soon as they type, dictate, attach a file or pick an example without one.
 - **Hydration-safe browser features.** Speech, share, language and connectivity are read with `useSyncExternalStore`, so the server and the first client render match.
 
 Efficiency numbers are in [EFFICIENCY.md](EFFICIENCY.md), enforced code rules in [CODE_QUALITY.md](CODE_QUALITY.md), and Gemini details in [AI.md](AI.md).

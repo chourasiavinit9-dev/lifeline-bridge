@@ -69,16 +69,17 @@ const LOCATION_LABELS: Record<LocationState['phase'], DictionaryKey> = {
 
 function LocationButton({ geolocation }: Readonly<{ geolocation: Workbench['geolocation'] }>) {
   const { t } = useLanguage()
-  const { phase } = geolocation.location
+  const { location } = geolocation
+  const isExample = location.phase === 'located' && location.isExample
   return (
     <button
       type="button"
       className="pill pill--lime"
       onClick={geolocation.requestLocation}
-      aria-pressed={phase === 'located'}
-      disabled={phase === 'locating'}
+      aria-pressed={location.phase === 'located' && !isExample}
+      disabled={location.phase === 'locating'}
     >
-      {t(LOCATION_LABELS[phase])}
+      {t(isExample ? 'exampleLocation' : LOCATION_LABELS[location.phase])}
     </button>
   )
 }

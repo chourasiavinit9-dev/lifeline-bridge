@@ -52,4 +52,37 @@ describe('plan location', () => {
     expect(mapLink).toHaveAttribute('href', expect.stringContaining('12.34567/76.54321'))
     expect(readNearbyBodies(fetchMock)).toEqual([PLACE_A])
   })
+
+  it.each<[string, () => Promise<void>]>([
+    ['typing their own words', () => userEvent.type(screen.getByRole('textbox'), ' my own')],
+    [
+      'picking an example without a location',
+      () => userEvent.click(screen.getByRole('button', { name: 'Medicine list' })),
+    ],
+    [
+      'attaching their own voice note',
+      () =>
+        userEvent.upload(
+          screen.getByLabelText('Add voice note'),
+          new File(['a'], 'n.ogg', { type: 'audio/ogg' }),
+        ),
+    ],
+  ])('drops an example’s demo location on %s', async (_action, act) => {
+    renderWithLanguage(<LifeLineApp />)
+    await userEvent.click(screen.getByRole('button', { name: 'Flooding' }))
+    expect(
+      await screen.findByRole('button', { name: 'Example location · use mine' }),
+    ).toHaveAttribute('aria-pressed', 'false')
+    await act()
+    expect(screen.getByRole('button', { name: 'Use my location' })).toBeInTheDocument()
+  })
+
+  it('keeps the person’s real location when they type or pick an example without one', async () => {
+    stubDevicePosition()(PLACE_A)
+    renderWithLanguage(<LifeLineApp />)
+    await userEvent.click(screen.getByRole('button', { name: 'Use my location' }))
+    await userEvent.type(screen.getByRole('textbox'), 'chest pain')
+    await userEvent.click(screen.getByRole('button', { name: 'Medicine list' }))
+    expect(screen.getByRole('button', { name: 'Location shared' })).toBeInTheDocument()
+  })
 })

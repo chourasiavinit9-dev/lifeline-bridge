@@ -28,50 +28,78 @@ function buildSubmission(
   }
 }
 
-function useExampleApplier(
+/** A plain function: it runs on a tap, so there is nothing to memoise. */
+function buildExampleApplier(
   setText: (text: string) => void,
   media: Media,
   geolocation: Geolocation,
 ) {
-  const { attachExamplePhoto, clearPhoto, clearVoiceNote } = media
-  const { setManualLocation } = geolocation
-  return useCallback(
-    (example: ExampleInput) => {
-      void import('@/lib/constants/exampleTexts').then(({ EXAMPLE_TEXTS }) =>
-        setText(EXAMPLE_TEXTS[example.id]),
-      )
-      clearVoiceNote()
-      if (example.inputType === 'photo') void attachExamplePhoto()
-      else clearPhoto()
-      if (example.location) setManualLocation(example.location)
-    },
-    [attachExamplePhoto, clearPhoto, clearVoiceNote, setManualLocation, setText],
-  )
+  return (example: ExampleInput) => {
+    void import('@/lib/constants/exampleTexts').then(({ EXAMPLE_TEXTS }) =>
+      setText(EXAMPLE_TEXTS[example.id]),
+    )
+    media.clearVoiceNote()
+    if (example.inputType === 'photo') void media.attachExamplePhoto()
+    else media.clearPhoto()
+    if (example.location) geolocation.setExampleLocation(example.location)
+    else geolocation.dropExampleLocation()
+  }
 }
 
-function useSituationText() {
-  const [text, setText] = useState('')
-  const appendTranscript = useCallback(
-    (phrase: string) => setText((current) => (current ? `${current} ${phrase}` : phrase)),
-    [],
+/** Typing or dictating is the person's own input, so an example's demo location no longer applies. */
+function useOwnText(dropExampleLocation: () => void) {
+  const [text, setExampleText] = useState('')
+  const typeText = useCallback(
+    (value: string) => {
+      dropExampleLocation()
+      setExampleText(value)
+    },
+    [dropExampleLocation],
   )
-  return { text, setText, appendTranscript }
+  const appendTranscript = useCallback(
+    (phrase: string) => {
+      dropExampleLocation()
+      setExampleText((current) => (current ? `${current} ${phrase}` : phrase))
+    },
+    [dropExampleLocation],
+  )
+  return { text, setExampleText, typeText, appendTranscript }
+}
+
+/** The same rule for the person's own photo or voice note. */
+function withOwnFiles(media: Media, dropExampleLocation: () => void): Media {
+  const attachOwn = (attach: (file: File) => Promise<void>) => (file: File) => {
+    dropExampleLocation()
+    return attach(file)
+  }
+  return {
+    ...media,
+    attachPhoto: attachOwn(media.attachPhoto),
+    attachVoiceNote: attachOwn(media.attachVoiceNote),
+  }
 }
 
 /** Everything the page needs: input state, actions and the bridge result. */
 export function useWorkbench(language: Language) {
-  const { text, setText, appendTranscript } = useSituationText()
   const bridge = useBridge()
   const media = useMediaAttachments()
   const geolocation = useGeolocation()
-  const dictation = useDictation(language, appendTranscript)
-  const applyExample = useExampleApplier(setText, media, geolocation)
+  const input = useOwnText(geolocation.dropExampleLocation)
+  const { text } = input
+  const dictation = useDictation(language, input.appendTranscript)
+  const applyExample = buildExampleApplier(input.setExampleText, media, geolocation)
   const { submit: submitBridge } = bridge
   const submit = useCallback(
     () => void submitBridge(buildSubmission(text, language, media, geolocation)),
     [submitBridge, text, language, media, geolocation],
   )
-  const inputs = { text, setText, dictation, media, geolocation }
+  const inputs = {
+    text,
+    setText: input.typeText,
+    dictation,
+    media: withOwnFiles(media, geolocation.dropExampleLocation),
+    geolocation,
+  }
   return { ...inputs, applyExample, submit, bridgeState: bridge.state }
 }
 

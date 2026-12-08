@@ -70,9 +70,9 @@ describe('LifeLineApp', () => {
     })
     renderWithLanguage(<LifeLineApp />)
     await userEvent.click(screen.getByRole('button', { name: 'Flooding' }))
-    expect(screen.getByRole('button', { name: 'Location shared' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Example location · use mine' })).toHaveAttribute(
       'aria-pressed',
-      'true',
+      'false',
     )
     await userEvent.click(screen.getAllByRole('button', { name: 'Bridge it' })[1] ?? document.body)
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())

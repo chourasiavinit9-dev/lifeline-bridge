@@ -6,7 +6,8 @@ import type { Coordinates } from '@/lib/types/bridgeTypes'
 export type LocationState =
   | { phase: 'idle' }
   | { phase: 'locating' }
-  | { phase: 'located'; coordinates: Coordinates }
+  /** `isExample` marks a demo city set by an example pill; it is not where the person is. */
+  | { phase: 'located'; coordinates: Coordinates; isExample: boolean }
   | { phase: 'unavailable' }
 
 const POSITION_OPTIONS: PositionOptions = {
@@ -26,6 +27,7 @@ function locateDevice(onChange: (state: LocationState) => void): void {
     ({ coords }) =>
       onChange({
         phase: 'located',
+        isExample: false,
         coordinates: { latitude: coords.latitude, longitude: coords.longitude },
       }),
     () => onChange({ phase: 'unavailable' }),
@@ -33,15 +35,22 @@ function locateDevice(onChange: (state: LocationState) => void): void {
   )
 }
 
-/** setManualLocation lets examples supply a demo location without asking for permission. */
+/** Examples supply a demo location without asking for permission; it never outlives the example. */
 export function useGeolocation() {
   const [location, setLocation] = useState<LocationState>({ phase: 'idle' })
 
   const requestLocation = useCallback(() => locateDevice(setLocation), [])
-  const setManualLocation = useCallback(
-    (coordinates: Coordinates) => setLocation({ phase: 'located', coordinates }),
+  const setExampleLocation = useCallback(
+    (coordinates: Coordinates) => setLocation({ phase: 'located', coordinates, isExample: true }),
+    [],
+  )
+  const dropExampleLocation = useCallback(
+    () =>
+      setLocation((current) =>
+        current.phase === 'located' && current.isExample ? { phase: 'idle' } : current,
+      ),
     [],
   )
   const coordinates = location.phase === 'located' ? location.coordinates : undefined
-  return { location, coordinates, requestLocation, setManualLocation }
+  return { location, coordinates, requestLocation, setExampleLocation, dropExampleLocation }
 }

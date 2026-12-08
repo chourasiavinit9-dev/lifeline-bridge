@@ -30,6 +30,7 @@ export const DICTIONARY_EN = {
   useLocation: 'Use my location',
   locating: 'Finding location…',
   locationShared: 'Location shared',
+  exampleLocation: 'Example location · use mine',
   locationDenied: 'Location not available. You can still continue.',
   bridgeIt: 'Bridge it',
   bridging: 'Bridging…',

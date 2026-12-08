@@ -32,6 +32,7 @@ export const DICTIONARY_HI: Record<DictionaryKey, string> = {
   useLocation: 'मेरी लोकेशन लें',
   locating: 'लोकेशन ढूंढ रहे हैं…',
   locationShared: 'लोकेशन साझा की गई',
+  exampleLocation: 'उदाहरण लोकेशन · मेरी लें',
   locationDenied: 'लोकेशन उपलब्ध नहीं। आप फिर भी आगे बढ़ सकते हैं।',
   bridgeIt: 'ब्रिज करें',
   bridging: 'ब्रिज हो रहा है…',
