@@ -105,6 +105,14 @@
   }
 }
 
+/* The header's "Pause animations" button (WCAG 2.2.2) stops every animation and transition on the page. */
+:root[data-motion='paused'] *,
+:root[data-motion='paused'] *::before,
+:root[data-motion='paused'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 @keyframes rise-in {
   from {
     transform: translateY(1rem) scale(0.98);

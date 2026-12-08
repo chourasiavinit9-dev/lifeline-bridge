@@ -56,7 +56,7 @@ test.describe('focus and announcements', () => {
     await installFakeSpeechRecognition(page)
     await page.goto('/')
     const names: string[] = []
-    for (let step = 0; step < 14; step += 1) {
+    for (let step = 0; step < 15; step += 1) {
       await page.keyboard.press('Tab')
       names.push(await readFocusedName(page))
     }
@@ -69,6 +69,7 @@ test.describe('focus and announcements', () => {
       'Safety',
       'EN',
       'हिन्दी',
+      'Pause animations',
       'Situation, symptoms, medicine list or forwarded message',
       'Dictate',
       'Add photo',

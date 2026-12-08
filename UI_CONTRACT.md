@@ -57,7 +57,7 @@ Violet and lime blob cards on an ash page. Every shape is original CSS or SVG (a
 
 **Layout:** phone is one column with a sticky bottom bar (Call 112 + Bridge it); tablet ≥ 40 rem is two columns; desktop ≥ 64 rem is a 12-column bento (hero 7 / about 5, workbench 7 / examples + how-it-works 5, results below).
 
-**Motion** ([motion.css](src/styles/motion.css)): rise-and-scale stagger, hero blob morph, slow starburst spin, drifting background blobs, lime glow on the main button, bouncing loading dots and waveform, results pop in, timeline line draws. Transform only (no opacity fades on content), all inside `prefers-reduced-motion: no-preference`.
+**Motion** ([motion.css](src/styles/motion.css)): rise-and-scale stagger, hero blob morph, slow starburst spin, drifting background blobs, lime glow on the main button, bouncing loading dots and waveform, results pop in, timeline line draws. Transform only (no opacity fades on content), all inside `prefers-reduced-motion: no-preference`. The header's "Pause animations" button ([MotionToggle.tsx](src/components/layout/MotionToggle.tsx)) sets `data-motion="paused"` on `<html>`, which removes all of it; a saved pause applies as soon as the page is interactive.
 
 ## Screenshots (real app, fake external APIs, reduced motion)
 

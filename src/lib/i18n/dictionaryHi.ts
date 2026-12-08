@@ -11,6 +11,7 @@ export const DICTIONARY_HI: Record<DictionaryKey, string> = {
   navSafety: 'सुरक्षा',
   primaryNavLabel: 'अनुभाग',
   languageToggleLabel: 'इंटरफ़ेस भाषा',
+  pauseAnimations: 'एनिमेशन रोकें',
   aboutTitle: 'यह क्या है?',
   aboutBody:
     'किसी भी आपात स्थिति के बारे में लिखें, बोलें, फ़ोटो लें या वॉइस नोट जोड़ें। Gemini उसे पढ़ता है, नियम और सार्वजनिक डेटा उसकी पुष्टि करते हैं, और आपको भरोसेमंद क्रमबद्ध कदम मिलते हैं।',

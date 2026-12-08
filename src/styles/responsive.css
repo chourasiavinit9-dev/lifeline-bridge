@@ -148,6 +148,7 @@
 @media print {
   .app-header nav,
   .segmented,
+  .motion-toggle,
   .action-bar,
   .background-blobs,
   .card--wave,

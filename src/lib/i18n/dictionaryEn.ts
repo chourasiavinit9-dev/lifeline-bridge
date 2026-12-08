@@ -9,6 +9,7 @@ export const DICTIONARY_EN = {
   navSafety: 'Safety',
   primaryNavLabel: 'Sections',
   languageToggleLabel: 'Interface language',
+  pauseAnimations: 'Pause animations',
   aboutTitle: 'What is this?',
   aboutBody:
     'Type, dictate, photograph or upload a voice note about any emergency. Gemini reads it, rules and public data verify it, and you get ranked actions you can trust.',
