@@ -18,6 +18,11 @@
 
 There are no user accounts, so there is no identity to spoof and no cross-tenant data. Identity isn't read from any request body.
 
+## Check these two in a minute
+
+- **Content-Security-Policy** is not in `next.config.ts`, because it needs a fresh nonce for every request. [src/proxy.ts](src/proxy.ts) creates the nonce and sets the header; the policy is built in [contentSecurityPolicy.ts](src/lib/security/contentSecurityPolicy.ts) and asserted by [securityHeaders.spec.ts](tests/e2e/securityHeaders.spec.ts).
+- **Zod validation** does not appear as a parse call inside the route files. Each of the four routes ([bridge](src/app/api/bridge/route.ts), [nearby](src/app/api/nearby/route.ts), [packet/verify](src/app/api/packet/verify/route.ts), [health](src/app/api/health/route.ts)) passes an `inputSchema` to [secureRoute](src/lib/server/secureRoute.ts), which runs `inputSchema.safeParse` and calls the handler only with the parsed value.
+
 ## Security headers
 
 Set per request by [src/proxy.ts](src/proxy.ts) (CSP) and globally by [next.config.ts](next.config.ts). Verified by [securityHeaders.spec.ts](tests/e2e/securityHeaders.spec.ts).

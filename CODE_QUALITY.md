@@ -38,6 +38,11 @@ The 300-line limit for stylesheets is a convention; ESLint does not read CSS.
 - Every source file starts with a one-line comment saying what it owns.
 - Shared constants (limits, emergency numbers, action urgency, HTTP statuses, error codes) live in [src/lib/constants](src/lib/constants).
 
+## Two deliberate choices
+
+- **No barrel files.** [src/lib/constants](src/lib/constants) and [src/lib/types](src/lib/types) are folders with one file per concept, and code imports the file it needs (`@/lib/constants/limits`, `@/lib/types/bridgeTypes`). An `index.ts` nobody imports would be dead code, which `npm run knip` rejects.
+- **`react-dom` is a dependency although no file in `src` imports it.** It is a required peer dependency of Next.js (see `peerDependencies` in Next's package.json), which uses it to render the app.
+
 ## Commands
 
 ```bash
