@@ -1,5 +1,6 @@
 // Base URLs of every outbound service; tests point them all at a local fake via EXTERNAL_API_BASE_URL_OVERRIDE.
 import 'server-only'
+import { readServerEnv } from '@/lib/server/serverEnv'
 
 const EXTERNAL_SERVICES = {
   openMeteoForecast: 'https://api.open-meteo.com',
@@ -18,7 +19,7 @@ export type ExternalService = keyof typeof EXTERNAL_SERVICES
 
 /** Returns the base URL for a service: the real host, or `<override>/<service>` in E2E runs. */
 export function getServiceBaseUrl(service: ExternalService): string {
-  const override = process.env.EXTERNAL_API_BASE_URL_OVERRIDE
+  const override = readServerEnv().EXTERNAL_API_BASE_URL_OVERRIDE
   return override ? `${override}/${service}` : EXTERNAL_SERVICES[service]
 }
 

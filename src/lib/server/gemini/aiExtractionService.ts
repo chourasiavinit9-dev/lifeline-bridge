@@ -7,6 +7,7 @@ import type { ExtractionRequest } from '@/lib/server/gemini/extractionPrompt'
 import { callGeminiModel } from '@/lib/server/gemini/geminiClient'
 import { readConfiguredModels, runWithModelFallback } from '@/lib/server/gemini/modelFallback'
 import { LruCache } from '@/lib/server/lruCache'
+import { readServerEnv } from '@/lib/server/serverEnv'
 
 export type AiExtractionResult =
   | { kind: 'extracted'; extraction: AiExtraction; model: string; isFromCache: boolean }
@@ -29,7 +30,7 @@ export function buildExtractionCacheKey(request: ExtractionRequest): string {
 
 /** Returns a cached or fresh extraction, or the reason AI is unavailable (never throws). */
 export async function extractWithGemini(request: ExtractionRequest): Promise<AiExtractionResult> {
-  if (!process.env.GEMINI_API_KEY) return { kind: 'unavailable', reason: 'notConfigured' }
+  if (!readServerEnv().GEMINI_API_KEY) return { kind: 'unavailable', reason: 'notConfigured' }
   const cacheKey = buildExtractionCacheKey(request)
   const cached = extractionCache.get(cacheKey)
   if (cached) return { kind: 'extracted', ...cached, isFromCache: true }

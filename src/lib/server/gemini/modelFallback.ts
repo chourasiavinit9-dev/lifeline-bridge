@@ -4,6 +4,7 @@ import { GEMINI_RETRY_BACKOFF_MS, GEMINI_TOTAL_BUDGET_MS } from '@/lib/constants
 import type { AiExtraction } from '@/lib/schemas/aiExtractionSchema'
 import type { GeminiCallOutcome } from '@/lib/server/gemini/geminiClient'
 import { logger } from '@/lib/server/logger'
+import { readServerEnv } from '@/lib/server/serverEnv'
 import { waitFor } from '@/lib/server/waitFor'
 
 /**
@@ -35,10 +36,7 @@ type ModelVerdict =
 
 /** Reads the comma-separated GEMINI_MODEL list, falling back to the defaults. */
 export function readConfiguredModels(): string[] {
-  const configured = (process.env.GEMINI_MODEL ?? '')
-    .split(',')
-    .map((model) => model.trim())
-    .filter(Boolean)
+  const configured = readServerEnv().GEMINI_MODEL
   return configured.length > 0 ? configured : DEFAULT_GEMINI_MODELS
 }
 

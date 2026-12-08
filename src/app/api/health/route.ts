@@ -6,6 +6,7 @@ import {
   RATE_LIMIT_WINDOW_MS,
 } from '@/lib/constants/limits'
 import { healthQuerySchema } from '@/lib/schemas/requestSchemas'
+import { readServerEnv } from '@/lib/server/serverEnv'
 import { jsonSuccess } from '@/lib/server/apiResponses'
 import { createRateLimiter } from '@/lib/server/rateLimiter'
 import { secureRoute } from '@/lib/server/secureRoute'
@@ -28,8 +29,8 @@ export const GET = secureRoute(
       jsonSuccess(
         {
           status: 'ok',
-          isAiConfigured: Boolean(process.env.GEMINI_API_KEY),
-          isFactCheckConfigured: Boolean(process.env.FACT_CHECK_API_KEY),
+          isAiConfigured: Boolean(readServerEnv().GEMINI_API_KEY),
+          isFactCheckConfigured: Boolean(readServerEnv().FACT_CHECK_API_KEY),
           time: new Date().toISOString(),
         },
         requestId,

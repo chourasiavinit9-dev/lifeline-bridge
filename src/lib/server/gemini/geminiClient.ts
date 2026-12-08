@@ -3,6 +3,7 @@ import 'server-only'
 import { ApiError, GoogleGenAI, ThinkingLevel } from '@google/genai'
 import { HTTP_STATUS } from '@/lib/constants/apiErrors'
 import { describeError } from '@/lib/server/logger'
+import { readServerEnv } from '@/lib/server/serverEnv'
 import { GEMINI_TIMEOUT_MS } from '@/lib/constants/limits'
 import {
   aiExtractionJsonSchema,
@@ -75,7 +76,7 @@ function createGeminiClient(): GoogleGenAI {
     timeout: GEMINI_TIMEOUT_MS,
     retryOptions,
   }
-  return new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions })
+  return new GoogleGenAI({ apiKey: readServerEnv().GEMINI_API_KEY, httpOptions })
 }
 
 const GENERATION_CONFIG = {

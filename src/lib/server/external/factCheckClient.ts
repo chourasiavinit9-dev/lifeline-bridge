@@ -1,5 +1,6 @@
 // Google Fact Check Tools client: published reviews for a claim (needs FACT_CHECK_API_KEY).
 import 'server-only'
+import { readServerEnv } from '@/lib/server/serverEnv'
 import type { ClaimReview } from '@/lib/domain/civic/factCheckEvidence'
 import { buildServiceUrl } from '@/lib/server/external/externalEndpoints'
 import { fetchValidatedJson } from '@/lib/server/external/fetchValidatedJson'
@@ -13,7 +14,7 @@ export type ClaimSearchOutcome =
 
 /** Reviews for the claim (possibly none), or why the search could not run, so the UI can say which. */
 export async function searchClaimReviews(claim: string): Promise<ClaimSearchOutcome> {
-  const apiKey = process.env.FACT_CHECK_API_KEY
+  const apiKey = readServerEnv().FACT_CHECK_API_KEY
   if (!apiKey) return { kind: 'notConfigured' }
   const url = buildServiceUrl('factCheck', '/v1alpha1/claims:search', {
     query: claim.slice(0, MAX_QUERY_CHARACTERS),

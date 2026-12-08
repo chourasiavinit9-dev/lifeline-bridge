@@ -3,6 +3,7 @@ import 'server-only'
 import { z } from 'zod'
 import { MILLISECONDS_IN_SECOND, REDIS_TIMEOUT_MS } from '@/lib/constants/limits'
 import { describeError, logger } from '@/lib/server/logger'
+import { readServerEnv } from '@/lib/server/serverEnv'
 import type { RateDecision, RateLimitPolicy } from '@/lib/server/memoryRateLimiter'
 
 interface RedisConfig {
@@ -19,8 +20,7 @@ const pipelineReplySchema = z.tuple([
 
 /** Both UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set, otherwise memory limits apply. */
 export function readRedisConfig(): RedisConfig | null {
-  const restUrl = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
+  const { UPSTASH_REDIS_REST_URL: restUrl, UPSTASH_REDIS_REST_TOKEN: token } = readServerEnv()
   return restUrl && token ? { restUrl, token } : null
 }
 

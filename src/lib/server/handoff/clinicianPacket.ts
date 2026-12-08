@@ -2,10 +2,10 @@
 import 'server-only'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
+import { readServerEnv } from '@/lib/server/serverEnv'
 import type { BridgePlan } from '@/lib/types/bridgeTypes'
 
 const PACKET_VERSION = 1
-const MIN_SECRET_LENGTH = 16
 const MAX_PACKET_ITEMS = 8
 
 const packetPayloadSchema = z.object({
@@ -22,8 +22,7 @@ const packetPayloadSchema = z.object({
 export type ClinicianPacketPayload = z.infer<typeof packetPayloadSchema>
 
 function readSecret(): string | null {
-  const secret = process.env.PACKET_SIGNING_SECRET ?? ''
-  return secret.length >= MIN_SECRET_LENGTH ? secret : null
+  return readServerEnv().PACKET_SIGNING_SECRET ?? null
 }
 
 function sign(encodedPayload: string, secret: string): string {

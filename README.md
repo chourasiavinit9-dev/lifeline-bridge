@@ -112,21 +112,21 @@ The full matrix (requirement → feature → UI control → file → test) is in
 
 ## Code map
 
-| Folder                                    | Responsibility                                                                                        | Entry file                                                             |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `src/app/api`                             | Four routes, all wrapped by `secureRoute`                                                             | [bridge/route.ts](src/app/api/bridge/route.ts)                         |
-| `src/lib/server`                          | Route wrapper, rate limiters (memory + optional Upstash Redis), logger, LRU cache                     | [secureRoute.ts](src/lib/server/secureRoute.ts)                        |
-| `src/lib/server/bridge`                   | Orchestrates one request top to bottom                                                                | [bridgeService.ts](src/lib/server/bridge/bridgeService.ts)             |
-| `src/lib/server/gemini`                   | Prompt safety, single Gemini call, model fallback, cache                                              | [aiExtractionService.ts](src/lib/server/gemini/aiExtractionService.ts) |
-| `src/lib/server/external`                 | One fetch helper plus a client per outbound service                                                   | [fetchValidatedJson.ts](src/lib/server/external/fetchValidatedJson.ts) |
-| `src/lib/server/verification`             | Health and civic domain adapters                                                                      | [domainAdapters.ts](src/lib/server/verification/domainAdapters.ts)     |
-| `src/lib/domain`                          | Pure logic: rules, thresholds, plan, SOS, handoffs, highlights, timeline                              | [plan/planBuilder.ts](src/lib/domain/plan/planBuilder.ts)              |
-| `src/lib/schemas` · `types` · `constants` | One place each for Zod schemas, shared types and constants (limits, emergency numbers, urgency)       | [planSchemas.ts](src/lib/schemas/planSchemas.ts)                       |
-| `src/lib/security`                        | Nonce-based Content-Security-Policy builder used by the proxy                                         | [contentSecurityPolicy.ts](src/lib/security/contentSecurityPolicy.ts)  |
-| `src/hooks`                               | All UI state and API calls                                                                            | [useWorkbench.ts](src/hooks/useWorkbench.ts)                           |
-| `src/components`                          | Presentational components, one per file; plan cards load lazily                                       | [LifeLineApp.tsx](src/components/LifeLineApp.tsx)                      |
-| `src/styles`                              | Token-based CSS (tokens, base, layout, components, pills, forms, results, nearby, motion, responsive) | [tokens.css](src/styles/tokens.css)                                    |
-| `tests`                                   | Unit (node), UI (jsdom + axe), E2E (Playwright + axe, fake external APIs)                             | [tests/e2e/uiFlows.spec.ts](tests/e2e/uiFlows.spec.ts)                 |
+| Folder                                    | Responsibility                                                                                           | Entry file                                                             |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `src/app/api`                             | Four routes, all wrapped by `secureRoute`                                                                | [bridge/route.ts](src/app/api/bridge/route.ts)                         |
+| `src/lib/server`                          | Route wrapper, validated environment, rate limiters (memory + optional Upstash Redis), logger, LRU cache | [secureRoute.ts](src/lib/server/secureRoute.ts)                        |
+| `src/lib/server/bridge`                   | Orchestrates one request top to bottom                                                                   | [bridgeService.ts](src/lib/server/bridge/bridgeService.ts)             |
+| `src/lib/server/gemini`                   | Prompt safety, single Gemini call, model fallback, cache                                                 | [aiExtractionService.ts](src/lib/server/gemini/aiExtractionService.ts) |
+| `src/lib/server/external`                 | One fetch helper plus a client per outbound service                                                      | [fetchValidatedJson.ts](src/lib/server/external/fetchValidatedJson.ts) |
+| `src/lib/server/verification`             | Health and civic domain adapters                                                                         | [domainAdapters.ts](src/lib/server/verification/domainAdapters.ts)     |
+| `src/lib/domain`                          | Pure logic: rules, thresholds, plan, SOS, handoffs, highlights, timeline                                 | [plan/planBuilder.ts](src/lib/domain/plan/planBuilder.ts)              |
+| `src/lib/schemas` · `types` · `constants` | One place each for Zod schemas, shared types and constants (limits, emergency numbers, urgency)          | [planSchemas.ts](src/lib/schemas/planSchemas.ts)                       |
+| `src/lib/security`                        | Nonce-based Content-Security-Policy builder used by the proxy                                            | [contentSecurityPolicy.ts](src/lib/security/contentSecurityPolicy.ts)  |
+| `src/hooks`                               | All UI state and API calls                                                                               | [useWorkbench.ts](src/hooks/useWorkbench.ts)                           |
+| `src/components`                          | Presentational components, one per file; plan cards load lazily                                          | [LifeLineApp.tsx](src/components/LifeLineApp.tsx)                      |
+| `src/styles`                              | Token-based CSS (tokens, base, layout, components, pills, forms, results, nearby, motion, responsive)    | [tokens.css](src/styles/tokens.css)                                    |
+| `tests`                                   | Unit (node), UI (jsdom + axe), E2E (Playwright + axe, fake external APIs)                                | [tests/e2e/uiFlows.spec.ts](tests/e2e/uiFlows.spec.ts)                 |
 
 ## Setup
 
