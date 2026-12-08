@@ -122,7 +122,6 @@
 
 @media (max-width: 39.99rem) {
   .app-header nav {
-    order: 3;
     flex-basis: 100%;
   }
 
