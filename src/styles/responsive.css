@@ -78,6 +78,10 @@
     grid-column: span 6;
   }
 
+  html {
+    scroll-padding-bottom: 0;
+  }
+
   .action-bar {
     display: none;
   }
@@ -96,6 +100,10 @@
 }
 
 @media (orientation: landscape) and (max-height: 30rem) {
+  html {
+    scroll-padding-bottom: 0;
+  }
+
   .action-bar {
     position: static;
     box-shadow: none;

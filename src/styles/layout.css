@@ -66,6 +66,11 @@
   align-items: center;
 }
 
+/* WCAG 2.4.11: focus scrolled into view stops above the fixed phone bar instead of behind it. */
+html {
+  scroll-padding-bottom: calc(var(--space-6) * 2 + env(safe-area-inset-bottom));
+}
+
 .action-bar {
   position: fixed;
   inset: auto 0 0 0;
