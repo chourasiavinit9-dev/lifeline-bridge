@@ -2,9 +2,12 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { InputWorkbench } from '@/components/workbench/InputWorkbench'
+import { renderExamplePrescription } from '@/lib/client/mediaEncoding'
+import { EXAMPLE_INPUTS } from '@/lib/constants/examples'
 import { useWorkbench } from '@/hooks/useWorkbench'
 import { useLanguage } from '@/hooks/useLanguage'
-import { findAxeViolations, renderWithLanguage } from '../support/renderWithLanguage'
+import { findAxeViolations, renderWithLanguage, stubJsonFetch } from '../support/renderWithLanguage'
+import { buildEmergencyPlan } from '../support/uiFixtures'
 
 vi.mock('@/lib/client/mediaEncoding', () => ({
   blobToBase64: vi.fn(() => Promise.resolve('BASE64')),
@@ -16,6 +19,27 @@ function WorkbenchHarness() {
   const { language } = useLanguage()
   const workbench = useWorkbench(language)
   return <InputWorkbench workbench={workbench} />
+}
+
+const PHOTO_EXAMPLE = EXAMPLE_INPUTS.find((example) => example.inputType === 'photo')
+
+/** The workbench plus one button that applies the photo example, as the example picker does. */
+function PhotoExampleHarness() {
+  const { language } = useLanguage()
+  const workbench = useWorkbench(language)
+  return (
+    <>
+      <button type="button" onClick={() => PHOTO_EXAMPLE && workbench.applyExample(PHOTO_EXAMPLE)}>
+        Photo example
+      </button>
+      <InputWorkbench workbench={workbench} />
+    </>
+  )
+}
+
+function readBridgeBody(fetchMock: ReturnType<typeof stubJsonFetch>): unknown {
+  const body = fetchMock.mock.calls[0]?.[1]?.body
+  return typeof body === 'string' ? JSON.parse(body) : null
 }
 
 class FakeRecognition {
@@ -41,6 +65,42 @@ function speechEvent(transcripts: [string, boolean][]) {
 }
 
 describe('InputWorkbench', () => {
+  describe('pressing Bridge it before an example has loaded', () => {
+    it('waits for the example photo, then sends it with the text, once', async () => {
+      const drawing: { finish?: (photo: Blob) => void } = {}
+      const photoDrawn = new Promise<Blob>((resolve) => {
+        drawing.finish = resolve
+      })
+      vi.mocked(renderExamplePrescription).mockReturnValueOnce(photoDrawn)
+      const fetchMock = stubJsonFetch({ '/api/bridge': { body: buildEmergencyPlan() } })
+      renderWithLanguage(<PhotoExampleHarness />)
+      fireEvent.click(screen.getByRole('button', { name: 'Photo example' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Bridge it' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Bridge it' }))
+      expect(fetchMock).not.toHaveBeenCalled()
+
+      await act(async () => {
+        drawing.finish?.(new Blob(['png']))
+        await photoDrawn
+      })
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+      expect(readBridgeBody(fetchMock)).toMatchObject({
+        image: { base64: 'BASE64' },
+        text: expect.stringContaining('prescription'),
+      })
+    })
+
+    it('still sends the text when the example photo cannot be drawn', async () => {
+      vi.mocked(renderExamplePrescription).mockRejectedValueOnce(new Error('canvas 2d unavailable'))
+      const fetchMock = stubJsonFetch({ '/api/bridge': { body: buildEmergencyPlan() } })
+      renderWithLanguage(<PhotoExampleHarness />)
+      fireEvent.click(screen.getByRole('button', { name: 'Photo example' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Bridge it' }))
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+      expect(readBridgeBody(fetchMock)).not.toHaveProperty('image')
+    })
+  })
+
   it('has a labelled text box, hint and no axe violations', async () => {
     const { container } = renderWithLanguage(<WorkbenchHarness />)
     expect(screen.getByLabelText(/Situation, symptoms/)).toHaveAccessibleDescription(

@@ -35,7 +35,7 @@ function AppShell() {
   const { language } = useLanguage()
   const workbench = useWorkbench(language)
   const offline = useOfflineSupport()
-  const isBusy = workbench.bridgeState.phase === 'loading'
+  const { isBusy } = workbench
   return (
     <>
       <BackgroundBlobs />

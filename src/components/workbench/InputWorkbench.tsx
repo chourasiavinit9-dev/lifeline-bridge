@@ -148,7 +148,7 @@ export function InputWorkbench({ workbench }: WorkbenchProps) {
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     // The busy button stays focusable, so a second press is ignored here rather than by `disabled`.
-    if (workbench.bridgeState.phase !== 'loading') workbench.submit()
+    if (!workbench.isBusy) workbench.submit()
   }
   return (
     <section
@@ -162,7 +162,7 @@ export function InputWorkbench({ workbench }: WorkbenchProps) {
         <InputTools workbench={workbench} />
         <AttachmentChips workbench={workbench} />
         <WorkbenchStatus workbench={workbench} />
-        <SubmitButton isBusy={workbench.bridgeState.phase === 'loading'} />
+        <SubmitButton isBusy={workbench.isBusy} />
       </form>
     </section>
   )
