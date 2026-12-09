@@ -91,7 +91,7 @@ The full matrix (requirement → feature → UI control → file → test) is in
 | Security          | [SECURITY.md](SECURITY.md): threat model, nonce CSP, validation, rate limits, nothing stored on the server     |
 | Efficiency        | [EFFICIENCY.md](EFFICIENCY.md): one AI call, caches, 183.5 KB gzipped first-load JavaScript, lazy map          |
 | Testing           | [TESTING.md](TESTING.md) and [test-results.txt](test-results.txt): 395 unit and component tests, 111 E2E tests |
-| Accessibility     | [ACCESSIBILITY.md](ACCESSIBILITY.md): WCAG 2.2 AA mapping, axe checks, and the gaps not yet covered            |
+| Accessibility     | [ACCESSIBILITY.md](ACCESSIBILITY.md): WCAG 2.2 AA mapping, axe checks, screen readers and real phones          |
 | Gemini use        | [AI.md](AI.md): prompt, schema, injection controls, fallback                                                   |
 
 ## Assumptions

@@ -104,9 +104,9 @@ Gzip of every `<script src>` on `/` from `next start`, measured locally after ea
 
 ## What is not covered
 
-| Gap                                                 | Why                                                | How to check                                         |
-| --------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
-| Gemini on every CI run                              | CI must not call Gemini or spend a key             | `npm run smoke:live` ([output](docs/live-checks.md)) |
-| Real Web Speech recognition and voices              | needs a microphone and OS voices                   | manual check in [ACCESSIBILITY.md](ACCESSIBILITY.md) |
-| Screen readers and real phones                      | not automatable here                               | checklist in [ACCESSIBILITY.md](ACCESSIBILITY.md)    |
-| `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts` | framework entry files; excluded from unit coverage | covered by E2E and `smoke:prod`                      |
+| Gap                                                 | Why                                                | How to check                                                                 |
+| --------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Gemini on every CI run                              | CI must not call Gemini or spend a key             | `npm run smoke:live` ([output](docs/live-checks.md))                         |
+| Real Web Speech recognition and voices              | needs a microphone and OS voices; not in CI        | checked by hand on real phones, see [ACCESSIBILITY.md](ACCESSIBILITY.md)     |
+| Screen readers and real phones                      | not automatable; run by hand, not on every change  | VoiceOver, TalkBack and NVDA results in [ACCESSIBILITY.md](ACCESSIBILITY.md) |
+| `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts` | framework entry files; excluded from unit coverage | covered by E2E and `smoke:prod`                                              |
