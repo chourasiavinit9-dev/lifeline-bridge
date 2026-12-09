@@ -80,54 +80,67 @@ health: status=ok isAiConfigured=true isFactCheckConfigured=true
 
 **Models checked live.** ListModels was not run: `.env.local` on the build machine has no key, and the key in Vercel is sensitive and cannot be read back. The models were checked through production instead. All four configured models answered; `gemini-3.8-flash` and `gemini-3.6-flash` often returned 503 "high demand" or 429 "exceeded your current quota" (free tier), and 504 until thinking was set to low. `gemini-3.5-flash-lite` answered most reliably, so it is first, with `gemini-3.6-flash`, `gemini-3.5-flash` and `gemini-3.8-flash` as fallbacks.
 
-## Live deployment check (real Chrome against production)
+## Live deployment check (installed Chrome against production)
 
-The example pills without a location, a real voice recording and the page features, run once on https://lifeline-bridge.vercel.app on 9 December 2026 (IST), on that day's first build. Output as printed, except that the three location examples are left out here because they were re-run on a later build (next block):
+One run on https://lifeline-bridge.vercel.app on 9 December 2026, in Google Chrome with a clean profile, driven by Playwright. Output, unedited (no keys or signed packets are printed; the coordinates are fixed test points):
 
 ```
-health: {"status":"ok","isAiConfigured":true,"isFactCheckConfigured":true,"time":"2026-12-08T19:51:22.196Z"}
-Medicine list: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.95 | evidence=drugInteraction:warning,drugInteraction:warning,drugInteraction:warning,duplicateIngredient:warning | firstAid=0
-Voice (Hindi): status=emergency aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=emergencyRule:confirmed | firstAid=1
-Prescription photo: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=drugInteraction:warning,drugInteraction:warning,drugInteraction:warning | firstAid=0
-  photo read by Gemini: ["Photo of my mother’s prescription","","Rx Dr. Example Clinic Tab. Warfarin 5 mg - once daily Tab. Ecosprin 75 mg - after lunch Tab. Brufen 400 mg - if pain"]
-Viral forward: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 1.00 | evidence=curatedGuidance:confirmed,factCheck:unverified,factCheck:unverified | firstAid=0
-  fact check: No published fact-check found for “Drinking hot water with lemon cures dengue in 2 days, no need for hospital.”. Treat it as unverified. / No published fact-check found for “WhatsApp forward: "Drinking hot water with lemon cures dengue in 2 days, no need…”. Treat it as unverified.
-Voice note (real WAV): status=emergency aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=emergencyRule:confirmed,emergencyRule:confirmed | firstAid=2
-  heard: "my grandfather fainted and he is not breathing. please help"
-SOS links: whatsapp=true sms=true
-Listen button visible: true
-timeline steps: 6
-highlight focus detail: fainted → symptom Unconscious person (“fainted”) (LifeLine emergency rules)
-Hindi toggle: lang=hi
-offline card: true lastPlan=true
+health: {"status":"ok","isAiConfigured":true,"isFactCheckConfigured":true,"isTrafficConfigured":false,"time":"2026-12-09T03:49:43.311Z"}
+Medicine list: http=200 status=act aiMode=gemini ms=3020 | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | events=- | evidence=drugInteraction:warning,drugInteraction:warning,drugInteraction:warning,duplicateIngredient:warning | actions=3 firstAid=0
+Voice (Hindi): http=200 status=emergency aiMode=gemini ms=1516 | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.95 | events=- | evidence=emergencyRule:confirmed | actions=2 firstAid=1
+Prescription photo: http=200 status=act aiMode=gemini ms=3014 | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | events=- | evidence=drugInteraction:warning,drugInteraction:warning,drugInteraction:warning | actions=2 firstAid=0
+Road accident: http=200 status=emergency aiMode=gemini ms=1455 | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | events=accident+traffic | evidence=emergencyRule:confirmed,curatedGuidance:confirmed,traffic:unverified | actions=6 firstAid=1
+  nearby at 19.076,72.8777: http=200 places=12 unavailable=false stale=false cached=false kinds={"hospital":2,"pharmacy":4,"police":6} cards=12 fallbackLinks=0
+  nearest: New Noor Hospital (hospital, 0.04 km); Madina Pharma & General Stores (pharmacy, 0.55 km); pharmacy (pharmacy, 0.61 km); City Medical Centre (pharmacy, 0.72 km)
+Traffic jam: http=200 status=act aiMode=gemini ms=1353 | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.95 | events=traffic+accident | evidence=curatedGuidance:confirmed,traffic:unverified | actions=4 firstAid=0
+  nearby at 19.076,72.8777: http=200 places=12 unavailable=false stale=false cached=true kinds={"hospital":2,"pharmacy":4,"police":6} cards=12 fallbackLinks=0
+  nearest: New Noor Hospital (hospital, 0.04 km); Madina Pharma & General Stores (pharmacy, 0.55 km); pharmacy (pharmacy, 0.61 km); City Medical Centre (pharmacy, 0.72 km)
+  traffic: Traffic report unverified (no traffic source configured on this server).
+  route link: https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=19.07600%2C72.87770
+  open311 draft: traffic_signal_or_jam
+Flooding: http=200 status=act aiMode=gemini ms=1630 | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | events=flood | evidence=curatedGuidance:confirmed,weather:clear | actions=2 firstAid=0
+  nearby at 19.076,72.8777: http=200 places=12 unavailable=false stale=false cached=true kinds={"hospital":2,"pharmacy":4,"police":6} cards=12 fallbackLinks=0
+  nearest: New Noor Hospital (hospital, 0.04 km); Madina Pharma & General Stores (pharmacy, 0.55 km); pharmacy (pharmacy, 0.61 km); City Medical Centre (pharmacy, 0.72 km)
+Extreme heat: http=200 status=act aiMode=gemini ms=1760 | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | events=heat | evidence=curatedGuidance:confirmed,weather:clear,airQuality:clear | actions=2 firstAid=0
+  nearby at 28.6139,77.209: http=200 places=12 unavailable=false stale=false cached=false kinds={"police":3,"hospital":3,"pharmacy":6} cards=12 fallbackLinks=0
+  nearest: Delhi Police Headquarters (police, 1.31 km); Dr. Ram Manohar Lohia Hospital (hospital, 1.56 km); General Williams Hospital (hospital, 1.69 km); Police Station Connaught Place (police, 1.84 km)
+Viral forward: http=200 status=act aiMode=gemini ms=2007 | Gemini (gemini-3.5-flash-lite) read the input: confidence 1.00 | events=rumour | evidence=curatedGuidance:confirmed,factCheck:unverified,factCheck:unverified | actions=2 firstAid=0
+  fact check: No published fact-check found for “Drinking hot water with lemon cures dengue in 2 days, no need for hospital.”. Treat it as unverified.
+QR verify: genuine=true tampered=false
+Uploaded photo: http=200 status=act aiMode=gemini ms=2183 | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | events=- | evidence=medicineCatalog:clear | actions=2 firstAid=0
+  medicines read: ["Tab. Metformin 500 mg","Tab. Brufen 400 mg"]
+Voice note (WAV): http=200 status=emergency aiMode=gemini ms=2547 | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | events=- | evidence=emergencyRule:confirmed,emergencyRule:confirmed | actions=3 firstAid=2
+  heard: ""
+QR image shown: false
+SOS: whatsapp=true sms=true copied=false
+Listen: visible=true after click pressed=true speaking=true
+timeline steps: 6 | highlights: 0
+Keyboard only + my location (Andheri): http=200 status=emergency aiMode=gemini ms=1381 | Gemini (gemini-3.5-flash-lite) read the input: confidence 1.00 | events=accident+traffic | evidence=emergencyRule:confirmed,curatedGuidance:confirmed,traffic:unverified | actions=5 firstAid=1
+  first Tab stop: "Skip to content / मुख्य सामग्री पर जाएं" | focus after plan: "Emergency: call 112 now"
+  nearby at 19.1197,72.8468: http=200 places=12 unavailable=false stale=false cached=false kinds={"hospital":6,"police":3,"pharmacy":3} cards=12 fallbackLinks=0
+  nearest: KLS Memorial Hospital (hospital, 1.45 km); D.N. Nagar Police Station (police, 1.79 km); Versova Police Station (police, 1.79 km); Heath Guard Chemist and Supermarket (pharmacy, 1.82 km)
+  traffic: Traffic report unverified (no traffic source configured on this server).
+Hindi toggle: html lang=hi
 looping animations after pause: 0
+console errors before going offline: 0
+offline card: true lastPlan=true
+console errors total: 0
+```
+
+Two lines above read `false` only because the script looked before the lazy QR code and the clipboard write had finished. Both were re-checked on the live site, with `/api/bridge` answered locally so no Gemini call was made:
+
+```
+QR image shown: true
+SOS copied: true, clipboard matches: true
 console errors: 0
-```
-
-### Location examples, re-run on the current build
-
-The three examples that send a location, run once on production on 9 December 2026 (IST), each in a fresh browser. The script waits for the nearby panel to finish for that plan before counting, then picks an example in another city and checks the plan did not change. Output, unedited:
-
-```
-health: {"status":"ok","isAiConfigured":true,"isFactCheckConfigured":true,"time":"2026-12-08T20:24:33.849Z"}
-Road accident: status=emergency aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=emergencyRule:confirmed,curatedGuidance:confirmed | firstAid=1
-  nearby: unavailable=true stale=false places=0 placeCards=0 fallbackLinks=6 linksAtPlanLocation=6 requestsForPlanLocation=true
-  after picking "Extreme heat": sosUnchanged=true sosHasPlanLocation=true nearbyRequests=1
-  console errors: 0
-Flooding: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=curatedGuidance:confirmed,weather:clear | firstAid=0
-  nearby: unavailable=true stale=false places=0 placeCards=0 fallbackLinks=6 linksAtPlanLocation=6 requestsForPlanLocation=true
-  after picking "Extreme heat": sosUnchanged=true sosHasPlanLocation=true nearbyRequests=1
-  console errors: 0
-Extreme heat: status=act aiMode=gemini | Gemini (gemini-3.5-flash-lite) read the input: confidence 0.90 | evidence=curatedGuidance:confirmed,weather:clear,airQuality:clear | firstAid=0
-  nearby: unavailable=true stale=false places=0 placeCards=0 fallbackLinks=6 linksAtPlanLocation=6 requestsForPlanLocation=true
-  after picking "Flooding": sosUnchanged=true sosHasPlanLocation=true nearbyRequests=1
-  console errors: 0
 ```
 
 Notes:
 
-- **Gemini:** every submission in both runs was read by `gemini-3.5-flash-lite`. In an earlier run on 8 December the free-tier quota ran out partway and four examples fell back to keyword rules, saying so on screen; heavy back-to-back use can still do that.
-- **Nearby help:** every public Overpass mirror failed from Vercel (`unavailable=true`), and each of the three plans showed six map-search links (OpenStreetMap and Google Maps for hospitals, pharmacies and police) centred on its own location.
+- **Gemini:** all eleven submissions were read by `gemini-3.5-flash-lite`. In an earlier run on 8 December the free-tier quota ran out partway and four examples fell back to keyword rules, saying so on screen; heavy back-to-back use can still do that.
+- **Voice note:** this time Gemini returned no transcript (`heard: ""`). The emergency rules still fired, on the symptoms it extracted, but there was no heard text to highlight.
+- **Nearby help:** real places at Mumbai (19.076, 72.8777 and 19.1197, 72.8468) and Delhi. Only hospitals, pharmacies and police came back, which matches the Nominatim layer (Overpass would also list clinics and fire stations); the response does not name its source, so that is an inference.
+- **Traffic:** no TomTom key is set on the demo, so reports say they are unverified. The TomTom path has been exercised only against the local fake.
 - **Fact Check:** the key works; the viral-forward claim has no published review, so it is shown as unverified with that reason.
 
 ## Efficiency measurement
@@ -147,7 +160,7 @@ Gzip of every `<script src>` on `/` from `next start`, measured locally after ea
 | Gap                                                 | Why                                                | How to check                                         |
 | --------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
 | Gemini on every CI run                              | CI must not call Gemini or spend a key             | `npm run smoke:live` (output above)                  |
-| Overpass returning places live                      | public mirrors were all down during the live check | re-run the live check when Overpass recovers         |
+| TomTom with a real key                              | no `TOMTOM_API_KEY` yet                            | add it in Vercel, then press "Traffic jam"           |
 | Shared (Upstash) rate limits live                   | Upstash is not configured on the demo              | set the two env vars in Vercel                       |
 | Real Web Speech recognition and voices              | needs a microphone and OS voices                   | manual check in [ACCESSIBILITY.md](ACCESSIBILITY.md) |
 | Screen readers and real phones                      | not automatable here                               | checklist in [ACCESSIBILITY.md](ACCESSIBILITY.md)    |
