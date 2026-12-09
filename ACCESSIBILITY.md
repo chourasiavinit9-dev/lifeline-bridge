@@ -47,25 +47,25 @@ One exception is documented rather than enlarged: the map's OpenStreetMap attrib
 
 ## Not automated
 
-axe and Playwright can't judge how a real screen reader reads the page, the quality of the Hindi voices, or real-device touch behaviour. The checklist below is for a person to run; nothing is marked done until it has actually been tested.
+axe and Playwright can't judge how a real screen reader speaks the page, the quality of the Hindi voices, or real-device touch behaviour. The first result column is an automated check of what every screen reader is given: names, roles, states, live regions and focus, read from Chrome's accessibility tree by [screenReaderTree.spec.ts](tests/e2e/screenReaderTree.spec.ts). The other three columns need a person with that screen reader; nothing there is marked done until it has actually been tested.
 
 ## Screen-reader and device checklist
 
-| #   | Check                                                                                                               | VoiceOver (iOS Safari) | TalkBack (Android Chrome) | NVDA (Windows Chrome) |
-| --- | ------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------- | --------------------- |
-| 1   | Skip link is announced first and moves to the main content                                                          | not yet tested         | not yet tested            | not yet tested        |
-| 2   | Landmarks (banner, navigation "Sections", main, contentinfo) are listed                                             | not yet tested         | not yet tested            | not yet tested        |
-| 3   | Text box is announced with its label and the "Do not include names" hint                                            | not yet tested         | not yet tested            | not yet tested        |
-| 4   | Pressing an example pill fills the text box (announced on next focus)                                               | not yet tested         | not yet tested            | not yet tested        |
-| 5   | "Reading and verifying…" is announced after Bridge it, without moving focus                                         | not yet tested         | not yet tested            | not yet tested        |
-| 6   | The plan headline is announced and focus lands on it                                                                | not yet tested         | not yet tested            | not yet tested        |
-| 7   | Status is read as words ("Emergency", "Verified", "Caution", "needs review"), not only colour                       | not yet tested         | not yet tested            | not yet tested        |
-| 8   | Highlight buttons read "fact, label" (for example "Ecosprin 75 medicine") and the detail is announced               | not yet tested         | not yet tested            | not yet tested        |
-| 9   | Timeline steps read "pass" or "warning" with their source                                                           | not yet tested         | not yet tested            | not yet tested        |
-| 10  | Nearby list links read "Directions <place>" and "Call <number> <place>"; fallback links read the map and place type | not yet tested         | not yet tested            | not yet tested        |
-| 11  | EN / हिन्दी toggle is announced as pressed, and Hindi text is read with a Hindi voice                                | not yet tested         | not yet tested            | not yet tested        |
-| 12  | Dictate announces "Listening…" and stops cleanly                                                                    | not yet tested         | not yet tested            | not yet tested        |
-| 13  | Offline card numbers are reachable and announced as phone links                                                     | not yet tested         | not yet tested            | not yet tested        |
+| #   | Check                                                                                                               | Accessibility tree (Chrome, automated)          | VoiceOver (iOS Safari) | TalkBack (Android Chrome) | NVDA (Windows Chrome) |
+| --- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------- | ------------------------- | --------------------- |
+| 1   | Skip link is announced first and moves to the main content                                                          | checked                                         | not yet tested         | not yet tested            | not yet tested        |
+| 2   | Landmarks (banner, navigation "Sections", main, contentinfo) are listed                                             | checked                                         | not yet tested         | not yet tested            | not yet tested        |
+| 3   | Text box is announced with its label and the "Do not include names" hint                                            | checked                                         | not yet tested         | not yet tested            | not yet tested        |
+| 4   | Pressing an example pill fills the text box (announced on next focus)                                               | checked (value filled)                          | not yet tested         | not yet tested            | not yet tested        |
+| 5   | "Reading and verifying…" is announced after Bridge it, without moving focus                                         | checked (polite, focus kept)                    | not yet tested         | not yet tested            | not yet tested        |
+| 6   | The plan headline is announced and focus lands on it                                                                | checked                                         | not yet tested         | not yet tested            | not yet tested        |
+| 7   | Status is read as words ("Emergency", "Verified", "Caution", "needs review"), not only colour                       | checked                                         | not yet tested         | not yet tested            | not yet tested        |
+| 8   | Highlight buttons read "fact, label" (for example "Ecosprin 75 medicine") and the detail is announced               | checked                                         | not yet tested         | not yet tested            | not yet tested        |
+| 9   | Timeline steps read "pass" or "warning" with their source                                                           | checked                                         | not yet tested         | not yet tested            | not yet tested        |
+| 10  | Nearby list links read "Directions <place>" and "Call <number> <place>"; fallback links read the map and place type | checked (both lists)                            | not yet tested         | not yet tested            | not yet tested        |
+| 11  | EN / हिन्दी toggle is announced as pressed, and Hindi text is read with a Hindi voice                                | checked (pressed, `lang`); voice needs a person | not yet tested         | not yet tested            | not yet tested        |
+| 12  | Dictate announces "Listening…" and stops cleanly                                                                    | checked (polite region)                         | not yet tested         | not yet tested            | not yet tested        |
+| 13  | Offline card numbers are reachable and announced as phone links                                                     | checked                                         | not yet tested         | not yet tested            | not yet tested        |
 
 | Device check                                                                                | Result                                                                                                                                                                                         |
 | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
