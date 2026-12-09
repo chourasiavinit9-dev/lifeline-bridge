@@ -1,4 +1,4 @@
-// Next.js config: static security headers (the nonce CSP is set per request in src/proxy.ts).
+// Next.js config: static security headers, plus a fixed CSP for the files the per-request nonce CSP in src/proxy.ts skips.
 import type { NextConfig } from 'next'
 
 const ONE_YEAR_SECONDS = 31536000
@@ -17,12 +17,31 @@ const securityHeaders = [
   { key: 'X-DNS-Prefetch-Control', value: 'off' },
 ]
 
+/**
+ * The proxy gives every page a nonce-based Content-Security-Policy. The files it skips (scripts, icons,
+ * the manifest and the service worker) get this fixed policy instead; it also limits what the service
+ * worker may fetch to this origin.
+ */
+const STATIC_FILES_CSP =
+  "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+const STATIC_FILES_OUTSIDE_PROXY = [
+  '/_next/static/:path*',
+  '/favicon.ico',
+  '/icon.svg',
+  '/manifest.webmanifest',
+  '/sw.js',
+]
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   headers: () =>
     Promise.resolve([
       { source: '/:path*', headers: securityHeaders },
+      ...STATIC_FILES_OUTSIDE_PROXY.map((source) => ({
+        source,
+        headers: [{ key: 'Content-Security-Policy', value: STATIC_FILES_CSP }],
+      })),
       {
         source: '/sw.js',
         headers: [
