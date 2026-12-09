@@ -31,6 +31,7 @@ function DictationButton({ dictation }: Readonly<{ dictation: Workbench['dictati
   )
 }
 
+/** The input carries the name; the visible copy is hidden from screen readers so it is not read twice. */
 function FilePicker({
   id,
   label,
@@ -49,9 +50,10 @@ function FilePicker({
         className="visually-hidden"
         type="file"
         accept={accept}
+        aria-label={label}
         onChange={(event) => readFirstFile(event, onFile)}
       />
-      {label}
+      <span aria-hidden="true">{label}</span>
     </label>
   )
 }
