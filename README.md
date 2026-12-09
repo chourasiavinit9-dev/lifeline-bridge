@@ -148,7 +148,7 @@ Without `GEMINI_API_KEY` the app still runs in degraded, rules-only mode.
 ```bash
 npm run lint            # ESLint, zero warnings (size and complexity limits enforced)
 npm run typecheck       # strict TypeScript
-npm run test:coverage   # 393 unit and component tests, 99% branch coverage
+npm run test:coverage   # 393 unit and component tests, 100% coverage enforced
 npm run build && PW_CHANNEL=chrome npm run test:e2e   # 105 Playwright tests, external APIs faked
 npm run smoke:prod      # boots the build and checks home, health, bridge, nearby and packet
 npm run knip            # unused files, exports, dependencies

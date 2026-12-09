@@ -9,7 +9,7 @@ npm run format:check     # Prettier
 npm run lint             # ESLint, --max-warnings 0
 npm run typecheck        # tsc --noEmit (strict)
 npm run knip             # unused files, exports, dependencies
-npm run test:coverage    # Vitest: node + jsdom projects, thresholds 98.5% on branches, 95% on statements, functions and lines
+npm run test:coverage    # Vitest: node + jsdom projects, fails below 100% on statements, branches, functions or lines
 npm run build
 npm run smoke:prod       # boots the build with fake external APIs; checks home, health, bridge, nearby, packet
 PW_CHANNEL=chrome npm run test:e2e   # Playwright against `next start` + a local fake of every external API
@@ -24,7 +24,7 @@ CI ([ci.yml](.github/workflows/ci.yml)) runs everything above except `smoke:live
 | Suite                                                                              | Result                                                                                                                                                         |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unit + component (Vitest)                                                          | **393 tests in 47 files, all passing**                                                                                                                         |
-| Coverage (all of `src` except `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts`) | see [test-results.txt](test-results.txt); statements, functions and lines 100%, branches 99.86% (758 of 759), the same in three runs in a row                  |
+| Coverage (all of `src` except `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts`) | see [test-results.txt](test-results.txt); statements, branches, functions and lines all 100% (757 of 757 branches), the same in three runs in a row            |
 | End-to-end (Playwright, Chrome)                                                    | **105 tests, all passing**                                                                                                                                     |
 | axe (Chrome, WCAG 2.2 AA tags)                                                     | 0 violations at 320, 390, 820, 1280, 1920 px and landscape 844 × 390 on home and all four result states, plus the listening state at phone, tablet and desktop |
 | Production smoke (`smoke:prod`)                                                    | 6 of 6 checks pass                                                                                                                                             |
