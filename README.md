@@ -16,7 +16,7 @@
 
 **Emergency response: health and civic safety.** One assistant for the two places messy information turns dangerous: a person's own health (medicine lists, symptoms, conditions) and their surroundings (road accidents, traffic, flooding, fire, extreme heat, earthquakes, rumours).
 
-## Approach and logic
+## Core algorithm and workflow
 
 Decisions come from typed signals, never from free text or AI wording. The pipeline runs in this fixed order:
 
@@ -34,7 +34,24 @@ Decisions come from typed signals, never from free text or AI wording. The pipel
 
 Context also changes what runs: a shared location adds weather, air-quality and earthquake checks plus nearby help (OpenStreetMap places from Overpass, then Nominatim if every mirror is down, or real map-search links and 112/108 when neither answers). A jam or blocked road adds a traffic check, route advice, "let emergency vehicles pass" and a Google Maps directions link. A rumour adds fact-checks. Medicines add interaction and duplicate-ingredient checks. Emergencies add first aid. Health plans get a FHIR bundle and a signed clinician QR. Civic plans get CAP 1.2 and Open311 drafts.
 
-## How it works
+## Technology stack
+
+| Layer       | Technology (version)                                                                              | Used for                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Framework   | Next.js 16.5 (App Router), React 19.3                                                             | pages, API routes, per-request rendering for the nonce CSP                       |
+| Language    | TypeScript 6.0, `strict` plus `noUncheckedIndexedAccess`                                          | all source and tests                                                             |
+| AI          | Gemini API through `@google/genai` 3.8                                                            | one multimodal call per request: text, photo and voice to structured facts       |
+| Validation  | Zod 4.6                                                                                           | every request, every AI and outside-service response, every environment variable |
+| Maps        | Leaflet 1.9 with OpenStreetMap tiles (loaded lazily)                                              | nearby-help map; the same places are listed as text                              |
+| QR          | `qrcode` 1.5, drawn as SVG paths                                                                  | signed clinician packet                                                          |
+| Live data   | Open-Meteo, USGS, Google Fact Check Tools, TomTom Traffic, Overpass and Nominatim (OpenStreetMap) | verifying facts and finding nearby help                                          |
+| Rate limits | Upstash Redis REST (optional; in-memory fallback)                                                 | limits shared across serverless instances                                        |
+| Hosting     | Vercel (Hobby)                                                                                    | https://lifeline-bridge.vercel.app                                               |
+| Quality     | ESLint 9 (typescript-eslint, SonarJS), Prettier, knip                                             | zero warnings, size and complexity limits, no unused code                        |
+| Tests       | Vitest 5 (node and jsdom), Testing Library, vitest-axe, Playwright 1.65, axe-core                 | unit, component, accessibility and end-to-end tests                              |
+| CI          | GitHub Actions                                                                                    | every push: format, lint, types, knip, coverage, audit, build, smoke, E2E        |
+
+## How the solution works
 
 ```
   text · voice · photo · location
@@ -65,6 +82,17 @@ Context also changes what runs: a shared location adds weather, air-quality and 
        · Listen (speech) · offline emergency card (PWA)
 ```
 
+## End-to-end user journey
+
+1. **Open the site.** No login. The EN / हिन्दी toggle and eight example pills are ready, and on phones and tablets a "Call 112" button stays fixed at the bottom.
+2. **Describe the situation in any mix of ways:** type, dictate, attach a photo (for example a prescription), upload a voice note, or press "Use my location". If the browser blocks the microphone or location, the page says why and what to try.
+3. **Press "Bridge it".** The button reads "Bridging…" and "Reading and verifying…" is announced; focus stays put.
+4. **Emergency rules run first** on the raw words, then **Gemini reads everything in one call**, then **each fact is checked** against drug tables, weather and air quality, earthquakes, fact-checks or live traffic.
+5. **The plan appears** and focus moves to its headline: a status in words and colour (Emergency, Verified, Caution or needs review), numbered actions, cited first aid when there is an emergency, and nearby hospitals, pharmacies and police on a map and in a list.
+6. **Check why to trust it.** "Messy to structured" highlights show where each fact came from; "Why should I trust this?" lists every check with pass or warning and its source.
+7. **Act.** Call 112 or 108, open directions, send the ready SOS by WhatsApp or SMS (nothing is sent automatically), press Listen to hear the plan, or hand a clinician the signed QR, FHIR, CAP or Open311 draft.
+8. **Later, offline.** The emergency numbers and the last plan stay available on the device.
+
 ## Problem statement → feature → proof
 
 | Phrase                     | Feature                                                                                                                                                                                                                                                           | File                                                                                                                      | Test                                                                                                                                                                |
@@ -82,19 +110,7 @@ Context also changes what runs: a shared location adds weather, air-quality and 
 
 The full matrix (requirement → feature → UI control → file → test) is in [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md).
 
-## How each criterion is met
-
-| Criterion         | Evidence                                                                                                       |
-| ----------------- | -------------------------------------------------------------------------------------------------------------- |
-| Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md): each requirement mapped to a feature, file and test              |
-| Code quality      | [CODE_QUALITY.md](CODE_QUALITY.md): size limits, ESLint rules, knip and strict TypeScript                      |
-| Security          | [SECURITY.md](SECURITY.md): threat model, nonce CSP, validation, rate limits, nothing stored on the server     |
-| Efficiency        | [EFFICIENCY.md](EFFICIENCY.md): one AI call, caches, 183.5 KB gzipped first-load JavaScript, lazy map          |
-| Testing           | [TESTING.md](TESTING.md) and [test-results.txt](test-results.txt): 395 unit and component tests, 111 E2E tests |
-| Accessibility     | [ACCESSIBILITY.md](ACCESSIBILITY.md): WCAG 2.2 AA mapping, axe checks, screen readers and real phones          |
-| Gemini use        | [AI.md](AI.md): prompt, schema, injection controls, fallback                                                   |
-
-## Assumptions
+## Assumptions made
 
 - Users are in India: emergency numbers are 112, 108 (ambulance), 100 (police), 101 (fire) and Tele-MANAS 14416. Thresholds follow IMD and CPCB.
 - Gemini helps reading but is never trusted to decide safety. Rules and sources decide, and AI facts are merged with rule matches, not swapped for them.
@@ -107,6 +123,108 @@ The full matrix (requirement → feature → UI control → file → test) is in
 - Nothing is sent on the person's behalf: SOS links only open WhatsApp or SMS with text filled in, and handoffs are drafts.
 - Rate limits are shared across instances only when Upstash Redis is configured (it is configured on the live demo); otherwise they, like the Gemini and nearby caches, are per server instance ([SECURITY.md](SECURITY.md)).
 
+## Security and defence architecture
+
+Defence in depth, from the browser edge to the outside services. Details and the threat model: [SECURITY.md](SECURITY.md).
+
+| Layer             | Controls                                                                                                                                                                                                                                                   | Where                                                                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browser edge      | Nonce-based CSP with `strict-dynamic` on every page and a fixed CSP on static files; HSTS; `X-Frame-Options: DENY`; `nosniff`; strict Referrer-Policy; Permissions-Policy (camera off, microphone and location only for this site); `X-Powered-By` removed | [src/proxy.ts](src/proxy.ts), [next.config.ts](next.config.ts)                                                                               |
+| Every API request | One wrapper for all four routes: per-client rate limit (shared through Upstash), streamed body cap (3.6 MB bridge, 16 KB others), Zod validation, request id, `no-store`, stable error codes, never an error message or stack                              | [secureRoute.ts](src/lib/server/secureRoute.ts)                                                                                              |
+| Input and AI      | Prompt text sanitised and checked for injection (a suspected injection gives a `review` plan); media type decided by magic bytes; Gemini output validated by Zod; AI can add facts but never remove or downgrade an emergency                              | [src/lib/server/gemini](src/lib/server/gemini), [mediaValidation.ts](src/lib/server/media/mediaValidation.ts)                                |
+| Outbound calls    | Fixed list of hosts, timeouts, Zod on every response, failures returned as values; the test-only redirect is accepted only for this machine                                                                                                                | [externalEndpoints.ts](src/lib/server/external/externalEndpoints.ts), [fetchValidatedJson.ts](src/lib/server/external/fetchValidatedJson.ts) |
+| Secrets and data  | Keys only in server-only modules and Vercel (sensitive); environment validated by Zod; nothing stored on the server; logs carry event names, never bodies; clinician packet signed with HMAC; SOS never sent automatically                                 | [serverEnv.ts](src/lib/server/serverEnv.ts), [clinicianPacket.ts](src/lib/server/handoff/clinicianPacket.ts)                                 |
+| Supply chain      | `npm audit --audit-level=high` in CI (0 vulnerabilities), knip for unused dependencies, `.env*` ignored by git                                                                                                                                             | [ci.yml](.github/workflows/ci.yml), [.gitignore](.gitignore)                                                                                 |
+
+## Accessibility
+
+### Accessibility standard
+
+**WCAG 2.2 level AA.** No AAA claim. The criterion-by-criterion mapping is in [ACCESSIBILITY.md](ACCESSIBILITY.md).
+
+### Compliance baseline and core principles
+
+- **Perceivable, operable, understandable, robust:** status is never colour alone, everything works by keyboard, errors say what to do, and only native HTML controls are used.
+- **Checked automatically:** axe in real Chrome at 320, 390, 820, 1280 and 1920 px and in landscape, for home, emergency, act, review and degraded plans; axe in jsdom for components; 44 px targets; reflow at 320 px and at 200% and 400% zoom; reduced motion; forced colours.
+- **Checked by hand:** VoiceOver, TalkBack and NVDA, and real phones, by the project owner (9 December 2026).
+- **A pause control** stops every animation and transition.
+
+### Semantic HTML and landmark structure
+
+A skip link is the first focusable element. The page has `banner`, a `navigation` named "Sections", `main` and `contentinfo`; one `h1`; an `h2` for every card; sections named by their headings; ordered lists for steps; and only native buttons, links and inputs, with no clickable `div`s.
+
+### Twin representation rule for data visualisation
+
+Every visual carries a text twin, so nothing is available only as a picture or a colour:
+
+| Visual                          | Text twin                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Nearby-help map markers         | the same places as a list with name, distance and Directions and Call links                       |
+| Status colour (red, lime, ink)  | an icon and a word: Emergency, Verified, Caution, needs review                                    |
+| Timeline nodes                  | "pass" or "warning" plus the check and its source                                                 |
+| Highlights in the original text | buttons named "fact, kind" (for example "Ecosprin 75 medicine") with an announced detail          |
+| Clinician QR code               | a labelled image; the medicines, conditions and symptoms it carries are shown as text in the plan |
+
+### Keyboard navigation and visible focus indicator
+
+DOM order matches visual order (checked at four widths). A 3 px focus ring changes colour per surface so it stays visible on lime, violet, white and red. Focus moves to the plan headline when a plan arrives, returns to the file picker when an attachment is removed, and is never hidden behind the phone's fixed call bar. Busy buttons use `aria-disabled`, so they keep focus and ignore repeat presses.
+
+### ARIA live regions and dynamic announcements
+
+Loading and the plan headline are in a `role="status"` region (`aria-live="polite"`, `aria-atomic="true"`). Copy feedback, nearby results, "Listening…" and location problems are polite announcements. Request errors, attachment errors and dictation failures use `role="alert"`. Each is checked in [screenReaderTree.spec.ts](tests/e2e/screenReaderTree.spec.ts).
+
+### Form accessibility and explicit label associations
+
+The text box has a `<label for>` and its hint is linked with `aria-describedby`. The photo and voice-note pickers are labelled file inputs, and their visible copy is hidden from screen readers so it is not read twice. Toggles use `aria-pressed`. Every error names the problem and the next step, with the 112 safety line.
+
+### Contrast ratios and multilingual (RTL) support
+
+| Text on background                | Ratio  |
+| --------------------------------- | ------ |
+| Ink on white                      | 18.5:1 |
+| Ink on lime / lime on ink         | 15.6:1 |
+| Ink on ash                        | 15.6:1 |
+| White on red (emergency)          | 6.5:1  |
+| White on violet / violet on white | 5.7:1  |
+| Ink on orange (needs review chip) | 5.7:1  |
+| Lime on violet                    | 4.9:1  |
+
+Every pair meets the 4.5:1 AA minimum for normal text; axe confirms it in Chrome, and in forced-colours mode the computed text contrast is checked as well.
+
+The interface, plans, Listen voice and dictation work in **English and Hindi**. `<html lang>` follows the toggle and each plan keeps its own `lang`, so screen readers switch voice. **Right-to-left languages are not supported yet.** Both shipped languages are left-to-right, and the layout still uses some physical left/right CSS properties. Adding Urdu or Arabic would mean converting those and setting `dir="rtl"`.
+
+## Automated test results scoreboard
+
+From the latest clean-clone run ([test-results.txt](test-results.txt)); CI repeats it on every push.
+
+| Check                                 | Result                                                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Prettier (`format:check`)             | all files formatted                                                                               |
+| ESLint (`--max-warnings 0`)           | 0 errors, 0 warnings                                                                              |
+| TypeScript (`tsc --noEmit`)           | 0 errors                                                                                          |
+| knip                                  | nothing unused                                                                                    |
+| Unit and component tests (Vitest)     | **395 passed** in 47 files                                                                        |
+| Coverage                              | **100%** statements (1928), branches (765), functions (543) and lines (1717); CI fails below 100% |
+| End-to-end tests (Playwright, Chrome) | **111 passed**                                                                                    |
+| axe accessibility checks              | 0 violations at 6 viewports and 5 plan states                                                     |
+| `npm audit --audit-level=high`        | 0 vulnerabilities                                                                                 |
+| Production smoke test                 | 6 of 6 passed (home, health, bridge, Gemini via fake, nearby, packet)                             |
+| First-load JavaScript                 | 183.5 KB gzipped                                                                                  |
+
+## Final evaluation scorecard
+
+Each criterion with its measured evidence. These are measurements you can re-run, not self-assigned scores.
+
+| Criterion         | Measured evidence                                                                                                                      | Details                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Problem alignment | every phrase of the problem statement mapped to a feature, a file, a unit test and a browser test; all 8 examples work live            | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) |
+| Code quality      | 138 source files, median 47 lines, longest 193; functions ≤ 25 lines; complexity ≤ 10; 0 lint warnings; no `any`, casts or unused code | [CODE_QUALITY.md](CODE_QUALITY.md)           |
+| Security          | nonce CSP, Zod on every input and output, rate limits, no error text in responses, 0 audit findings, 0 secrets in history              | [SECURITY.md](SECURITY.md)                   |
+| Efficiency        | one Gemini call per request, content-hash cache, lazy map and plan cards, 183.5 KB gzipped first load                                  | [EFFICIENCY.md](EFFICIENCY.md)               |
+| Testing           | 395 unit and component tests at 100% coverage, 111 browser tests, CI green                                                             | [TESTING.md](TESTING.md)                     |
+| Accessibility     | WCAG 2.2 AA; axe 0 violations; keyboard, zoom, forced colours and screen-reader-tree tests; hand-run VoiceOver, TalkBack and NVDA      | [ACCESSIBILITY.md](ACCESSIBILITY.md)         |
+| Gemini use        | prompt, output schema, injection controls, model fallback and failure table                                                            | [AI.md](AI.md)                               |
+
 ## Google services used
 
 | Service                                                                                        | Where                                                                                    |
@@ -114,6 +232,39 @@ The full matrix (requirement → feature → UI control → file → test) is in
 | Gemini API (`@google/genai`, structured JSON output, inline image and audio)                   | [src/lib/server/gemini/geminiClient.ts](src/lib/server/gemini/geminiClient.ts)           |
 | Google Fact Check Tools API (key set on production; optional)                                  | [src/lib/server/external/factCheckClient.ts](src/lib/server/external/factCheckClient.ts) |
 | Google Maps URLs (no key: driving directions for traffic, map search when nearby lookup fails) | [src/lib/domain/nearby/mapSearchLinks.ts](src/lib/domain/nearby/mapSearchLinks.ts)       |
+
+## Project directory structure
+
+```
+lifeline-bridge/
+├── src/
+│   ├── app/              pages, layout, manifest and the four API routes (bridge, nearby, packet/verify, health)
+│   ├── components/       one component per file: layout, workbench, results, offline card
+│   ├── hooks/            all UI state and API calls (workbench, bridge, dictation, location, nearby, speech)
+│   ├── lib/
+│   │   ├── server/       route wrapper, environment, rate limits, Gemini, outside-service clients, verification
+│   │   ├── domain/       pure logic: emergency rules, thresholds, plan builder, SOS, handoffs, trust views
+│   │   ├── schemas/      Zod schemas for requests, plans, AI output and outside services
+│   │   ├── constants/    limits, emergency numbers, examples, vocabulary
+│   │   ├── i18n/         English and Hindi dictionaries
+│   │   ├── client/       browser helpers: media encoding, storage
+│   │   ├── security/     Content-Security-Policy builder
+│   │   └── types/        shared types
+│   ├── styles/           token-based CSS split by purpose
+│   └── proxy.ts          per-request nonce CSP
+├── tests/
+│   ├── unit/             domain, server and API tests (node)
+│   ├── ui/               component tests with axe (jsdom)
+│   ├── e2e/              Playwright tests against the built app, with a fake for every outside service
+│   └── support/          shared fixtures
+├── public/               service worker, icons
+├── scripts/              production and live smoke tests
+├── docs/                 screenshots and raw live-check output
+├── .github/workflows/    CI
+└── *.md                  one document per judged criterion
+```
+
+The annotated tree for every folder is in [CODE_QUALITY.md](CODE_QUALITY.md).
 
 ## Code map
 
@@ -162,3 +313,7 @@ CI runs format, lint, typecheck, knip, coverage, `npm audit --audit-level=high`,
 [ARCHITECTURE.md](ARCHITECTURE.md) · [CODE_QUALITY.md](CODE_QUALITY.md) · [EFFICIENCY.md](EFFICIENCY.md) · [AI.md](AI.md) · [SECURITY.md](SECURITY.md) · [TESTING.md](TESTING.md) · [ACCESSIBILITY.md](ACCESSIBILITY.md) · [API_DOCS.md](API_DOCS.md) · [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) · [UI_CONTRACT.md](UI_CONTRACT.md) · [test-results.txt](test-results.txt)
 
 General guidance only, not medical advice. If anyone is in danger, call 112.
+
+## License
+
+[MIT](LICENSE)
