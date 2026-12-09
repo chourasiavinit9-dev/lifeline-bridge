@@ -67,9 +67,9 @@ axe and Playwright can't judge how a real screen reader reads the page, the qual
 | 12  | Dictate announces "Listening…" and stops cleanly                                                                    | not yet tested         | not yet tested            | not yet tested        |
 | 13  | Offline card numbers are reachable and announced as phone links                                                     | not yet tested         | not yet tested            | not yet tested        |
 
-| Device check                                                                                | Result         |
-| ------------------------------------------------------------------------------------------- | -------------- |
-| Real phone: install as an app, go offline, open it, see emergency numbers and the last plan | not yet tested |
-| Real phone: dictation in Hindi                                                              | not yet tested |
-| Real phone: Listen reads the plan in Hindi                                                  | not yet tested |
-| Windows High Contrast (forced colours)                                                      | not yet tested |
+| Device check                                                                                | Result                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Real phone: install as an app, go offline, open it, see emergency numbers and the last plan | not yet tested                                                                                                                                                                                 |
+| Real phone: dictation in Hindi                                                              | not yet tested                                                                                                                                                                                 |
+| Real phone: Listen reads the plan in Hindi                                                  | not yet tested                                                                                                                                                                                 |
+| Windows High Contrast (forced colours)                                                      | emulated in Chrome, light and dark: status words, borders, focus ring and computed text contrast ≥ 4.5:1 ([forcedColors.spec.ts](tests/e2e/forcedColors.spec.ts)); real Windows not yet tested |
