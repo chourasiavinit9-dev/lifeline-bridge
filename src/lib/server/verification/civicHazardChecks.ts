@@ -1,4 +1,4 @@
-// Live civic checks: weather and air quality (Open-Meteo), earthquakes (USGS) and rumours (Fact Check Tools).
+// Live civic checks: weather and air quality (Open-Meteo), quakes (USGS), traffic (TomTom), rumours (Fact Check).
 import 'server-only'
 import { EARTHQUAKE_RADIUS_KM } from '@/lib/constants/limits'
 import { assessClaim, assessClaimUnchecked } from '@/lib/domain/civic/factCheckEvidence'
@@ -10,9 +10,11 @@ import {
   assessUnchecked,
   type HazardKind,
 } from '@/lib/domain/civic/hazardEvidence'
+import { assessTraffic, assessTrafficUnchecked } from '@/lib/domain/civic/trafficEvidence'
 import { combineOutcomes } from '@/lib/domain/plan/verificationOutcome'
 import { searchClaimReviews } from '@/lib/server/external/factCheckClient'
 import { getCurrentAirQuality, getDailyWeather } from '@/lib/server/external/openMeteoClient'
+import { searchTrafficIncidents } from '@/lib/server/external/tomtomClient'
 import { getNearbyEarthquakes } from '@/lib/server/external/usgsClient'
 import type {
   CivicEventKind,
@@ -63,6 +65,15 @@ async function checkClaims(claims: string[], language: Language): Promise<Verifi
   )
 }
 
+async function checkTraffic({ language, location }: CheckContext): Promise<VerificationOutcome[]> {
+  const search = await searchTrafficIncidents(location)
+  return [
+    search.kind === 'incidents'
+      ? assessTraffic(search.incidents, search.radiusKm, language)
+      : assessTrafficUnchecked(search.kind, language),
+  ]
+}
+
 interface HazardCheck {
   kind: HazardKind
   neededBy: CivicEventKind[]
@@ -109,6 +120,7 @@ export async function verifyCivicHazards(
   context: CheckContext,
 ): Promise<VerificationOutcome> {
   const checks = planLocationChecks(facts.civicEvents, context)
+  if (facts.civicEvents.includes('traffic')) checks.push(checkTraffic(context))
   if (facts.civicEvents.includes('rumour') && facts.claims.length > 0) {
     checks.push(checkClaims(facts.claims, context.language))
   }

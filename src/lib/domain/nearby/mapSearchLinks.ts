@@ -33,3 +33,17 @@ export function buildMapSearchLinks(origin: Coordinates): MapSearchLink[] {
     }
   })
 }
+
+/**
+ * Driving directions from the user in Google Maps, which shows live traffic and alternative routes.
+ * Maps URLs offer no way to exclude a place or area, so the app never claims to avoid one.
+ */
+export function buildDrivingDirectionsUrl(origin: Coordinates | undefined): string {
+  const url = new URL('https://www.google.com/maps/dir/?api=1&travelmode=driving')
+  if (origin) {
+    const latitude = origin.latitude.toFixed(COORDINATE_DECIMALS)
+    const longitude = origin.longitude.toFixed(COORDINATE_DECIMALS)
+    url.searchParams.set('origin', `${latitude},${longitude}`)
+  }
+  return url.toString()
+}

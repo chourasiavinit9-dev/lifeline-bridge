@@ -41,6 +41,10 @@ export const DICTIONARY_EN = {
   exampleVoiceHindi: 'Voice (Hindi)',
   examplePhoto: 'Prescription photo',
   exampleAccident: 'Road accident',
+  exampleTraffic: 'Traffic jam',
+  routeLink: 'Plan another route in Google Maps',
+  routeNote:
+    'Google Maps shows live traffic and other routes. It cannot be told to avoid one spot, so check the route before you go.',
   exampleFlood: 'Flooding',
   exampleHeat: 'Extreme heat',
   exampleRumour: 'Viral forward',

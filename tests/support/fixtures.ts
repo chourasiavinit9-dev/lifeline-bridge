@@ -56,6 +56,13 @@ export function stubFetchByUrl(replies: Record<string, RouteReply>) {
   return fetchMock
 }
 
+/** The URLs a stubbed fetch was asked for, in order. */
+export function requestedUrls(fetchMock: ReturnType<typeof stubFetchByUrl>): URL[] {
+  return fetchMock.mock.calls.map(
+    ([input]) => new URL(input instanceof Request ? input.url : input),
+  )
+}
+
 /** Silences structured log output in tests that exercise failure paths. */
 export function silenceLogs() {
   vi.spyOn(process.stdout, 'write').mockReturnValue(true)

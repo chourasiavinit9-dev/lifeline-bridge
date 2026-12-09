@@ -20,7 +20,7 @@ export function PlanBento({
     <div className="result-grid">
       <StatusCard plan={plan} />
       <FirstAidCard guides={plan.firstAid} />
-      <ActionList plan={plan} />
+      <ActionList plan={plan} location={location} />
       <NearbyHelpPanel state={nearby} origin={location} />
       <SosShareCard plan={plan} location={location} />
       <MessyToStructured plan={plan} />

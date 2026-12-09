@@ -43,6 +43,10 @@ export const DICTIONARY_HI: Record<DictionaryKey, string> = {
   exampleVoiceHindi: 'आवाज़ (हिंदी)',
   examplePhoto: 'पर्चे की फ़ोटो',
   exampleAccident: 'सड़क दुर्घटना',
+  exampleTraffic: 'ट्रैफ़िक जाम',
+  routeLink: 'Google Maps में दूसरा रास्ता देखें',
+  routeNote:
+    'Google Maps लाइव ट्रैफ़िक और दूसरे रास्ते दिखाता है। उसे कोई एक जगह छोड़ने को नहीं कहा जा सकता, इसलिए निकलने से पहले रास्ता जांच लें।',
   exampleFlood: 'बाढ़',
   exampleHeat: 'भीषण गर्मी',
   exampleRumour: 'वायरल फ़ॉरवर्ड',

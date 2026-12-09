@@ -1,4 +1,4 @@
-// Zod schemas for the parts of external API responses this app reads (Open-Meteo, USGS, Fact Check Tools).
+// Zod schemas for the parts of external API responses this app reads (weather, quakes, fact checks, traffic, places).
 import { z } from 'zod'
 
 export const openMeteoForecastSchema = z.object({
@@ -47,6 +47,19 @@ export const factCheckResponseSchema = z.object({
     .optional(),
 })
 
+export const tomtomIncidentsSchema = z.object({
+  incidents: z.array(
+    z.object({
+      properties: z.object({
+        iconCategory: z.number().int(),
+        magnitudeOfDelay: z.number().int().nullish(),
+        from: z.string().nullish(),
+        to: z.string().nullish(),
+      }),
+    }),
+  ),
+})
+
 const overpassPointSchema = z.object({ lat: z.number(), lon: z.number() })
 
 export const overpassResponseSchema = z.object({
@@ -62,4 +75,19 @@ export const overpassResponseSchema = z.object({
   ),
 })
 
+const numericText = z.string().transform(Number).pipe(z.number())
+
+export const nominatimSearchSchema = z.array(
+  z.object({
+    osm_type: z.enum(['node', 'way', 'relation']),
+    osm_id: z.number(),
+    lat: numericText,
+    lon: numericText,
+    type: z.string(),
+    name: z.string().optional(),
+    extratags: z.record(z.string(), z.string()).nullish(),
+  }),
+)
+
+export type NominatimPlace = z.infer<typeof nominatimSearchSchema>[number]
 export type OverpassElement = z.infer<typeof overpassResponseSchema>['elements'][number]

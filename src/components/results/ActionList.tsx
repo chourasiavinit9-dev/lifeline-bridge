@@ -1,10 +1,14 @@
 'use client'
-// The ranked actions for a plan, as a numbered list.
+// The ranked actions for a plan, as a numbered list, with a route link for traffic reports.
+import { RouteLink } from '@/components/results/RouteLink'
 import { useLanguage } from '@/hooks/useLanguage'
 import { usePlanLanguage } from '@/hooks/usePlanLanguage'
-import type { BridgePlan } from '@/lib/types/bridgeTypes'
+import type { BridgePlan, Coordinates } from '@/lib/types/bridgeTypes'
 
-export function ActionList({ plan }: Readonly<{ plan: BridgePlan }>) {
+export function ActionList({
+  plan,
+  location,
+}: Readonly<{ plan: BridgePlan; location?: Coordinates }>) {
   const { t } = useLanguage()
   const planLanguage = usePlanLanguage()
   return (
@@ -15,6 +19,7 @@ export function ActionList({ plan }: Readonly<{ plan: BridgePlan }>) {
           <li key={action.id}>{action.text}</li>
         ))}
       </ol>
+      {plan.facts.civicEvents.includes('traffic') && <RouteLink origin={location} />}
     </section>
   )
 }

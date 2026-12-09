@@ -3,7 +3,7 @@ import type { DictionaryKey } from '@/lib/i18n/dictionary'
 import type { Coordinates } from '@/lib/types/bridgeTypes'
 
 export type ExampleId =
-  'medicines' | 'voice-hindi' | 'photo' | 'accident' | 'flood' | 'heat' | 'rumour'
+  'medicines' | 'voice-hindi' | 'photo' | 'accident' | 'traffic' | 'flood' | 'heat' | 'rumour'
 
 export interface ExampleInput {
   id: ExampleId
@@ -35,6 +35,12 @@ export const EXAMPLE_INPUTS: readonly ExampleInput[] = [
     id: 'accident',
     labelKey: 'exampleAccident',
     inputType: 'text',
+    location: MUMBAI,
+  },
+  {
+    id: 'traffic',
+    labelKey: 'exampleTraffic',
+    inputType: 'location',
     location: MUMBAI,
   },
   {

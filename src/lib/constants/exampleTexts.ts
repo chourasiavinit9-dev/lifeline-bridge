@@ -8,6 +8,8 @@ export const EXAMPLE_TEXTS: Record<ExampleId, string> = {
   photo: 'Photo of my mother’s prescription',
   accident:
     'Bike accident on the flyover near Sion. Rider injured, bleeding from the head, traffic jam building up.',
+  traffic:
+    'Jam on Western Express Highway near Andheri, road blocked and an ambulance is stuck behind us.',
   flood:
     'Heavy rain since morning, water entering ground floor and the underpass is flooded. Should we move?',
   heat: 'Extreme heat today, labourer at our site is confused and very hot, not sweating.',

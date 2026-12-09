@@ -31,6 +31,7 @@ export const GET = secureRoute(
           status: 'ok',
           isAiConfigured: Boolean(readServerEnv().GEMINI_API_KEY),
           isFactCheckConfigured: Boolean(readServerEnv().FACT_CHECK_API_KEY),
+          isTrafficConfigured: Boolean(readServerEnv().TOMTOM_API_KEY),
           time: new Date().toISOString(),
         },
         requestId,

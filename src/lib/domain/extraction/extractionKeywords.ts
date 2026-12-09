@@ -43,7 +43,21 @@ export const CONDITION_KEYWORDS: readonly string[] = [
 
 export const CIVIC_EVENT_KEYWORDS: Record<CivicEventKind, readonly string[]> = {
   accident: ['accident', 'crash', 'collision', 'hit by', 'दुर्घटना', 'हादसा'],
-  traffic: ['traffic', 'jam', 'gridlock', 'जाम'],
+  traffic: [
+    'traffic',
+    'jam',
+    'gridlock',
+    'road block',
+    'roadblock',
+    'road is blocked',
+    'blocked road',
+    'highway blocked',
+    'road closed',
+    'ambulance stuck',
+    'जाम',
+    'रास्ता बंद',
+    'सड़क बंद',
+  ],
   flood: ['flood', 'waterlogging', 'water logging', 'heavy rain', 'बाढ़', 'पानी भर'],
   fire: ['fire', 'smoke', 'burning', 'आग', 'धुआं'],
   heat: ['heatwave', 'heat wave', 'heatstroke', 'extreme heat', 'लू', 'गर्मी'],

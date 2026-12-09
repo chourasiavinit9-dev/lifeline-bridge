@@ -16,6 +16,9 @@ const serverEnvSchema = z.object({
     .default('')
     .transform((list) => list.split(',').flatMap((model) => model.trim() || [])),
   FACT_CHECK_API_KEY: optionalText,
+  TOMTOM_API_KEY: optionalText,
+  /** Any value switches off the Nominatim nearby layer, as its usage policy requires to be possible. */
+  NOMINATIM_DISABLED: optionalText,
   PACKET_SIGNING_SECRET: z.string().min(MIN_SIGNING_SECRET_LENGTH).optional().catch(undefined),
   UPSTASH_REDIS_REST_URL: optionalUrl(/^https$/),
   UPSTASH_REDIS_REST_TOKEN: optionalText,

@@ -35,6 +35,7 @@ const evidenceKindSchema = z.enum([
   'airQuality',
   'earthquake',
   'factCheck',
+  'traffic',
   'curatedGuidance',
 ])
 export const evidenceStatusSchema = z.enum([

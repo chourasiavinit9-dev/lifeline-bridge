@@ -40,8 +40,15 @@ const CIVIC_GUIDANCE: Record<CivicEventKind, GuidanceStep[]> = {
     {
       kind: 'do',
       text: {
-        en: 'Keep the left lane clear for ambulances and avoid the jammed route.',
-        hi: 'एम्बुलेंस के लिए बायीं लेन खाली रखें और जाम वाले रास्ते से बचें।',
+        en: 'Take another route or delay your trip; stay away from the jammed or blocked stretch.',
+        hi: 'दूसरा रास्ता लें या यात्रा टालें; जाम या बंद हिस्से से दूर रहें।',
+      },
+    },
+    {
+      kind: 'do',
+      text: {
+        en: 'Let emergency vehicles pass: move to the side as soon as it is safe and leave a clear lane.',
+        hi: 'आपातकालीन वाहनों को निकलने दें: सुरक्षित होते ही किनारे हटें और एक लेन खाली छोड़ें।',
       },
     },
   ],

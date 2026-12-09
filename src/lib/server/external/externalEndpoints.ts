@@ -12,6 +12,8 @@ const EXTERNAL_SERVICES = {
   overpassCoffee: 'https://overpass.private.coffee',
   overpassMailRu: 'https://maps.mail.ru/osm/tools/overpass',
   overpassRu: 'https://overpass.openstreetmap.ru',
+  tomtom: 'https://api.tomtom.com',
+  nominatim: 'https://nominatim.openstreetmap.org',
   gemini: 'https://generativelanguage.googleapis.com',
 } as const
 
