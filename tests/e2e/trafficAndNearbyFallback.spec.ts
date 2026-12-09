@@ -20,6 +20,12 @@ test('a traffic jam is checked against TomTom and gets route advice and a report
     'href',
     /traffic_signal_or_jam/,
   )
+  const routeLink = page.getByRole('link', { name: 'Plan another route in Google Maps' })
+  // Layout height, so the card's entrance animation (a brief 0.98 scale) does not affect the measure.
+  const height = await routeLink.evaluate((link) =>
+    link instanceof HTMLElement ? link.offsetHeight : 0,
+  )
+  expect(height).toBeGreaterThanOrEqual(44)
   await expectNoAxeViolations(page)
 })
 

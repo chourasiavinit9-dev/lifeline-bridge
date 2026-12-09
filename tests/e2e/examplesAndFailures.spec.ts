@@ -1,4 +1,4 @@
-// Claimed features seen working in the built app: live civic sources, cache, handoffs, sharing and failure states.
+// Every example pill, the live civic sources, cache, handoffs, sharing and failure states in the built app.
 import { bridgeExample, bridgeText, expect, expectNoAxeViolations, test } from './support/appTest'
 
 const ONE_MEGABYTE = 1_048_576
