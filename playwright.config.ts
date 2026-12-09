@@ -31,6 +31,7 @@ export default defineConfig({
         GEMINI_API_KEY: 'e2e-test-key',
         GEMINI_MODEL: 'e2e-primary,e2e-backup',
         FACT_CHECK_API_KEY: 'e2e-fact-key',
+        TOMTOM_API_KEY: 'e2e-tomtom-key',
         PACKET_SIGNING_SECRET: 'e2e-signing-secret-that-is-long-enough',
         EXTERNAL_API_BASE_URL_OVERRIDE: fakeApiBaseUrl,
       },

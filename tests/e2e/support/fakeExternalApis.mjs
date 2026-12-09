@@ -1,4 +1,4 @@
-// Local stand-in for every external API (Gemini, Open-Meteo, USGS, Overpass, Fact Check) used by E2E runs.
+// Local stand-in for every external API (Gemini, Open-Meteo, USGS, Overpass, Nominatim, TomTom, Fact Check) used by E2E runs.
 import http from 'node:http'
 import { handleGenerateContent } from './fakeGemini.mjs'
 
@@ -34,11 +34,24 @@ const OVERPASS_PLACES = [
   },
 ]
 
-/** Locations south of 30°S simulate every Overpass mirror being down (only the main fake mirror exists). */
-function isOutageArea(rawBody) {
+/**
+ * Overpass is down south of 30°S (where Nominatim is down too, so nothing live answers) and north of 60°N
+ * (where Nominatim still answers, to exercise that fallback).
+ */
+function isOverpassOutage(rawBody) {
   const query = new URLSearchParams(rawBody).get('data') ?? ''
   const [, latitude = '0'] = /around:\d+,([-\d.]+),/.exec(query) ?? []
-  return Number(latitude) < -30
+  return Number(latitude) < -30 || Number(latitude) > 60
+}
+
+/** One hospital in the middle of the requested box, only for the hospital search. */
+function buildNominatimResponse(url) {
+  const [west, south, east, north] = (url.searchParams.get('viewbox') ?? '').split(',').map(Number)
+  if (north < -30) return json({ error: 'at capacity' }, 502)
+  if (url.searchParams.get('q') !== '[hospital]') return json([])
+  const position = { lat: String((south + north) / 2), lon: String((west + east) / 2 + 0.001) }
+  const place = { osm_type: 'node', osm_id: 201, type: 'hospital', name: 'Backup Map Hospital' }
+  return json([{ ...place, ...position, extratags: null }])
 }
 
 function buildOverpassResponse(rawBody) {
@@ -67,9 +80,23 @@ const routes = {
       ],
     }),
   'POST /overpass/api/interpreter': ({ rawBody }) =>
-    isOutageArea(rawBody)
+    isOverpassOutage(rawBody)
       ? json({ error: 'at capacity' }, 502)
       : json(buildOverpassResponse(rawBody)),
+  'GET /nominatim/search': ({ url }) => buildNominatimResponse(url),
+  'GET /tomtom/traffic/services/5/incidentDetails': () =>
+    json({
+      incidents: [
+        {
+          properties: {
+            iconCategory: 6,
+            magnitudeOfDelay: 3,
+            from: 'Test Flyover',
+            to: 'Test Junction',
+          },
+        },
+      ],
+    }),
   'GET /factCheck/v1alpha1/claims:search': () =>
     json({
       claims: [
