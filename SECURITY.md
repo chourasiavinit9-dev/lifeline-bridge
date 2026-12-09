@@ -70,6 +70,7 @@ CI and E2E never call these: every host is redirected to a local fake server, an
 
 - **Nothing is stored on the server.** No database, no files, no request bodies in logs. Logs are structured JSON with event names, status codes and request ids.
 - The AI cache holds extraction results in memory for 30 minutes, keyed by a hash.
+- Nearby-help results are cached in memory, keyed by the location rounded to about 110 m: 10 minutes as fresh, 24 hours as the stale fallback and for Nominatim answers.
 - The browser keeps only the language choice, the "Pause animations" choice and the last plan (without source text or handoffs) in `localStorage`, for the offline card.
 
 ## Third-party usage rules
