@@ -58,6 +58,7 @@ client
 - **A plan owns its context.** It keeps the coordinates and language it was made with, so nearby help, map links, the SOS message and the Listen voice cannot change under the person. An example's demo city is labelled "Example location" and is dropped as soon as they type, dictate, attach a file or pick an example without one.
 - **Nominatim only as a fallback.** Its public server is a shared, volunteer-funded resource, so it is asked only when Overpass fails, within its usage policy, and one request that fails ends that lookup ([nominatimClient.ts](src/lib/server/external/nominatimClient.ts)).
 - **A browser refusal is explained, not swallowed.** A blocked location or microphone, a timeout or silence each shows its own message with what to try; a precise position that times out is retried once as a coarse one ([useGeolocation.ts](src/hooks/useGeolocation.ts), [useDictation.ts](src/hooks/useDictation.ts)).
+- **An example finishes loading before it is sent.** Example text and the example photo load lazily; a press of Bridge it before they arrive waits for them instead of sending a half-filled request ([useWorkbench.ts](src/hooks/useWorkbench.ts)).
 - **No invented traffic.** TomTom's empty list leaves a report unverified rather than "clear", and the Maps link opens directions without claiming to avoid anything.
 - **Hydration-safe browser features.** Speech, share, language and connectivity are read with `useSyncExternalStore`, so the server and the first client render match.
 
