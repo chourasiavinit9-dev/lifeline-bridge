@@ -100,9 +100,11 @@ describe('SosShareCard', () => {
     renderWithLanguage(<SosShareCard plan={buildEmergencyPlan()} location={undefined} />)
     fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
     expect(await screen.findByText('Copied')).toBeInTheDocument()
-    act(() => {
-      vi.advanceTimersByTime(2100)
-    })
+    // The two-second timer starts in an effect; let it run before moving the clock.
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+    expect(screen.getByText('Copied')).toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(1100))
     expect(screen.queryByText('Copied')).not.toBeInTheDocument()
     vi.useRealTimers()
   })
