@@ -52,7 +52,7 @@ Dependencies point one way: route → service → domain. ESLint (`no-restricted
 | Measure                                              | Value                                      |
 | ---------------------------------------------------- | ------------------------------------------ |
 | TypeScript source files in `src`                     | 138                                        |
-| Median file length                                   | 45 lines                                   |
+| Median file length                                   | 47 lines                                   |
 | Longest source file                                  | 193 lines                                  |
 | Longest function (blank lines and comments excluded) | at most 25 lines (ESLint limit)            |
 | Stylesheets                                          | 10, the longest 239 lines                  |
