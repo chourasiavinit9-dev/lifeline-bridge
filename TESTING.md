@@ -100,6 +100,7 @@ Gzip of every `<script src>` on `/` from `next start`, measured locally after ea
 | With each plan keeping its own location and language      | 8       | 182.6 KB (app chunk 10.4 KB) |
 | With traffic reports and the eighth example               | 8       | 182.7 KB (app chunk 10.5 KB) |
 | With location and dictation failure messages              | 8       | 183.3 KB (app chunk 11.1 KB) |
+| With examples that finish loading before sending          | 8       | 183.5 KB (app chunk 11.3 KB) |
 
 ## What is not covered
 
