@@ -3,6 +3,7 @@ import {
   CIVIC_EVENT_KEYWORDS,
   CLAIM_CUES,
   CONDITION_KEYWORDS,
+  EXACT_KEYWORD_PATTERNS,
   SYMPTOM_KEYWORDS,
 } from '@/lib/domain/extraction/extractionKeywords'
 import { CIVIC_EVENT_KINDS } from '@/lib/constants/domainVocabulary'
@@ -25,6 +26,8 @@ function escapeRegExp(text: string): string {
  * a medicine keyword takes a strength suffix instead. Devanagari keywords match as plain substrings.
  */
 function buildKeywordPattern(keyword: string, suffix?: string): RegExp {
+  const exact = EXACT_KEYWORD_PATTERNS[keyword]
+  if (exact) return new RegExp(exact, 'i')
   const isLatin = /^[\x20-\x7e]+$/.test(keyword)
   const body = escapeRegExp(keyword) + (suffix ?? WORD_ENDING)
   return new RegExp(isLatin ? `\\b${body}\\b` : escapeRegExp(keyword), 'i')

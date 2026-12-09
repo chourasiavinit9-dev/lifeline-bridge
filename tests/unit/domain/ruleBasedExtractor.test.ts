@@ -46,3 +46,26 @@ describe('extractFactsWithRules', () => {
     expect(extractFactsWithRules('  a\n\n b  ').summary).toBe('a b')
   })
 })
+
+describe('words that only look like a rumour or a traffic jam', () => {
+  it.each([
+    'Dadi has viral fever since 2 days',
+    'He is bending forward with chest pain',
+    'Looking forward to your advice, my father has diabetes',
+    'James from Jamnagar has a cough',
+    'She ate jamun and is vomiting',
+    'जामुन खाने के बाद उल्टी हो रही है',
+  ])('reports no civic event for "%s"', (text) => {
+    expect(extractFactsWithRules(text).civicEvents).toEqual([])
+  })
+
+  it.each([
+    ['traffic', 'traffic jammed near Sion'],
+    ['traffic', 'हाईवे पर लंबा जाम है'],
+    ['rumour', 'This message is going viral, is it true?'],
+    ['rumour', 'Got this forwarded to me about the water supply'],
+    ['rumour', 'Forward: drinking kerosene cures fever'],
+  ])('still reports %s for "%s"', (event, text) => {
+    expect(extractFactsWithRules(text).civicEvents).toContain(event)
+  })
+})
