@@ -19,6 +19,14 @@ describe('externalEndpoints', () => {
       'http://127.0.0.1:4010/usgs/feed?a=1',
     )
   })
+
+  it.each(['https://attacker.example', 'http://127.0.0.1.attacker.example', 'file:///tmp/fake'])(
+    'ignores an override that is not on this machine: %s',
+    (override) => {
+      vi.stubEnv('EXTERNAL_API_BASE_URL_OVERRIDE', override)
+      expect(getServiceBaseUrl('gemini')).toBe('https://generativelanguage.googleapis.com')
+    },
+  )
 })
 
 describe('fetchValidatedJson', () => {

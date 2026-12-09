@@ -64,7 +64,7 @@ The client key is the first `x-forwarded-for` hop (on Vercel the platform sets t
 | your Upstash Redis REST host (only if configured)                                                                                    | shared rate-limit counters                                                                                                                                          |
 | `tile.openstreetmap.org` (browser)                                                                                                   | map tiles only (`img-src`)                                                                                                                                          |
 
-CI and E2E never call these: every host is redirected to a local fake server, and the browser blocks the tile host.
+CI and E2E never call these: every host is redirected to a local fake server, and the browser blocks the tile host. The redirect (`EXTERNAL_API_BASE_URL_OVERRIDE`) is accepted only for `localhost`, `127.0.0.1` or `[::1]`; any other value is ignored.
 
 ## Data handling
 

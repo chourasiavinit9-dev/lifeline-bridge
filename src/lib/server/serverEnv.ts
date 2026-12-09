@@ -6,7 +6,9 @@ import { logger } from '@/lib/server/logger'
 const MIN_SIGNING_SECRET_LENGTH = 16
 
 const optionalText = z.string().trim().min(1).optional().catch(undefined)
-const optionalUrl = (protocol: RegExp) => z.url({ protocol }).optional().catch(undefined)
+const optionalUrl = (protocol: RegExp, hostname?: RegExp) =>
+  z.url({ protocol, hostname }).optional().catch(undefined)
+const LOOPBACK_HOST = /^(?:localhost|127\.0\.0\.1|\[::1\])$/
 
 const serverEnvSchema = z.object({
   GEMINI_API_KEY: optionalText,
@@ -22,8 +24,8 @@ const serverEnvSchema = z.object({
   PACKET_SIGNING_SECRET: z.string().min(MIN_SIGNING_SECRET_LENGTH).optional().catch(undefined),
   UPSTASH_REDIS_REST_URL: optionalUrl(/^https$/),
   UPSTASH_REDIS_REST_TOKEN: optionalText,
-  /** Used by tests only, to point every outbound service at a local fake. */
-  EXTERNAL_API_BASE_URL_OVERRIDE: optionalUrl(/^https?$/),
+  /** Used by tests only, to point every outbound service at a fake on this machine. */
+  EXTERNAL_API_BASE_URL_OVERRIDE: optionalUrl(/^https?$/, LOOPBACK_HOST),
 })
 
 type ServerEnv = z.infer<typeof serverEnvSchema>
