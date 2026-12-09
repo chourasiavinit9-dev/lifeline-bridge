@@ -1,4 +1,4 @@
-// Nearby help service: Overpass lookup with a fresh cache and a stale-while-error cache per ~110 m cell.
+// Nearby help service: Overpass, then Nominatim, with a fresh cache and a stale-while-error cache per ~110 m cell.
 import 'server-only'
 import {
   MAX_NEARBY_PLACES,
@@ -9,6 +9,7 @@ import {
 } from '@/lib/constants/limits'
 import { toNearbyPlaces } from '@/lib/domain/nearby/nearbyPlaces'
 import type { NearbyPlace, NearbyResponse } from '@/lib/schemas/nearbySchemas'
+import { fetchNominatimElements } from '@/lib/server/external/nominatimClient'
 import { fetchOverpassElements } from '@/lib/server/external/overpassClient'
 import { LruCache } from '@/lib/server/lruCache'
 import type { Coordinates } from '@/lib/types/bridgeTypes'
@@ -39,15 +40,25 @@ const respond = (
   ...flags,
 })
 
+const METRES_PER_KM = 1000
+
+/** Overpass mirrors first; Nominatim only when all of them fail. */
+async function searchLiveSources(location: Coordinates) {
+  return (
+    (await fetchOverpassElements(location, NEARBY_SEARCH_RADIUS_METRES)) ??
+    (await fetchNominatimElements(location, NEARBY_SEARCH_RADIUS_METRES / METRES_PER_KM))
+  )
+}
+
 /**
- * Layers: fresh cache (10 min) → Overpass mirrors → last good answer for this area (24 h, marked stale) →
+ * Layers: fresh cache (10 min) → Overpass mirrors → Nominatim → last good answer for this area (24 h, marked stale) →
  * isUnavailable, which makes the UI offer map-search links and emergency numbers instead.
  */
 export async function getNearbyHelp(location: Coordinates): Promise<NearbyResponse> {
   const cacheKey = buildCacheKey(location)
   const fresh = freshCache.get(cacheKey)
   if (fresh) return respond(fresh, { isFromCache: true })
-  const elements = await fetchOverpassElements(location, NEARBY_SEARCH_RADIUS_METRES)
+  const elements = await searchLiveSources(location)
   if (elements) {
     const places = toNearbyPlaces(elements, location, MAX_NEARBY_PLACES)
     freshCache.set(cacheKey, places)

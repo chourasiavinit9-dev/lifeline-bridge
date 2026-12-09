@@ -5,7 +5,7 @@ import type { AiExtraction } from '@/lib/schemas/aiExtractionSchema'
 import type { GeminiCallOutcome } from '@/lib/server/gemini/geminiClient'
 import { logger } from '@/lib/server/logger'
 import { readServerEnv } from '@/lib/server/serverEnv'
-import { waitFor } from '@/lib/server/waitFor'
+import { waitFor } from '@/lib/server/pacing'
 
 /**
  * Checked live on 8 Dec 2026: all four answer; each has its own free-tier quota, and flash-lite answered most

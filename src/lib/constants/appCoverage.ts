@@ -9,7 +9,7 @@ const LIVE_SOURCES = [
   'Open-Meteo',
   'USGS',
   'Google Fact Check Tools',
-  'OpenStreetMap Overpass',
+  'OpenStreetMap (Overpass and Nominatim)',
 ] as const
 
 export const COVERAGE_COUNTS = {
