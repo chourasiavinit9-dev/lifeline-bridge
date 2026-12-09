@@ -21,7 +21,7 @@ export default defineConfig({
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/app/layout.tsx', 'src/app/page.tsx', 'src/app/manifest.ts', 'src/proxy.ts'],
       reporter: ['text-summary', 'text'],
-      thresholds: { branches: 98.5, lines: 95, functions: 95, statements: 95 },
+      thresholds: { branches: 100, lines: 100, functions: 100, statements: 100 },
     },
     projects: [
       {

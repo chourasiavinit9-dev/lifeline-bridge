@@ -58,10 +58,9 @@ function findClaims(text: string): string[] {
     .map((sentence) => sentence.slice(0, MAX_CLAIM_CHARACTERS))
 }
 
+/** The pattern's one capture group is required, so each match yields exactly one place name. */
 function findPlaces(text: string): string[] {
-  return [
-    ...new Set([...text.matchAll(PLACE_PATTERN)].map((match) => match[1] ?? '').filter(Boolean)),
-  ]
+  return [...new Set([...text.matchAll(PLACE_PATTERN)].flatMap((match) => match.slice(1, 2)))]
 }
 
 /** Extracts structured facts using only curated keywords; every fact is an exact substring of the input. */
