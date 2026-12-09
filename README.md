@@ -195,21 +195,44 @@ The interface, plans, Listen voice and dictation work in **English and Hindi**. 
 
 ## Automated test results scoreboard
 
-From the latest clean-clone run ([test-results.txt](test-results.txt)); CI repeats it on every push.
+From the latest run on 9 December 2026 (`npm run test:coverage` and `npm run test:e2e` with Chrome; the clean-clone log is [test-results.txt](test-results.txt)). CI repeats both on every push.
 
-| Check                                 | Result                                                                                            |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Prettier (`format:check`)             | all files formatted                                                                               |
-| ESLint (`--max-warnings 0`)           | 0 errors, 0 warnings                                                                              |
-| TypeScript (`tsc --noEmit`)           | 0 errors                                                                                          |
-| knip                                  | nothing unused                                                                                    |
-| Unit and component tests (Vitest)     | **395 passed** in 47 files                                                                        |
-| Coverage                              | **100%** statements (1928), branches (765), functions (543) and lines (1717); CI fails below 100% |
-| End-to-end tests (Playwright, Chrome) | **111 passed**                                                                                    |
-| axe accessibility checks              | 0 violations at 6 viewports and 5 plan states                                                     |
-| `npm audit --audit-level=high`        | 0 vulnerabilities                                                                                 |
-| Production smoke test                 | 6 of 6 passed (home, health, bridge, Gemini via fake, nearby, packet)                             |
-| First-load JavaScript                 | 183.5 KB gzipped                                                                                  |
+**Unit and component tests** (Vitest 5.1)
+
+| Test suite                                        | Purpose                                                                                                                                                                                                                           | Tests   | Status                  |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------------- |
+| [tests/unit/domain](tests/unit/domain) (12 files) | Emergency rules, keyword extraction, drug interactions, IMD and CPCB thresholds, hazard evidence, plan builder, first aid, handoffs, SOS, trust views                                                                             | 110     | ✅ 110 / 110 passed     |
+| [tests/unit/server](tests/unit/server) (17 files) | Gemini client, model fallback and cache, prompt safety and media checks, every outside-service client (Open-Meteo, USGS, Fact Check, TomTom, Overpass, Nominatim), verification, rate limits, request body caps, CSP, environment | 170     | ✅ 170 / 170 passed     |
+| [tests/unit/api](tests/unit/api) (2 files)        | Bridge and health routes end to end through the route wrapper                                                                                                                                                                     | 10      | ✅ 10 / 10 passed       |
+| [tests/ui](tests/ui) (16 files)                   | Components and hooks with axe: workbench, dictation, location, examples, results, map and cards, share and Listen, offline card, language, error boundary                                                                         | 105     | ✅ 105 / 105 passed     |
+| **Total**                                         | **47 files; coverage 100% of statements (1928), branches (765), functions (543) and lines (1717), enforced**                                                                                                                      | **395** | **✅ 395 / 395 passed** |
+
+**Browser tests** (Playwright 1.65, Chrome, every outside service faked)
+
+| Test suite                                                                                                                                                                                                 | Purpose                                                                                                                                                                      | Tests   | Status                  |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------------- |
+| [accessibility.spec.ts](tests/e2e/accessibility.spec.ts)                                                                                                                                                   | axe at 320, 390, 820, 1280 and 1920 px and landscape, for home and every plan state                                                                                          | 30      | ✅ 30 / 30 passed       |
+| [examplesAndFailures.spec.ts](tests/e2e/examplesAndFailures.spec.ts)                                                                                                                                       | All 8 example pills, fact-check, earthquake, cache, clinician QR, SOS copy, oversized and rate-limited requests, a failing chunk                                             | 16      | ✅ 16 / 16 passed       |
+| [uiFlows.spec.ts](tests/e2e/uiFlows.spec.ts)                                                                                                                                                               | Happy path, AI down, 503 fallback, emergency, photo, voice note, nearby help and its fallback, Hindi, highlights, timeline, Listen, keyboard only, offline card              | 15      | ✅ 15 / 15 passed       |
+| [a11yBehaviour.spec.ts](tests/e2e/a11yBehaviour.spec.ts)                                                                                                                                                   | Focus and announcements, 44 px targets, 200% and 400% zoom, reduced motion                                                                                                   | 12      | ✅ 12 / 12 passed       |
+| [screenReaderTree.spec.ts](tests/e2e/screenReaderTree.spec.ts)                                                                                                                                             | The 13-row screen-reader checklist, read from the accessibility tree                                                                                                         | 6       | ✅ 6 / 6 passed         |
+| [geminiApi.spec.ts](tests/e2e/geminiApi.spec.ts)                                                                                                                                                           | Happy path, 503 fallback to the backup model, AI down to rules, medicines read from a photo, an emergency heard in a voice note                                              | 5       | ✅ 5 / 5 passed         |
+| [headerFocusOrder.spec.ts](tests/e2e/headerFocusOrder.spec.ts)                                                                                                                                             | Header focus order matches the layout at four widths                                                                                                                         | 4       | ✅ 4 / 4 passed         |
+| [bridgeApi.spec.ts](tests/e2e/bridgeApi.spec.ts), [lifeSavingApi.spec.ts](tests/e2e/lifeSavingApi.spec.ts)                                                                                                 | Chest pain is always an emergency, a flood report checked against IMD, a generic 400 for invalid input, nearby places, first aid and health handoffs, CAP and Open311 drafts | 6       | ✅ 6 / 6 passed         |
+| [securityHeaders.spec.ts](tests/e2e/securityHeaders.spec.ts)                                                                                                                                               | Nonce CSP on pages, fixed CSP on static files, hardening headers, `no-store`                                                                                                 | 3       | ✅ 3 / 3 passed         |
+| [focusKept.spec.ts](tests/e2e/focusKept.spec.ts), [focusNotObscured.spec.ts](tests/e2e/focusNotObscured.spec.ts)                                                                                           | Focus stays on Bridge it when a request fails, a second press sends nothing, focus never hides behind the phone call bar                                                     | 5       | ✅ 5 / 5 passed         |
+| [forcedColors.spec.ts](tests/e2e/forcedColors.spec.ts), [motionToggle.spec.ts](tests/e2e/motionToggle.spec.ts)                                                                                             | High Contrast in light and dark; the pause-animations toggle stops every loop and is a 44 px target                                                                          | 4       | ✅ 4 / 4 passed         |
+| [permissionFailures.spec.ts](tests/e2e/permissionFailures.spec.ts), [trafficAndNearbyFallback.spec.ts](tests/e2e/trafficAndNearbyFallback.spec.ts), [planLocation.spec.ts](tests/e2e/planLocation.spec.ts) | Blocked location and microphone; TomTom traffic and the Nominatim fallback; a plan keeping its location                                                                      | 5       | ✅ 5 / 5 passed         |
+| **Total**                                                                                                                                                                                                  | **17 spec files**                                                                                                                                                            | **111** | **✅ 111 / 111 passed** |
+
+**Static checks and build**
+
+| Check                                                   | Result               |
+| ------------------------------------------------------- | -------------------- |
+| Prettier, ESLint (`--max-warnings 0`), TypeScript, knip | ✅ 0 issues          |
+| `npm audit --audit-level=high`                          | ✅ 0 vulnerabilities |
+| Production smoke test (`npm run smoke:prod`)            | ✅ 6 / 6 passed      |
+| First-load JavaScript                                   | 183.5 KB gzipped     |
 
 ## Final evaluation scorecard
 
