@@ -140,8 +140,21 @@ Notes:
 - **Gemini:** all eleven submissions were read by `gemini-3.5-flash-lite`. In an earlier run on 8 December the free-tier quota ran out partway and four examples fell back to keyword rules, saying so on screen; heavy back-to-back use can still do that.
 - **Voice note:** this time Gemini returned no transcript (`heard: ""`). The emergency rules still fired, on the symptoms it extracted, but there was no heard text to highlight.
 - **Nearby help:** real places at Mumbai (19.076, 72.8777 and 19.1197, 72.8468) and Delhi. Only hospitals, pharmacies and police came back, which matches the Nominatim layer (Overpass would also list clinics and fire stations); the response does not name its source, so that is an inference.
-- **Traffic:** no TomTom key is set on the demo, so reports say they are unverified. The TomTom path has been exercised only against the local fake.
+- **Traffic:** this run was made before a TomTom key was added, so reports said unverified. A second run is recorded below.
 - **Fact Check:** the key works; the viral-forward claim has no published review, so it is shown as unverified with that reason.
+
+### After adding the TomTom key and Upstash Redis (9 December 2026)
+
+`/api/health` then reported `isTrafficConfigured: true`. One more live "Traffic jam" run in Chrome, at Mumbai (19.1197, 72.8468), with the console watched:
+
+```
+http=200 status=act aiMode=gemini events=traffic+accident
+traffic evidence: status=warning | TomTom lists 149 current incident(s) within about 5 km, for example: road closed (Guru Nanak Marg → 28th Road).
+route link shown: true
+console errors: 0
+```
+
+TomTom's free key does cover the Traffic Incidents API. In a large city the count is always high, so the report names the single worst incident instead of listing them all. The Upstash variables are set on the demo and requests succeed; the counters themselves were not inspected from here.
 
 ## Efficiency measurement
 
@@ -157,11 +170,10 @@ Gzip of every `<script src>` on `/` from `next start`, measured locally after ea
 
 ## What is not covered
 
-| Gap                                                 | Why                                                | How to check                                         |
-| --------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
-| Gemini on every CI run                              | CI must not call Gemini or spend a key             | `npm run smoke:live` (output above)                  |
-| TomTom with a real key                              | no `TOMTOM_API_KEY` yet                            | add it in Vercel, then press "Traffic jam"           |
-| Shared (Upstash) rate limits live                   | Upstash is not configured on the demo              | set the two env vars in Vercel                       |
-| Real Web Speech recognition and voices              | needs a microphone and OS voices                   | manual check in [ACCESSIBILITY.md](ACCESSIBILITY.md) |
-| Screen readers and real phones                      | not automatable here                               | checklist in [ACCESSIBILITY.md](ACCESSIBILITY.md)    |
-| `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts` | framework entry files; excluded from unit coverage | covered by E2E and `smoke:prod`                      |
+| Gap                                                 | Why                                                | How to check                                          |
+| --------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------- |
+| Gemini on every CI run                              | CI must not call Gemini or spend a key             | `npm run smoke:live` (output above)                   |
+| Upstash counters seen in the database               | no access to the Upstash console from here         | open the database's Data Browser after a few requests |
+| Real Web Speech recognition and voices              | needs a microphone and OS voices                   | manual check in [ACCESSIBILITY.md](ACCESSIBILITY.md)  |
+| Screen readers and real phones                      | not automatable here                               | checklist in [ACCESSIBILITY.md](ACCESSIBILITY.md)     |
+| `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts` | framework entry files; excluded from unit coverage | covered by E2E and `smoke:prod`                       |

@@ -105,7 +105,7 @@ The full matrix (requirement → feature → UI control → file → test) is in
 - Google Maps links cannot be told to avoid a place, so the route link opens directions for the person to choose from; the app does not claim to reroute them.
 - Nominatim is used only as a person-triggered fallback, within [its usage policy](https://operations.osmfoundation.org/policies/nominatim/): identified, cached 24 h, at most 1 request a second per server instance, and `NOMINATIM_DISABLED` switches it off.
 - Nothing is sent on the person's behalf: SOS links only open WhatsApp or SMS with text filled in, and handoffs are drafts.
-- Rate limits are shared across instances only when Upstash Redis is configured (it is not on the live demo yet); otherwise they, like the Gemini and nearby caches, are per server instance ([SECURITY.md](SECURITY.md)).
+- Rate limits are shared across instances only when Upstash Redis is configured (it is configured on the live demo); otherwise they, like the Gemini and nearby caches, are per server instance ([SECURITY.md](SECURITY.md)).
 
 ## Google services used
 
