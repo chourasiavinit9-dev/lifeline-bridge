@@ -43,6 +43,35 @@ const correctnessRules = {
   ],
 }
 
+/** Which folders a layer must never import from (see the layer rules in CODE_QUALITY.md). */
+const layerRule = (files, forbidden, reason) => ({
+  files,
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      { patterns: [{ group: forbidden.map((folder) => `@/${folder}/*`), message: reason }] },
+    ],
+  },
+})
+
+const layerRules = [
+  layerRule(
+    ['src/lib/domain/**'],
+    ['lib/server', 'lib/client', 'components', 'hooks'],
+    'Domain code is pure: it imports no server, browser or UI code.',
+  ),
+  layerRule(
+    ['src/components/**', 'src/hooks/**', 'src/lib/client/**'],
+    ['lib/server'],
+    'Browser code reaches the server only through the API routes.',
+  ),
+  layerRule(
+    ['src/lib/server/**', 'src/app/api/**'],
+    ['components', 'hooks', 'lib/client'],
+    'Server code imports no browser or UI code.',
+  ),
+]
+
 export default tseslint.config(
   {
     ignores: [
@@ -96,5 +125,6 @@ export default tseslint.config(
       },
     },
   },
+  ...layerRules,
   prettierConfig,
 )
