@@ -4,7 +4,10 @@ import type { SubmitEvent } from 'react'
 import { InputTools, PHOTO_INPUT_ID, VOICE_INPUT_ID } from '@/components/workbench/InputTools'
 import { useLanguage } from '@/hooks/useLanguage'
 import type { Workbench } from '@/hooks/useWorkbench'
+import type { DictationFailure } from '@/hooks/useDictation'
+import type { LocationFailure } from '@/hooks/useGeolocation'
 import { MAX_TEXT_CHARACTERS } from '@/lib/constants/limits'
+import type { DictionaryKey } from '@/lib/i18n/dictionary'
 
 type WorkbenchProps = Readonly<{ workbench: Workbench }>
 
@@ -52,10 +55,43 @@ function AttachmentChips({ workbench }: WorkbenchProps) {
   )
 }
 
+const LOCATION_FAILURE_MESSAGES: Record<LocationFailure, DictionaryKey> = {
+  blocked: 'locationBlocked',
+  noSignal: 'locationNoSignal',
+  timedOut: 'locationTimedOut',
+  unsupported: 'locationUnsupported',
+}
+
+const DICTATION_FAILURE_MESSAGES: Record<DictationFailure, DictionaryKey> = {
+  blocked: 'dictationBlocked',
+  noSpeech: 'dictationNoSpeech',
+  noMicrophone: 'dictationNoMicrophone',
+  offline: 'dictationOffline',
+  failed: 'dictationFailed',
+}
+
+/** Why dictation or location did not work: an alert for dictation, a polite status for location. */
+function PermissionMessages({ workbench }: WorkbenchProps) {
+  const { t } = useLanguage()
+  const { location } = workbench.geolocation
+  const { failure } = workbench.dictation
+  return (
+    <>
+      {failure && (
+        <p role="alert" className="field-error">
+          {t(DICTATION_FAILURE_MESSAGES[failure])}
+        </p>
+      )}
+      <p className="field-note" role="status">
+        {location.phase === 'unavailable' ? t(LOCATION_FAILURE_MESSAGES[location.reason]) : ''}
+      </p>
+    </>
+  )
+}
+
 function WorkbenchStatus({ workbench }: WorkbenchProps) {
   const { t } = useLanguage()
   const { attachmentError } = workbench.media
-  const isLocationUnavailable = workbench.geolocation.location.phase === 'unavailable'
   return (
     <>
       {attachmentError && (
@@ -63,9 +99,7 @@ function WorkbenchStatus({ workbench }: WorkbenchProps) {
           {t(attachmentError)}
         </p>
       )}
-      <p className="field-note" role="status">
-        {isLocationUnavailable ? t('locationDenied') : ''}
-      </p>
+      <PermissionMessages workbench={workbench} />
       <p className="field-note" aria-live="polite">
         {workbench.dictation.isListening ? t('dictating') : ''}
       </p>

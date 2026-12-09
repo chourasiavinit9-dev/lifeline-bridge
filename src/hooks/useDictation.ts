@@ -20,9 +20,21 @@ function readFinalTranscript(event: SpeechRecognitionEvent): string {
     .trim()
 }
 
+/** Why dictation stopped on its own, so the person is told what to try next. */
+export type DictationFailure = 'blocked' | 'noSpeech' | 'noMicrophone' | 'offline' | 'failed'
+
+const FAILURES_BY_ERROR: Readonly<Partial<Record<string, DictationFailure>>> = {
+  'not-allowed': 'blocked',
+  'service-not-allowed': 'blocked',
+  'no-speech': 'noSpeech',
+  'audio-capture': 'noMicrophone',
+  network: 'offline',
+}
+
 interface RecognitionHandlers {
   onPhrase: (phrase: string) => void
   onFinished: () => void
+  onFailure: (failure: DictationFailure) => void
 }
 
 function createRecognition(
@@ -39,7 +51,10 @@ function createRecognition(
     if (phrase) handlers.onPhrase(phrase)
   }
   recognition.onend = handlers.onFinished
-  recognition.onerror = handlers.onFinished
+  recognition.onerror = (event) => {
+    handlers.onFailure(FAILURES_BY_ERROR[event.error] ?? 'failed')
+    handlers.onFinished()
+  }
   return recognition
 }
 
@@ -47,6 +62,7 @@ function createRecognition(
 export function useDictation(language: Language, onTranscript: (phrase: string) => void) {
   const isSupported = useBrowserFeature(detectDictation)
   const [isListening, setIsListening] = useState(false)
+  const [failure, setFailure] = useState<DictationFailure | undefined>()
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null)
 
   const stop = useCallback(() => recognitionRef.current?.stop(), [])
@@ -56,12 +72,14 @@ export function useDictation(language: Language, onTranscript: (phrase: string) 
     const recognition = createRecognition(Recognition, language, {
       onPhrase: onTranscript,
       onFinished: () => setIsListening(false),
+      onFailure: setFailure,
     })
     recognitionRef.current = recognition
+    setFailure(undefined)
     recognition.start()
     setIsListening(true)
   }, [language, onTranscript])
 
   useEffect(() => () => recognitionRef.current?.stop(), [])
-  return { isSupported, isListening, start, stop }
+  return { isSupported, isListening, failure, start, stop }
 }

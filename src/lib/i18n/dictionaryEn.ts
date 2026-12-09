@@ -31,7 +31,21 @@ export const DICTIONARY_EN = {
   locating: 'Finding location…',
   locationShared: 'Location shared',
   exampleLocation: 'Example location · use mine',
-  locationDenied: 'Location not available. You can still continue.',
+  locationBlocked:
+    'Location not available: it is blocked for this site. Click the icon left of the address bar, allow Location, and try again. On a Mac, also turn on Location Services for your browser in System Settings. You can still continue.',
+  locationNoSignal:
+    'Location not available: your device could not work out where you are. Check Wi-Fi or location services and try again. You can still continue.',
+  locationTimedOut:
+    'Location not available: it took too long. Try again, ideally near a window or outdoors. You can still continue.',
+  locationUnsupported:
+    'Location not available: this browser cannot share a location. You can still continue.',
+  dictationBlocked:
+    'Dictation is blocked. Click the icon left of the address bar, allow the microphone, and try again. You can still type.',
+  dictationNoSpeech: 'Dictation heard nothing. Speak close to the microphone and try again.',
+  dictationNoMicrophone:
+    'Dictation found no microphone. Check that one is connected and selected. You can still type.',
+  dictationOffline: 'Dictation needs an internet connection. You can still type.',
+  dictationFailed: 'Dictation stopped unexpectedly. You can still type.',
   bridgeIt: 'Bridge it',
   bridging: 'Bridging…',
   call112: 'Call 112',

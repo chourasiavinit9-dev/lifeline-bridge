@@ -7,7 +7,7 @@ interface BrowserSpeechRecognition extends EventTarget {
   stop: () => void
   onresult: ((event: SpeechRecognitionEvent) => void) | null
   onend: (() => void) | null
-  onerror: (() => void) | null
+  onerror: ((event: { error: string }) => void) | null
 }
 
 interface Window {

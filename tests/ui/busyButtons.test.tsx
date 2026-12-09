@@ -24,10 +24,12 @@ describe('busy buttons', () => {
   })
 
   it('asks for the position once while locating, then announces a denial', async () => {
-    let deny = () => undefined
-    const getCurrentPosition = vi.fn((_onSuccess: unknown, onError: () => undefined) => {
-      deny = onError
-    })
+    const failure: { report?: (error: { code: number }) => void } = {}
+    const getCurrentPosition = vi.fn(
+      (_onSuccess: unknown, onError: (error: { code: number }) => void) => {
+        failure.report = onError
+      },
+    )
     vi.stubGlobal('navigator', { ...navigator, onLine: true, geolocation: { getCurrentPosition } })
     renderWithLanguage(<LifeLineApp />)
     await userEvent.click(screen.getByRole('button', { name: 'Use my location' }))
@@ -36,7 +38,7 @@ describe('busy buttons', () => {
     expect(getCurrentPosition).toHaveBeenCalledTimes(1)
     expect(locating).toHaveAttribute('aria-disabled', 'true')
 
-    act(() => deny())
+    act(() => failure.report?.({ code: 1 }))
     expect(
       screen
         .getAllByRole('status')

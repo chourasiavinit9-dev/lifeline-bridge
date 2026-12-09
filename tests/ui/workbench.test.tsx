@@ -25,7 +25,7 @@ class FakeRecognition {
   interimResults = true
   onresult: ((event: unknown) => void) | null = null
   onend: (() => void) | null = null
-  onerror: (() => void) | null = null
+  onerror: ((event: { error: string }) => void) | null = null
   start = vi.fn()
   stop = vi.fn(() => this.onend?.())
   constructor() {
@@ -71,13 +71,29 @@ describe('InputWorkbench', () => {
     expect(screen.getByRole('button', { name: 'Dictate' })).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('stops showing listening when recognition errors', async () => {
-    vi.stubGlobal('SpeechRecognition', FakeRecognition)
-    renderWithLanguage(<WorkbenchHarness />)
-    await userEvent.click(screen.getByRole('button', { name: 'Dictate' }))
-    act(() => FakeRecognition.instances.at(-1)?.onerror?.())
-    expect(screen.getByRole('button', { name: 'Dictate' })).toBeInTheDocument()
-  })
+  it.each([
+    ['not-allowed', /Dictation is blocked.*allow the microphone/],
+    ['service-not-allowed', /Dictation is blocked/],
+    ['no-speech', /Dictation heard nothing/],
+    ['audio-capture', /found no microphone/],
+    ['network', /needs an internet connection/],
+    ['language-not-supported', /stopped unexpectedly/],
+  ])(
+    'says why dictation stopped after the "%s" error, and clears it on the next try',
+    async (error, message) => {
+      vi.stubGlobal('SpeechRecognition', FakeRecognition)
+      renderWithLanguage(<WorkbenchHarness />)
+      await userEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+      act(() => FakeRecognition.instances.at(-1)?.onerror?.({ error }))
+      expect(screen.getByRole('alert')).toHaveTextContent(message)
+      expect(screen.getByRole('button', { name: 'Dictate' })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      )
+      await userEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    },
+  )
 
   it('shares the device location, or explains when it is unavailable', async () => {
     type Success = (position: { coords: { latitude: number; longitude: number } }) => void
@@ -98,6 +114,59 @@ describe('InputWorkbench', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: 'Location shared' }))
     expect(screen.getByText(/Location not available/)).toBeInTheDocument()
+  })
+
+  describe('when the position cannot be found', () => {
+    type Success = (position: { coords: { latitude: number; longitude: number } }) => void
+    type Failure = (error: { code: number }) => void
+    const stubGeolocation = (getCurrentPosition: unknown) =>
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: { getCurrentPosition },
+      })
+
+    it('says the site is blocked and does not ask again', async () => {
+      const getCurrentPosition = vi.fn((_success: Success, failure: Failure) =>
+        failure({ code: 1 }),
+      )
+      stubGeolocation(getCurrentPosition)
+      renderWithLanguage(<WorkbenchHarness />)
+      await userEvent.click(screen.getByRole('button', { name: 'Use my location' }))
+      expect(screen.getByText(/blocked for this site.*Location Services/)).toBeInTheDocument()
+      expect(getCurrentPosition).toHaveBeenCalledTimes(1)
+    })
+
+    it.each([
+      [2, /could not work out where you are/],
+      [3, /took too long/],
+    ])(
+      'retries once with a coarse position, then explains error code %i',
+      async (code, message) => {
+        const getCurrentPosition = vi.fn(
+          (_success: Success, failure: Failure, _options?: PositionOptions) => failure({ code }),
+        )
+        stubGeolocation(getCurrentPosition)
+        renderWithLanguage(<WorkbenchHarness />)
+        await userEvent.click(screen.getByRole('button', { name: 'Use my location' }))
+        expect(getCurrentPosition).toHaveBeenCalledTimes(2)
+        expect(getCurrentPosition.mock.calls[1]?.[2]).toMatchObject({ enableHighAccuracy: false })
+        expect(screen.getByText(message)).toBeInTheDocument()
+      },
+    )
+
+    it('shares the coarse position when the precise attempt times out', async () => {
+      const getCurrentPosition = vi
+        .fn()
+        .mockImplementationOnce((_success: Success, failure: Failure) => failure({ code: 3 }))
+        .mockImplementationOnce((success: Success) =>
+          success({ coords: { latitude: 19.07, longitude: 72.87 } }),
+        )
+      stubGeolocation(getCurrentPosition)
+      renderWithLanguage(<WorkbenchHarness />)
+      await userEvent.click(screen.getByRole('button', { name: 'Use my location' }))
+      expect(screen.getByRole('button', { name: 'Location shared' })).toBeInTheDocument()
+      expect(screen.queryByText(/Location not available/)).not.toBeInTheDocument()
+    })
   })
 
   it('reports location as unavailable when the browser has no geolocation', async () => {

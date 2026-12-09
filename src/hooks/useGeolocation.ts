@@ -8,30 +8,55 @@ export type LocationState =
   | { phase: 'locating' }
   /** `isExample` marks a demo city set by an example pill; it is not where the person is. */
   | { phase: 'located'; coordinates: Coordinates; isExample: boolean }
-  | { phase: 'unavailable' }
+  | { phase: 'unavailable'; reason: LocationFailure }
 
-const POSITION_OPTIONS: PositionOptions = {
+/** Why a position could not be found, so the person is told what to try next. */
+export type LocationFailure = 'blocked' | 'noSignal' | 'timedOut' | 'unsupported'
+
+const PERMISSION_DENIED_CODE = 1
+const TIMEOUT_CODE = 3
+
+/** Tried first: a satellite fix on phones. */
+const PRECISE_OPTIONS: PositionOptions = {
   enableHighAccuracy: true,
   timeout: 10_000,
   maximumAge: 60_000,
 }
 
+/** Tried once if the precise attempt times out or has no signal: Wi-Fi or cell position, good enough for nearby help. */
+const COARSE_OPTIONS: PositionOptions = {
+  enableHighAccuracy: false,
+  timeout: 10_000,
+  maximumAge: 300_000,
+}
+
+function describeFailure(error: GeolocationPositionError): LocationFailure {
+  if (error.code === PERMISSION_DENIED_CODE) return 'blocked'
+  return error.code === TIMEOUT_CODE ? 'timedOut' : 'noSignal'
+}
+
 /** Asks the browser for the current position and reports every outcome through onChange. */
 function locateDevice(onChange: (state: LocationState) => void): void {
   if (!('geolocation' in navigator)) {
-    onChange({ phase: 'unavailable' })
+    onChange({ phase: 'unavailable', reason: 'unsupported' })
     return
   }
   onChange({ phase: 'locating' })
+  const succeed = ({ coords }: GeolocationPosition) =>
+    onChange({
+      phase: 'located',
+      isExample: false,
+      coordinates: { latitude: coords.latitude, longitude: coords.longitude },
+    })
+  const fail = (error: GeolocationPositionError) =>
+    onChange({ phase: 'unavailable', reason: describeFailure(error) })
   navigator.geolocation.getCurrentPosition(
-    ({ coords }) =>
-      onChange({
-        phase: 'located',
-        isExample: false,
-        coordinates: { latitude: coords.latitude, longitude: coords.longitude },
-      }),
-    () => onChange({ phase: 'unavailable' }),
-    POSITION_OPTIONS,
+    succeed,
+    (error) => {
+      if (error.code === PERMISSION_DENIED_CODE) fail(error)
+      else navigator.geolocation.getCurrentPosition(succeed, fail, COARSE_OPTIONS)
+    },
+    PRECISE_OPTIONS,
   )
 }
 
