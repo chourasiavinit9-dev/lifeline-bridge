@@ -154,7 +154,7 @@ route link shown: true
 console errors: 0
 ```
 
-TomTom's free key does cover the Traffic Incidents API. In a large city the count is always high, so the report names the single worst incident instead of listing them all. The Upstash variables are set on the demo and requests succeed; the counters themselves were not inspected from here.
+TomTom's free key does cover the Traffic Incidents API. In a large city the count is always high, so the report names the single worst incident instead of listing them all. The Upstash variables are set on the demo. The owner confirmed in Upstash's Data Browser that `rate:…` keys are being written, so the shared limiter is live there. (A first attempt had the URL pasted with its quotes, which the app rejected and logged as `env_value_ignored`; correcting it fixed that.)
 
 ## Efficiency measurement
 
@@ -170,10 +170,9 @@ Gzip of every `<script src>` on `/` from `next start`, measured locally after ea
 
 ## What is not covered
 
-| Gap                                                 | Why                                                | How to check                                          |
-| --------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------- |
-| Gemini on every CI run                              | CI must not call Gemini or spend a key             | `npm run smoke:live` (output above)                   |
-| Upstash counters seen in the database               | no access to the Upstash console from here         | open the database's Data Browser after a few requests |
-| Real Web Speech recognition and voices              | needs a microphone and OS voices                   | manual check in [ACCESSIBILITY.md](ACCESSIBILITY.md)  |
-| Screen readers and real phones                      | not automatable here                               | checklist in [ACCESSIBILITY.md](ACCESSIBILITY.md)     |
-| `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts` | framework entry files; excluded from unit coverage | covered by E2E and `smoke:prod`                       |
+| Gap                                                 | Why                                                | How to check                                         |
+| --------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
+| Gemini on every CI run                              | CI must not call Gemini or spend a key             | `npm run smoke:live` (output above)                  |
+| Real Web Speech recognition and voices              | needs a microphone and OS voices                   | manual check in [ACCESSIBILITY.md](ACCESSIBILITY.md) |
+| Screen readers and real phones                      | not automatable here                               | checklist in [ACCESSIBILITY.md](ACCESSIBILITY.md)    |
+| `layout.tsx`, `page.tsx`, `manifest.ts`, `proxy.ts` | framework entry files; excluded from unit coverage | covered by E2E and `smoke:prod`                      |
