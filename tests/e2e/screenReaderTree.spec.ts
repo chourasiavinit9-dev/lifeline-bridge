@@ -120,7 +120,10 @@ test.describe('screen-reader checklist, as the accessibility tree', () => {
           this.onend?.()
         }
       }
-      Object.defineProperty(window, 'webkitSpeechRecognition', { value: QuietMicrophone })
+      // Chrome has the standard name too, and the app prefers it, so both are replaced.
+      for (const name of ['SpeechRecognition', 'webkitSpeechRecognition']) {
+        Object.defineProperty(window, name, { value: QuietMicrophone, configurable: true })
+      }
     })
     await page.goto('/')
     await page.getByRole('button', { name: 'Dictate' }).click()

@@ -30,7 +30,10 @@ test.describe('dictation that stops with an error', () => {
           this.onend?.()
         }
       }
-      Object.defineProperty(window, 'webkitSpeechRecognition', { value: DeniedMicrophone })
+      // Chrome has the standard name too, and the app prefers it, so both are replaced.
+      for (const name of ['SpeechRecognition', 'webkitSpeechRecognition']) {
+        Object.defineProperty(window, name, { value: DeniedMicrophone, configurable: true })
+      }
     })
   })
 
