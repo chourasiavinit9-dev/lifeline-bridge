@@ -27,7 +27,9 @@ The UI is replaceable: hooks own all state and API calls, components only render
 | `InputWorkbench`                                                                        | `{ workbench: Workbench }`                                                                       |
 | `ExamplePills`                                                                          | `{ onPick(example: ExampleInput) }`                                                              |
 | `ResultSection`                                                                         | `{ state: BridgeState }`, where a success state holds the plan and the location it was made with |
-| `StatusCard`, `ActionList`, `MessyToStructured`, `VerificationTimeline`                 | `{ plan: BridgePlan }`                                                                           |
+| `StatusCard`, `MessyToStructured`, `VerificationTimeline`                               | `{ plan: BridgePlan }`                                                                           |
+| `ActionList`                                                                            | `{ plan: BridgePlan; location?: Coordinates }` (adds `RouteLink` for a traffic report)           |
+| `RouteLink`                                                                             | `{ origin: Coordinates \| undefined }` (Google Maps driving directions)                          |
 | `FirstAidCard`                                                                          | `{ guides: FirstAidGuide[] }` (renders nothing when empty)                                       |
 | `NearbyHelpPanel`                                                                       | `{ state: NearbyState; origin?: Coordinates }`                                                   |
 | `NearbyFallback`                                                                        | `{ origin: Coordinates }` (OpenStreetMap and Google Maps searches, 112 and 108)                  |
